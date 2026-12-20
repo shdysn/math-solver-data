@@ -1,0 +1,14 @@
+{
+  "format": "MSDB",
+  "formatVersion": 1,
+  "kind": "patch",
+  "classId": 0,
+  "version": 73,
+  "path": "patch/v73.bin",
+  "plainSize": 943130,
+  "gzipSize": 294186,
+  "bandSize": 294226,
+  "plainSha256": "de815710cf509eb6bc809073ad324da3dbac760cd90a04461e23793628afb847",
+  "gzipSha256": "488a74ed61fb325923a1833d0a93f5479bf39cdc71e4a428a21088cabc22a8f6",
+  "bandSha256": "d6500c5910f1d249ed39e6abb5e1b0b90f0f341a1dc15750b8fe35d96f83a7ad"
+}

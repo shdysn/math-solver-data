@@ -3055,7 +3055,7 @@ body.ms-swipe-on .steppers{touch-action:none!important}
     if(el.getAttribute("dir")!=="ltr")el.setAttribute("dir","ltr");
     if(el.style.unicodeBidi!=="isolate")el.style.unicodeBidi="isolate";
     if(el.textContent!==base)el.textContent=base;
-    var tr="translateY(-50%)"+(ur?" scaleX(-1)":" scaleX(1)");
+    var tr="translateY(-50%) scaleX(1)"; /* v73 flip band */
     if(el.style.getPropertyValue("transition")!=="none")
       el.style.setProperty("transition","none","important");
     if(el.style.getPropertyValue("transform")!==tr||
@@ -3102,15 +3102,15 @@ body.ms-swipe-on .steppers{touch-action:none!important}
     var prev=document.getElementById("prevBtn"),
         next=document.getElementById("nextBtn");
     if(prev)setGlyph(prev,"‹","پچھلا سوال","Previous question",
-      stats.mode==="urdu"?"right":"left");
+      "left");
     if(next)setGlyph(next,"›","اگلا سوال","Next question",
-      stats.mode==="urdu"?"left":"right");
+      "right");
     stats.prev=describe(prev,"‹");
     stats.next=describe(next,"›");
     /* Side gintee: har run naap kar — chahi hui side par hai
        ya nahi. sideOk/sidePinned Cooper verify mein dega. */
-    var wantPrev=stats.mode==="urdu"?"right":"left",
-        wantNext=stats.mode==="urdu"?"left":"right";
+    var wantPrev="left",
+        wantNext="right";
     stats.sideWant="prev:"+wantPrev+"/next:"+wantNext;
     if(stats.prev&&stats.prev.visible){
       stats.sidePinned++;
@@ -3172,7 +3172,7 @@ body.ms-swipe-on .steppers{touch-action:none!important}
     }
     var r=hit.getBoundingClientRect();
     var side=(r.left+r.width/2<window.innerWidth/2)?"left":"right";
-    var goNext=urdu()?(side==="left"):(side==="right");
+    var goNext=(side==="right"); /* v73 arrow boundary fix: English hisaab dono mode */
     e.stopPropagation();
     if(e.stopImmediatePropagation)e.stopImmediatePropagation();
     e.preventDefault();
@@ -3269,7 +3269,7 @@ body.ms-swipe-on .steppers{touch-action:none!important}
     stats.swipeHandled++;
     stats.lastDx=Math.round(dx);stats.lastDy=Math.round(dy);
     stats.lastLock=lock||"none";
-    step(urdu()?(dx>0):(dx<0));
+    step(dx<0); /* v73: swipe left agla, swipe right pichla */
     return true;
   }
   function gEnd(x,y,e){
@@ -13594,6 +13594,7 @@ html[lang^="ur"] .qstrip{
   var ownClick=false;
   window.addEventListener("click",function(e){
     if(ownClick)return;
+    return; /* v73: swap band, FIX5 English hisaab par hai */
     if(!window.__urduSwipeFix5Installed)return;
     if(!urdu())return;
     var t=e.target;
