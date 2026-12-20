@@ -15337,6 +15337,1077 @@ body.urdu .bk-head p{min-height:25.35px!important}
 })();
 </script>
 <!-- BLOCK END -->
+<!-- PATCH-LIVE-FORMATTING-SARI-BOOKS — Math Solver live formatting
+     Owner order 2026-12-20 07:49 PKT "Ab live mn formating drust kro",
+     "Cooper go" 08:23 PKT. Task + rendered-audit addendum (bridge).
+
+     COOPER — LAGANE KI TARTIB:
+     1) Base server patch v67 (867,975 bytes, sha256 611892b0...) ki
+        asal index copy lo. Ye poora block </body> se pehle lagao,
+        LEKIN animation band guard sab se aakhir rahe — ye block
+        guard se PEHLE, guard ko chhuna nahi.
+     2) Server patch + Cloudflare band patch + manifest + web index
+        teeno jagah yehi block. Kuch remove nahi: design, colours
+        (colour sign nahi badla), header language tab (C11/C12 par
+        bhi barqarar), smooth scrolling, book vibrate fix, juz
+        choice, sirf-khuli-class, preload, PDF, report-a-mistake —
+        sab waisay hi. Char FIX2 / popup / expiry alag pending hain,
+        ye unhein nahi kaatta; woh is ke oopar lagenge.
+     3) Data CSV tabdeel nahi, plain CSV kahin nahi, koi secret nahi.
+        Matlab/number/wording nahi badla — sirf notation ki shakl.
+     4) Asal data (C9 v14 / C10 v22 / C11 v2 / C12 v3) par verify
+        karke hi live karna; dummy pass final nahi.
+
+     Ye block kia karta hai (renderer, sawal-ba-sawal data nahi):
+     - Raw notation har jagah (question list title/sub, sawal
+       heading, solution steps, answer box, search/Jump sheet,
+       PDF DOM): power x^2 / e^(sin² x) superscript, hisaabi kasr
+       horizontal fraction (slash sirf unit km/h, and/or,
+       dy/dx derivative par barqarar), sqrt(...) √ bar ke saath,
+       pi/theta/omega math context mein π/θ/ω, integral_/int_/
+       sum_{} haddain ∫/Σ ke neeche-oopar (braces ghayab),
+       subscript A_12/log_a underscore ghayab, matrix/determinant
+       title shakl [1 -2 3; ...] asal rows mein (; ghayab).
+     - Content chauraai: indent kam, table/figure/answer card ki
+       full inner width (390 par 264px wala squeeze khatam).
+     - Floating arrow/hamburger remove nahi — content safe
+       gutter + neeche padding, sticky patti ke neeche line
+       nahi kat-ti. Arrow tap/swipe behaviour nahi chhua.
+     - Table fit: header lafz beech se nahi toot-ta, minus+fraction
+       aik unit, font floor, wide table card ke andar scroll,
+       page overflow 0. Matrix shakl mehfooz.
+     - Figure full inner width, SVG label kam az kam ~9.5px.
+     - Fraction/root/bracket atomic unit (wrap mein nahi toot-te),
+       lambi identity chain "=" par saaf wrap.
+     - Urdu: math LTR, Urdu-math darmiyan space, "All Questions"
+       Urdu mode mein Urdu. Answer box leading "=" nahi,
+       "Hence proved" box se bahar. Header logo class-wise
+       (9 √x, 10 ∑x², 11 π, 12 ∫). LHS/RHS sirf aik dafa
+       (repeat headings chhupti hain, sawal wali rehti hai).
+       Union ∪, truth ∨/∧, interval function se chipka nahi.
+       Stray bundle text saaf.
+     - Idempotent: dobara chale to double superscript / fraction
+       ke andar fraction nahi banta (data-lf nishan).
+     - Is block mein koi motion declaration nahi hai.
+     PDF builder chahe to window.__lfFormat(rootEl) bula sakta hai.
+-->
+<style id="lf-style">
+/* ---- content chauraai (264px squeeze khatam) ---- */
+.content,.page{padding-left:10px!important;padding-right:10px!important;
+  padding-bottom:118px!important;box-sizing:border-box;max-width:100%}
+.steps,.qbar,.qstem{margin-left:0!important;margin-right:0!important;
+  padding-left:0!important;padding-right:0!important;max-width:100%}
+.tstep.cont,.step.cont{padding-left:12px!important}
+.step.urdu-step.cont{padding-right:12px!important;padding-left:2px!important}
+.tstep,.step,.qpart,.qsub,.ans{max-width:100%;overflow-wrap:break-word}
+[dir="rtl"] .tstep.cont,[dir="rtl"] .step.cont{padding-right:12px!important;padding-left:2px!important}
+/* sticky patti ke neeche line na kate */
+.content,.page{scroll-padding-top:64px}
+.tstep,.step,.qbar{scroll-margin-top:64px}
+/* ---- floating controls: remove nahi, kinare + safe gutter ---- */
+.fab-wrap{right:6px!important;bottom:16px!important;z-index:60}
+[dir="rtl"] .fab-wrap{right:auto!important;left:6px!important}
+.fab-btn{width:50px!important;height:50px!important;min-height:50px!important;opacity:.92}
+.fab-item{min-width:44px;min-height:44px}
+.sigma{direction:ltr;unicode-bidi:isolate}
+.lang{display:flex!important;visibility:visible!important;flex:0 0 auto}
+/* ---- math atomic units: wrap mein na tooten ---- */
+.frac,.lf-frac{display:inline-flex;flex-direction:column;text-align:center;
+  vertical-align:middle;margin:0 2px;direction:ltr;unicode-bidi:isolate;
+  white-space:nowrap}
+.frac .num,.lf-frac .num{border-bottom:1.5px solid currentColor;padding:0 4px;line-height:1.25}
+.frac .den,.lf-frac .den{padding:0 4px;line-height:1.25}
+.lf-root{display:inline-block;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.lf-root .lf-rad{border-top:1.5px solid currentColor;padding:0 2px}
+.lf-int,.lf-sum{display:inline-flex;flex-direction:column;align-items:center;
+  vertical-align:middle;margin:0 2px;line-height:1.05;direction:ltr;unicode-bidi:isolate}
+.lf-int .lf-hi,.lf-sum .lf-hi{font-size:68%;line-height:1.1}
+.lf-int .lf-lo,.lf-sum .lf-lo{font-size:68%;line-height:1.1}
+.lf-int .lf-sym,.lf-sum .lf-sym{font-size:125%;line-height:1}
+sup,sub{line-height:0}
+.lf-matrix{display:inline-table;vertical-align:middle;border-collapse:collapse;
+  margin:0 3px;direction:ltr;unicode-bidi:isolate;text-align:center}
+.lf-matrix td{padding:1px 6px;border:0!important;font-size:92%}
+.lf-mwrap{display:inline-flex;align-items:stretch;vertical-align:middle;
+  direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.lf-mwrap .lf-br{border-top:2px solid currentColor;border-bottom:2px solid currentColor;width:6px}
+.lf-mwrap .lf-br.l{border-left:2px solid currentColor}
+.lf-mwrap .lf-br.r{border-right:2px solid currentColor}
+.lf-mwrap.det .lf-br{border-top:0;border-bottom:0;width:0}
+.lf-mwrap.det .lf-br.l{border-left:2px solid currentColor}
+.lf-mwrap.det .lf-br.r{border-right:2px solid currentColor}
+.lf-chain{overflow-wrap:anywhere}
+.lf-hide{display:none!important}
+/* ---- table fit ---- */
+.lf-tblwrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;
+  margin:6px 0;padding-bottom:2px}
+.lf-tblwrap table{margin:0 auto}
+table.tbl,table{max-width:100%}
+table.tbl th,table th{word-break:keep-all!important;overflow-wrap:normal!important;
+  hyphens:none!important;font-size:max(11.5px,92%)!important;padding:4px 5px!important}
+table.tbl td,table td{font-size:max(11.5px,96%)!important;padding:4px 5px!important;
+  overflow-wrap:normal}
+table.tbl td .frac,table td .frac{white-space:nowrap}
+.lf-negfrac{white-space:nowrap}
+/* ---- figure ---- */
+svg{max-width:100%!important;height:auto}
+.qbar svg,.tstep svg,.step svg,figure svg{width:100%;max-width:100%!important}
+/* answer box full inner width */
+.ans{box-sizing:border-box}
+</style>
+<script id="lf-script">
+(function(){
+'use strict';
+if(window.__lfInstalled)return; window.__lfInstalled=true;
+var stats={power:0,frac:0,root:0,integral:0,sub:0,greek:0,matrix:0,
+  slashKept:0,urduSpace:0,lhsHidden:0,logo:0,tables:0,svgLabels:0,stray:0};
+window.__lfStats=stats;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+/* balanced (...) starting at i (s[i]=='(') -> [inner,endIndex] */
+function bal(s,i){var d=0;for(var j=i;j<s.length;j++){if(s[j]=='(')d++;
+  else if(s[j]==')'){d--;if(!d)return[s.slice(i+1,j),j+1];}}return null;}
+function balB(s,i){var d=0;for(var j=i;j<s.length;j++){if(s[j]=='{')d++;
+  else if(s[j]=='}'){d--;if(!d)return[s.slice(i+1,j),j+1];}}return null;}
+var UNITS=/^(km|m|cm|mm|kg|g|mg|s|sec|min|h|hr|L|ml|N|J|W|Pa|rad|rev)$/;
+function operandAt(s,i){
+  var rest=s.slice(i),m;
+  if(s[i]=='('){var b=bal(s,i);return b?[s.slice(i,b[1]),b[1]]:null;}
+  if(s[i]=='|'){var e=s.indexOf('|',i+1);
+    if(e>i+1&&e-i<40)return[s.slice(i,e+1),e+1];return null;}
+  if(s[i]=='['){var d=0;for(var q=i;q<s.length;q++){if(s[q]=='[')d++;
+    else if(s[q]==']'){d--;if(!d)return[s.slice(i,q+1),q+1];}}return null;}
+  m=rest.match(/^(sqrt\s*\(|√)/);
+  if(m){var j=i+m[1].length;
+    if(s[j-1]=='('){var b2=bal(s,j-1);return b2?[s.slice(i,b2[1]),b2[1]]:null;}
+    if(s[j]=='('){var b5=bal(s,j);return b5?[s.slice(i,b5[1]),b5[1]]:null;}
+    var mm=rest.match(/^√[\wπθ]+/);return mm?[mm[0],i+mm[0].length]:null;}
+  m=rest.match(/^(sin|cos|tan|sec|csc|cot|cis|log|ln)(?![A-Za-z])/);
+  if(m){var j2=i+m[1].length;
+    if(s[j2]=='_'||s[j2]=='^'){var k=j2+1;
+      if(s[k]=='('){var b3=bal(s,k);if(b3)k=b3[1];}
+      else{var mm2=s.slice(k).match(/^-?[\wπθω.]+/);if(mm2)k+=mm2[0].length;}
+      j2=k;}
+    var arg=operandAt(s,j2+(s[j2]==' '?1:0));
+    if(arg)return[s.slice(i,arg[1]),arg[1]];
+    return[s.slice(i,j2),j2];}
+  m=rest.match(/^(pi|theta|omega)(?![A-Za-z])/);
+  if(m){var j4=i+m[1].length;
+    if(s[j4]=='^'||s[j4]=='_'){var k3=j4+1;
+      if(s[k3]=='('){var b6=bal(s,k3);if(b6)k3=b6[1];}
+      else{var mm4=s.slice(k3).match(/^-?[\wπθω.]+/);if(mm4)k3+=mm4[0].length;}
+      return[s.slice(i,k3),k3];}
+    return[m[1],j4];}
+  m=rest.match(/^\d+(?:\.\d+)?[πθωα-ω]?[²³ˣ]?/);
+  if(m)return[m[0],i+m[0].length];
+  m=rest.match(/^[A-Za-zα-ωπθ][²³]?/);
+  if(m){var j3=i+m[0].length;
+    if(s[j3]=='^'||s[j3]=='_'){var k2=j3+1;
+      if(s[k2]=='('){var b4=bal(s,k2);if(b4)k2=b4[1];}
+      else{var mm3=s.slice(k2).match(/^-?[\wπθω.]+/);if(mm3)k2+=mm3[0].length;}
+      return[s.slice(i,k2),k2];}
+    return[m[0],j3];}
+  return null;
+}
+function fmt(s,depth){
+  depth=depth||0; if(depth>6)return esc(s);
+  var out='',i=0,n=s.length;
+  function operandBack(str){
+    /* last operand in plain tail of out is hard; handled in main scan */
+    return null;
+  }
+  while(i<n){
+    var rest=s.slice(i),m;
+    /* stray bundle kachra */
+    if(rest.indexOf('se pehle, sab patches ke baad')===0){
+      var e=rest.indexOf('-->'); i+= (e>=0?e+3:rest.length); stats.stray++; continue;}
+    /* matrix / determinant: [1 -2 3; -2 3 1] ya |3 5; 5 25| */
+    m=rest.match(/^([\[|{])([^\[\]|{};]+(?:;[^\[\]|{};]+)+)([\]|}])/);
+    if(m && /[\d]/.test(m[2])){
+      var rows=m[2].split(';').map(function(r){return r.trim().split(/\s+/);});
+      if(rows.every(function(r){return r.length>=1;})){
+        stats.matrix++;
+        out+='<span class="lf-mwrap'+(m[1]=='|'?' det':'')+'"><span class="lf-br l"></span>'
+          +'<table class="lf-matrix">'+rows.map(function(r){
+            return '<tr>'+r.map(function(c){return '<td>'+fmt(c,depth+1)+'</td>';}).join('')+'</tr>';}).join('')
+          +'</table><span class="lf-br r"></span></span>';
+        i+=m[0].length; continue;}
+    }
+    /* integral / sum haddain */
+    m=rest.match(/^(integral|int|∫|sum|Σ)(?=[_^])/);
+    if(m){
+      var j=i+m[1].length,lo=null,hi=null,ok=true;
+      for(var k=0;k<2;k++){
+        if(s[j]=='_'||s[j]=='^'){var isLo=s[j]=='_';j++;
+          var v=null;
+          if(s[j]=='{'){var b=balB(s,j);if(b){v=b[0];j=b[1];}}
+          else if(s[j]=='('){var b2=bal(s,j);if(b2){v=b2[0];j=b2[1];}}
+          else{var mm=s.slice(j).match(/^-?[\wπθω.]+/);if(mm){v=mm[0];j+=mm[0].length;}}
+          if(v===null){ok=false;break;}
+          if(isLo)lo=v;else hi=v;
+        }
+      }
+      if(ok&&(lo!==null||hi!==null)){
+        var isSum=(m[1]=='sum'||m[1]=='Σ'); stats.integral++;
+        out+='<span class="'+(isSum?'lf-sum':'lf-int')+'">'
+          +(hi!==null?'<span class="lf-hi">'+fmt(hi,depth+1)+'</span>':'')
+          +'<span class="lf-sym">'+(isSum?'Σ':'∫')+'</span>'
+          +(lo!==null?'<span class="lf-lo">'+fmt(lo,depth+1)+'</span>':'')+'</span>';
+        i=j; continue;}
+    }
+    /* fraction: operand/operand (balanced bracket, function, power) */
+    if(!/[A-Za-z]/.test(s[i-1]||'')){
+      var L=operandAt(s,i);
+      if(L){
+        var j5=L[1]; while(s[j5]==' ')j5++;
+        if(s[j5]=='/'){
+          var j6=j5+1; while(s[j6]==' ')j6++;
+          var R=operandAt(s,j6);
+          if(R&&!/[A-Za-z]/.test(s[R[1]]||'')){
+            var lW=L[0].replace(/[()\s]/g,''),rW=R[0].replace(/[()\s]/g,'');
+            var keep=(UNITS.test(lW)&&UNITS.test(rW))
+              ||(/^d[A-Za-z]$/.test(lW)&&/^d[A-Za-z]$/.test(rW))
+              ||/^(and|or)$/i.test(lW)||/^(and|or)$/i.test(rW);
+            if(keep){stats.slashKept++;out+=esc(s.slice(i,R[1]));i=R[1];continue;}
+            var num=L[0][0]=='('?L[0].slice(1,-1):L[0];
+            var den=R[0][0]=='('?R[0].slice(1,-1):R[0];
+            stats.frac++;
+            out+='<span class="frac lf-frac"><span class="num">'+fmt(num,depth+1)
+              +'</span><span class="den">'+fmt(den,depth+1)+'</span></span>';
+            i=R[1];continue;
+          }
+        }
+      }
+    }
+    /* sqrt */
+    m=rest.match(/^sqrt(?=[\s(])/);
+    if(m){
+      var j2=i+4; while(s[j2]==' ')j2++;
+      var rad=null;
+      if(s[j2]=='('){var bb=bal(s,j2);if(bb){rad=bb[0];j2=bb[1];}}
+      else{var mm2=s.slice(j2).match(/^[\wπθ.]+/);if(mm2){rad=mm2[0];j2+=mm2[0].length;}}
+      if(rad!==null){stats.root++;
+        out+='<span class="lf-root">√<span class="lf-rad">'+fmt(rad,depth+1)+'</span></span>';
+        i=j2; continue;}
+    }
+    /* greek lafz (math context) */
+    m=rest.match(/^(pi|theta|omega)(?![A-Za-z])/);
+    if(m){
+      var prev=i>0?s[i-1]:' ', nxt=s[i+m[1].length]||' ';
+      var mathCtx=/[\d\s(,=+\-−*/^_<>≤≥∈]/.test(prev)||/[\s),=+\-−*/^_<>]/.test(nxt)
+        || m[1]!=='omega';
+      var englishWord=(m[1]=='omega'&&/^\s+(is|was|and|the|of)\b/.test(s.slice(i+5)));
+      if(mathCtx&&!englishWord){
+        stats.greek++;
+        out+={pi:'π',theta:'θ',omega:'ω'}[m[1]]; i+=m[1].length; continue;}
+    }
+    /* theta0 jaisi shakl */
+    m=rest.match(/^([θπ])(\d)(?![\d\w])/);
+    if(m){stats.sub++;out+=m[1]+'<sub>'+m[2]+'</sub>';i+=m[0].length;continue;}
+    /* power */
+    if(s[i]=='^'){
+      var j3=i+1,exp=null;
+      if(s[j3]=='{'){var b3=balB(s,j3);if(b3){exp=b3[0];j3=b3[1];}}
+      else if(s[j3]=='('){var b4=bal(s,j3);if(b4){exp=b4[0];j3=b4[1];}}
+      else{var mm3=s.slice(j3).match(/^-?[\wπθω.]+/);if(mm3){exp=mm3[0];j3+=mm3[0].length;}}
+      if(exp!==null&&exp!==''){stats.power++;
+        out+='<sup>'+fmt(exp,depth+1)+'</sup>';i=j3;continue;}
+      out+='^';i++;continue;
+    }
+    /* subscript */
+    if(s[i]=='_'&&/[\w{(\-]/.test(s[i+1]||'')){
+      var j4=i+1,sub=null;
+      if(s[j4]=='{'){var b5=balB(s,j4);if(b5){sub=b5[0];j4=b5[1];}}
+      else if(s[j4]=='('){var b6=bal(s,j4);if(b6){sub=b6[0];j4=b6[1];}}
+      else{var mm4=s.slice(j4).match(/^-?[\wπθω.]+/);if(mm4){sub=mm4[0];j4+=mm4[0].length;}}
+      if(sub!==null&&sub!==''){stats.sub++;
+        out+='<sub>'+fmt(sub,depth+1)+'</sub>';i=j4;continue;}
+    }
+    if(s[i]=='/')stats.slashKept++;
+    /* union / truth nishan */
+    m=rest.match(/^(\s)U(\s)(?=[A-Z{(\d])/);
+    if(m&&i>0&&/[A-Z})\d]/.test(s[i-1])){out+=' ∪ ';i+=3;continue;}
+    m=rest.match(/^(\s)v(\s)(?=[pqr]\b)/);
+    if(m&&i>0&&/[pqr]/.test(s[i-1])){out+=' ∨ ';i+=3;continue;}
+    /* interval chipka: f(x)[0, 1] */
+    if(s[i]=='['&&i>0&&/[)\w]/.test(s[i-1])&&/^\[\s*-?[\dπ]/.test(rest)){
+      out+=' [';i++;continue;}
+    /* Urdu-math spacing */
+    var ch=s[i],nx=s[i+1]||'';
+    out+=esc(ch);
+    if((/[\u0600-\u06FF]/.test(ch)&&/[A-Za-z0-9=]/.test(nx))
+      ||(/[A-Za-z0-9]/.test(ch)&&/[\u0600-\u06FF]/.test(nx))){
+      out+=' ';stats.urduSpace++;}
+    i++;
+  }
+  return out;
+}
+var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,OPTION:1};
+function needs(t){return /[\^_/]|sqrt|integral|\bpi\b|\btheta\b|\bomega\b|;|All Questions|se pehle, sab patches/.test(t)
+  ||/[\u0600-\u06FF][A-Za-z0-9=]|[A-Za-z0-9][\u0600-\u06FF]/.test(t)
+  ||/\sU\s|\sv\s/.test(t)||/[)\w]\[\s*-?[\dπ]/.test(t);}
+function processText(node){
+  var t=node.nodeValue; if(!t||!needs(t))return;
+  var p=node.parentNode; if(!p||SKIP[p.nodeName])return;
+  if(p.closest&&p.closest('[data-lf="1"]'))return;
+  var html=fmt(t,0);
+  if(html===esc(t))return;
+  var span=document.createElement('span');
+  span.setAttribute('data-lf','1'); span.innerHTML=html;
+  p.replaceChild(span,node);
+}
+function walk(root){
+  if(!root||root.nodeType!==1)return;
+  var tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
+    acceptNode:function(nd){
+      var p=nd.parentNode;
+      if(!p||SKIP[p.nodeName])return NodeFilter.FILTER_REJECT;
+      if(p.closest&&p.closest('[data-lf="1"],script,style,textarea,input'))
+        return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;}});
+  var nodes=[],nd; while(nd=tw.nextNode())nodes.push(nd);
+  nodes.forEach(processText);
+}
+function domFixes(root){
+  /* tables wrap + minus-fraction unit */
+  root.querySelectorAll('table:not(.lf-matrix)').forEach(function(tb){
+    if(tb.parentNode&&tb.parentNode.classList.contains('lf-tblwrap'))return;
+    if(tb.closest('.lf-mwrap'))return;
+    var w=document.createElement('div');w.className='lf-tblwrap';
+    tb.parentNode.insertBefore(w,tb);w.appendChild(tb);stats.tables++;
+  });
+  root.querySelectorAll('td,th').forEach(function(cell){
+    cell.childNodes.forEach(function(nd){
+      if(nd.nodeType===3&&/^\s*[-−]\s*$/.test(nd.nodeValue)){
+        var nx=nd.nextSibling;
+        if(nx&&nx.nodeType===1&&nx.classList.contains('frac')){
+          var sp=document.createElement('span');sp.className='lf-negfrac';
+          cell.insertBefore(sp,nd);sp.appendChild(nd);sp.appendChild(nx);}
+      }});
+  });
+  /* figure label floor */
+  root.querySelectorAll('svg text').forEach(function(tx){
+    var fs=parseFloat(tx.getAttribute('font-size')||'');
+    if(fs&&fs<9.5){tx.setAttribute('font-size','9.5');stats.svgLabels++;}
+    var st=tx.getAttribute('style')||'';
+    var mm=st.match(/font-size\s*:\s*([\d.]+)px/);
+    if(mm&&parseFloat(mm[1])<9.5){
+      tx.setAttribute('style',st.replace(/font-size\s*:\s*[\d.]+px/,'font-size:9.5px'));
+      stats.svgLabels++;}
+  });
+  /* answer box: leading = nahi, Hence proved bahar */
+  root.querySelectorAll('.ans').forEach(function(a){
+    if(a.getAttribute('data-lf-ans'))return; a.setAttribute('data-lf-ans','1');
+    var first=a.firstChild;
+    if(first&&first.nodeType===3)first.nodeValue=first.nodeValue.replace(/^\s*=\s*/,'');
+    if(/Hence proved/i.test(a.textContent)){
+      a.childNodes.forEach(function(nd){
+        if(nd.nodeType===3&&/Hence proved/i.test(nd.nodeValue)){
+          var txt=nd.nodeValue.replace(/Hence proved\.?/i,'').trim();
+          nd.nodeValue=txt;
+          var d=document.createElement('div');d.className='lf-hence';
+          d.textContent='Hence proved.';
+          a.parentNode.insertBefore(d,a.nextSibling);}
+      });
+    }
+  });
+  /* lambi chain: "=" par wrap ki ijazat */
+  root.querySelectorAll('.tstep,.step').forEach(function(el){
+    var eq=(el.textContent.match(/=/g)||[]).length;
+    if(eq>=3&&el.textContent.length>90)el.classList.add('lf-chain');
+  });
+  /* LHS/RHS sirf aik dafa (sawal wali pehli rehti hai) */
+  var seen={};
+  root.querySelectorAll('.parthead,.tstep,.step,h1,h2,h3,h4').forEach(function(el){
+    var t=el.textContent.trim();
+    var m=t.match(/^(LHS|RHS)\s*=?\s*$/);
+    if(m){ if(seen[m[1]]){el.classList.add('lf-hide');stats.lhsHidden++;}
+           else seen[m[1]]=1; }
+  });
+  /* header logo class-wise; language tab nahi chhuta */
+  var headTxt=(document.querySelector('.topbar,.brand,header')||{}).textContent||'';
+  var cm=headTxt.match(/Class\s*(9|10|11|12)/)||document.body.textContent.match(/Class\s*(11|12)\b/);
+  if(cm){
+    var sym={'9':'√x','10':'∑','11':'π','12':'∫'}[cm[1]];
+    document.querySelectorAll('.sigma').forEach(function(el){
+      if(sym&&el.textContent.trim()!==sym){el.textContent=sym;stats.logo++;}
+      var xs=el.parentNode&&el.parentNode.querySelector('.xsq');
+      if(xs)xs.style.display=(cm[1]==='10'?'':'none');
+    });
+  }
+  /* All Questions Urdu mode mein */
+  var urdu=document.documentElement.dir==='rtl'||document.body.dir==='rtl'
+    ||/[\u0600-\u06FF]{20,}/.test(root.textContent||'');
+  if(urdu){
+    var tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    var nd;while(nd=tw.nextNode()){
+      if(nd.nodeValue.indexOf('All Questions')>=0)
+        nd.nodeValue=nd.nodeValue.replace(/All Questions/g,'تمام سوالات');}
+  }
+}
+var busy=false;
+function run(root){
+  if(busy)return; busy=true;
+  try{ walk(root||document.body); domFixes(root||document.body); }
+  catch(e){ if(window.console)console.warn('lf',e); }
+  busy=false;
+}
+window.__lfFormat=function(root){run(root||document.body);return stats;};
+function start(){
+  run(document.body);
+  var mo=new MutationObserver(function(muts){
+    var hit=false;
+    muts.forEach(function(mu){
+      mu.addedNodes.forEach(function(nd){
+        if(nd.nodeType===1&&!(nd.classList&&nd.classList.contains('lf-tblwrap'))
+          &&nd.getAttribute&&nd.getAttribute('data-lf')!=='1')hit=true;
+        if(nd.nodeType===3)hit=true;});
+    });
+    if(hit)setTimeout(function(){run(document.body);},30);
+  });
+  mo.observe(document.body,{childList:true,subtree:true});
+}
+if(document.readyState==='loading')
+  document.addEventListener('DOMContentLoaded',start);
+else start();
+})();
+</script>
+
+<!-- PATCH-LIVE-FORMATTING-FIX-SLASH-OVERLAP — Math Solver
+     Owner order 2026-12-20 07:49 PKT, "Cooper go" 08:23 PKT.
+     Pichlay PATCH-LIVE-FORMATTING-SARI-BOOKS ke 2 acceptance fail
+     ka FIX: (1) DOM-split hisaabi slash, (2) floating hamburger
+     ka table/content par overlap.
+
+     COOPER — LAGANE KI TARTIB:
+     1) Base server patch v67 ki asal index copy lo. Pehle
+        PATCH-LIVE-FORMATTING-SARI-BOOKS block, phir YE block,
+        dono </body> se pehle; motion band guard sab se aakhir
+        rahe — guard ko chhuna nahi, ye block guard se pehle.
+     2) Server patch + Cloudflare band patch + manifest + web
+        index, teeno jagah yehi tartib. Kuch remove nahi:
+        design, colours (colour sign nahi badla), header
+        language tab, smooth scrolling, book vibrate, juz
+        choice, sirf-khuli-class, preload, PDF, report-a-
+        mistake, floating control — sab barqarar, control
+        remove nahi hua, sirf us ke side par gutter bana hai.
+        Char FIX wali alag pending line ko ye nahi chhuta.
+     3) Data tabdeel nahi, koi secret nahi, matlab/number/
+        wording nahi badla — sirf notation ki shakl aur
+        content ki kinara jagah.
+     4) Asal data par verify karke hi live karna; dummy pass
+        final nahi. Acceptance: hisaabi slash 0 (dy/dx, km/h,
+        and/or jaisi notation slash barqarar), floating
+        overlap 0, baqi pass gintee barqarar.
+
+     Ye block kia karta hai:
+     - DOM-split slash jodta hai: pichla formatter har text
+       node alag parhta tha, is liye jis kasr ke hisse alag
+       DOM nodes mein thay (masalan ((120 cis <frac>)/(cis
+       <frac>)) ka darmiyani slash, ya |sin <frac> + cos
+       <frac>|/|sin <frac> - cos <frac>| ka slash) woh slash
+       bach jata tha. Ye block har step/cell ke andar ke
+       tamam inline nodes ko aik virtual line mein jod kar
+       operand/slash/operand pehchanta hai — tayyar .frac,
+       sup, sub, root waghera atomic operand bante hain,
+       un ke andar kuch nahi chhuta — aur kasr ko horizontal
+       fraction bana deta hai. Bracket/bar walay operand,
+       function (cis/sin/cos...) walay operand, aur a/b/c
+       chain bhi sambhalta hai. Idempotent hai: dobara chale
+       to double fraction nahi banta.
+     - Floating hamburger ke side par gutter: content ka
+       kinara padding itna ke table/step/answer card button
+       ke neeche aa hi na sake, chahe scroll kahin bhi ho.
+       Button chhota (46px, touch size barqarar) aur kinare
+       par; asal button ki naap parh kar gutter khud set
+       hota hai, aur jo element phir bhi kinare se bahir ho
+       use margin se andar kar diya jata hai. Menu khulne
+       par bhi button wahi rehta hai. Books page par menu
+       chhupa ho to gutter bhi hat jata hai.
+     - Chaudi table (7+ column) card ke andar fit: fixed
+       layout, cell padding kam, taake aakhri cell gutter
+       ke andar poora nazar aaye, page overflow 0.
+     - Is block mein koi motion declaration nahi hai.
+     PDF builder window.__lffFormat(rootEl) bula sakta hai;
+     window.__lfFormat bhi ab dono block chala deta hai.
+-->
+<style id="lf-fix-style">
+/* ---- floating control gutter: content button ke neeche nahi ---- */
+:root{--lff-gutter:58px}
+.fab-wrap{right:6px!important;bottom:16px!important;z-index:60}
+[dir="rtl"] .fab-wrap{right:auto!important;left:6px!important}
+body.lff-fab-right .fab-wrap{left:auto!important;right:6px!important}
+body.lff-fab-left .fab-wrap{right:auto!important;left:6px!important}
+.fab-btn{width:46px!important;height:46px!important;min-height:46px!important}
+/* .content ke andar .page hai to kul kinara gutter jitna:
+   content 48 + page ke 10 = 58. JS asal naap se theek karta hai. */
+.content{padding-right:48px!important;padding-left:10px!important;
+  box-sizing:border-box}
+[dir="rtl"] .content{padding-right:10px!important;padding-left:48px!important}
+body.lff-fab-left .content{padding-right:10px!important;padding-left:48px!important}
+body.lff-fab-right .content{padding-right:48px!important;padding-left:10px!important}
+.page{box-sizing:border-box;max-width:100%}
+.lf-tblwrap{max-width:100%;box-sizing:border-box}
+/* ---- chaudi table card ke andar fit, aakhri cell poora nazar ---- */
+table.lff-wide{table-layout:fixed;width:100%}
+table.lff-wide th,table.lff-wide td{padding:3px 1px!important;
+  font-size:11.5px!important;overflow-wrap:break-word}
+table.lff-wide .frac,table.lff-wide .lf-frac{margin:0 1px;font-size:92%}
+table.lff-wide .frac .num,table.lff-wide .frac .den,
+table.lff-wide .lf-frac .num,table.lff-wide .lf-frac .den{padding:0 2px}
+@media print{
+  .content,.page{padding-right:10px!important;padding-left:10px!important}
+}
+</style>
+<script id="lf-fix-script">
+(function(){
+'use strict';
+if(window.__lffInstalled)return; window.__lffInstalled=true;
+var stats={joined:0,funcFrac:0,regroup:0,containers:0,slashLeft:0,
+  clearance:0,gutter:0,wideTables:0,runs:0};
+window.__lffStats=stats;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function isPh(c){if(!c)return false;var k=c.charCodeAt(0);return k>=0xE000&&k<=0xF8FF;}
+function bal(s,i,open,close){var d=0;for(var j=i;j<s.length;j++){
+  if(s[j]==open)d++;else if(s[j]==close){d--;if(!d)return j+1;}}return -1;}
+var UNITS=/^(km|m|cm|mm|kg|g|mg|s|sec|min|h|hr|L|ml|N|J|W|Pa|rad|rev)$/;
+var FUNC=/^(sinh|cosh|tanh|sin|cos|tan|sec|csc|cot|cis|log|ln)(?![A-Za-z])/;
+
+/* atomics: placeholder char -> element, har container ke liye alag */
+function mathAtomic(el){
+  if(!el||el.nodeType!==1)return false;
+  var t=el.tagName;
+  if(t==='SUP'||t==='SUB')return true;
+  if(t==='SVG'||t==='IMG'||t==='TABLE'||t==='BR'||t==='BUTTON'||
+     t==='INPUT'||t==='SELECT'||t==='TEXTAREA'||t==='IFRAME'||
+     t==='VIDEO'||t==='CANVAS'||t==='A')return false;
+  var c=' '+(el.className&&el.className.baseVal!==undefined?'':el.className||'')+' ';
+  if(/ (frac|lf-frac|lf-root|sqrt|lf-int|lf-sum|lf-matrix|lf-mwrap|mat|detmat|m|lab) /.test(c))return true;
+  if(/^(SPAN|I|B|EM|STRONG|FONT|U|SMALL|MARK)$/.test(t)&&
+     (el.textContent||'').length<=40&&!el.querySelector('div,p,table,svg,ul,ol,li'))return true;
+  return false;
+}
+function hasBadPh(s,atomics){
+  for(var i=0;i<s.length;i++)if(isPh(s[i])){
+    if(!mathAtomic(atomics[s.charCodeAt(i)-0xE000]))return true;}
+  return false;
+}
+function extendExp(s,j,atomics){
+  for(;;){
+    if(j<s.length&&isPh(s[j])){
+      var el=atomics[s.charCodeAt(j)-0xE000];
+      if(el&&(el.tagName==='SUP'||el.tagName==='SUB')){j++;continue;}
+      break;}
+    if(s[j]==='^'||s[j]==='_'){
+      var k=j+1;
+      if(s[k]==='('){var e=bal(s,k,'(',')');if(e>0){j=e;continue;}}
+      else if(s[k]==='{'){var e2=bal(s,k,'{','}');if(e2>0){j=e2;continue;}}
+      else if(isPh(s[k])){j=k+1;continue;}
+      else{var m=s.slice(k).match(/^-?[\wπθω.]+/);if(m){j=k+m[0].length;continue;}}
+      break;}
+    break;}
+  return j;
+}
+function operandAt(s,i,atomics){
+  if(i>=s.length)return null;
+  var c=s[i],rest=s.slice(i),m,e;
+  if(isPh(c)){
+    if(!mathAtomic(atomics[c.charCodeAt(0)-0xE000]))return null;
+    return extendExp(s,i+1,atomics);}
+  if(c==='('){e=bal(s,i,'(',')');if(e<0)return null;
+    if(s.slice(i,e).indexOf('\n')>=0)return null;
+    return extendExp(s,e,atomics);}
+  if(c==='['){e=bal(s,i,'[',']');if(e<0)return null;
+    return extendExp(s,e,atomics);}
+  if(c==='|'){
+    var close=s.indexOf('|',i+1);
+    if(close>i+1&&close-i<=120&&s.slice(i,close).indexOf('\n')<0)
+      return extendExp(s,close+1,atomics);
+    var inner=operandAt(s,i+1,atomics);
+    if(inner)return inner;
+    return null;}
+  if(c==='√'){
+    var j=i+1;
+    if(isPh(s[j]))return extendExp(s,j+1,atomics);
+    if(s[j]==='('){e=bal(s,j,'(',')');if(e>0)return extendExp(s,e,atomics);}
+    m=rest.match(/^√[\wπθ]+/);if(m)return i+m[0].length;
+    return i+1;}
+  m=rest.match(/^sqrt(?=[\s(])/);
+  if(m){var j2=i+4;while(s[j2]===' ')j2++;
+    if(s[j2]==='('){e=bal(s,j2,'(',')');if(e>0)return extendExp(s,e,atomics);}
+    if(isPh(s[j2]))return j2+1;
+    m=s.slice(j2).match(/^[\wπθ.]+/);if(m)return j2+m[0].length;
+    return null;}
+  m=rest.match(FUNC);
+  if(m){
+    var jf=extendExp(s,i+m[1].length,atomics);
+    var ja=jf;while(s[ja]===' ')ja++;
+    var arg=null;
+    if(s[ja]==='('){e=bal(s,ja,'(',')');if(e>0)arg=e;}
+    else arg=operandAt(s,ja,atomics);
+    if(arg&&arg>ja)return extendExp(s,arg,atomics);
+    return jf;}
+  m=rest.match(/^(pi|theta|omega)(?![A-Za-z])/);
+  if(m)return extendExp(s,i+m[1].length,atomics);
+  m=rest.match(/^\d+(?:\.\d+)?[πθωα-ω²³]?/);
+  if(m)return extendExp(s,i+m[0].length,atomics);
+  m=rest.match(/^[A-Za-zα-ωπθ]/);
+  if(m){
+    var jl=i+1;
+    if(s[jl]==="'"||s[jl]==='′')jl++;
+    if(s[jl]==='('){e=bal(s,jl,'(',')');if(e>0)jl=e;}
+    return extendExp(s,jl,atomics);}
+  return null;
+}
+function stripParen(t){
+  t=t.replace(/^\s+|\s+$/g,'');
+  if(t[0]==='('&&bal(t,0,'(',')')===t.length)return t.slice(1,-1);
+  return t;
+}
+function plainWord(t){
+  return t.replace(/[()\s]/g,'');
+}
+/* virtual line mein kasr conversions dhoondo.
+   Har conversion: {start,end,applyStart,applyEnd,parts:[num,den,...]}
+   ya {start,end,...,func:'cis',greek:'π',den:...} */
+function findConversions(s,atomics){
+  var convs=[],i=0,n=s.length;
+  while(i<n){
+    var c=s[i];
+    if(c==='/'||c==='\n'||/\s/.test(c)){i++;continue;}
+    if(/[A-Za-z]/.test(c)&&/[A-Za-z]/.test(s[i-1]||'')){i++;continue;}
+    var rest=s.slice(i),m;
+    /* cis π/4, sin π/2 jaisi shakl: function ka argument kasr hai,
+       (cis π)/4 nahi */
+    m=rest.match(/^(cis|sin|cos|tan|sec|csc|cot)\s*(π|θ|pi|theta)\s*\/\s*/);
+    if(m){
+      var rd=operandAt(s,i+m[0].length,atomics);
+      if(rd&&!/[A-Za-z0-9]/.test(s[rd]||'')){
+        convs.push({start:i,end:rd,func:m[1],
+          greek:{pi:'π',theta:'θ'}[m[2]]||m[2],
+          den:s.slice(i+m[0].length,rd)});
+        i=rd;continue;}
+    }
+    var L=operandAt(s,i,atomics);
+    if(!L||L<=i){i++;continue;}
+    var j=L;while(s[j]===' ')j++;
+    if(s[j]!=='/'){i++;continue;}
+    var parts=[s.slice(i,L)],k=j,end=-1,ok=true;
+    while(s[k]==='/'){
+      var k2=k+1;while(s[k2]===' ')k2++;
+      var R=operandAt(s,k2,atomics);
+      if(!R){ok=false;break;}
+      var after=s[R]||'';
+      var rLast=s[R-1]||'';
+      if(/[A-Za-z0-9]/.test(after)&&/[A-Za-z0-9πθωα-ω]/.test(rLast)){ok=false;break;}
+      parts.push(s.slice(k2,R));
+      end=R;k=R;while(s[k]===' ')k++;
+      if(s[k]!=='/')break;
+    }
+    if(!ok||parts.length<2){i++;continue;}
+    var lW=plainWord(parts[0]),rW=plainWord(parts[1]);
+    var keep=(UNITS.test(lW)&&UNITS.test(rW))||
+      (/^d[A-Za-z]$/.test(lW)&&/^d[A-Za-z]$/.test(rW))||
+      /^(and|or)$/i.test(lW)||/^(and|or)$/i.test(rW);
+    if(keep){i=end;continue;}
+    var bad=false;
+    for(var p=0;p<parts.length;p++)if(hasBadPh(parts[p],atomics))bad=true;
+    if(bad){i++;continue;}
+    var conv={start:i,end:end,parts:parts};
+    /* ((a)/(b)) ke bahir walay fazool bracket hata do */
+    conv.applyStart=i;conv.applyEnd=end;
+    if(s[i-1]==='('&&s[end]===')'&&
+       !(convs.length&&convs[convs.length-1].applyEnd>i-1)){
+      conv.applyStart=i-1;conv.applyEnd=end+1;}
+    convs.push(conv);
+    i=end;
+  }
+  return convs;
+}
+function fmtText(t){
+  var h=esc(t);
+  h=h.replace(/sqrt\s*\(([^()]*)\)/g,
+    '<span class="lf-root">√<span class="lf-rad">$1</span></span>');
+  h=h.replace(/sqrt\s+([\wπθ.]+)/g,
+    '<span class="lf-root">√<span class="lf-rad">$1</span></span>');
+  h=h.replace(/\^\(([^()]*)\)/g,'<sup>$1</sup>');
+  h=h.replace(/\^\{([^{}]*)\}/g,'<sup>$1</sup>');
+  h=h.replace(/\^(-?[\wπθω.]+)/g,'<sup>$1</sup>');
+  h=h.replace(/_\(([^()]*)\)/g,'<sub>$1</sub>');
+  h=h.replace(/_\{([^{}]*)\}/g,'<sub>$1</sub>');
+  h=h.replace(/_(-?[\wπθω.]+)/g,'<sub>$1</sub>');
+  h=h.replace(/\bpi\b/g,'π').replace(/\btheta\b/g,'θ')
+     .replace(/\bomega\b/g,'ω');
+  return h;
+}
+function makeFrac(numFrag,denFrag){
+  var f=document.createElement('span');
+  f.className='frac lf-frac';
+  f.setAttribute('data-lf','1');f.setAttribute('data-lff','1');
+  var nu=document.createElement('span');nu.className='num';
+  nu.appendChild(numFrag);
+  var de=document.createElement('span');de.className='den';
+  de.appendChild(denFrag);
+  f.appendChild(nu);f.appendChild(de);
+  return f;
+}
+/* virtual substring -> DocumentFragment (atomic element asal
+   node hi move hota hai, copy nahi banta) */
+function render(s,atomics,depth){
+  var frag=document.createDocumentFragment();
+  if(depth>6){frag.appendChild(document.createTextNode(
+    s.replace(/[\uE000-\uF8FF]/g,'')));return frag;}
+  var convs=findConversions(s,atomics);
+  var pos=0;
+  function emitText(a,b){
+    var t=s.slice(a,b),buf='';
+    function flush(){
+      if(!buf)return;
+      var sp=document.createElement('span');
+      sp.setAttribute('data-lf','1');
+      sp.innerHTML=fmtText(buf);
+      frag.appendChild(sp);buf='';}
+    for(var q=0;q<t.length;q++){
+      if(isPh(t[q])){flush();
+        var el=atomics[t.charCodeAt(q)-0xE000];
+        if(el)frag.appendChild(el);}
+      else buf+=t[q];}
+    flush();
+  }
+  convs.forEach(function(cv){
+    if(cv.start>pos)emitText(pos,cv.start);
+    if(cv.func){
+      stats.funcFrac++;
+      var sp=document.createElement('span');
+      sp.setAttribute('data-lf','1');sp.textContent=cv.func+' ';
+      frag.appendChild(sp);
+      var g=document.createDocumentFragment();
+      g.appendChild(document.createTextNode(cv.greek));
+      frag.appendChild(makeFrac(g,render(stripParen(cv.den),atomics,depth+1)));
+    }else{
+      var node=render(stripParen(cv.parts[0]),atomics,depth+1);
+      for(var p=1;p<cv.parts.length;p++){
+        var holder=document.createDocumentFragment();
+        holder.appendChild(makeFrac(node,
+          render(stripParen(cv.parts[p]),atomics,depth+1)));
+        node=holder;}
+      frag.appendChild(node);
+    }
+    pos=cv.end;
+  });
+  if(pos<s.length)emitText(pos,s.length);
+  return frag;
+}
+var TRANSPARENT=/^(SPAN|I|B|EM|STRONG|FONT|U|SMALL|MARK)$/;
+function buildVirtual(container){
+  var leaves=[],atomics=[],str='';
+  function walk(node){
+    for(var q=0;q<node.childNodes.length;q++){
+      var ch=node.childNodes[q];
+      if(ch.nodeType===3){
+        leaves.push({node:ch,start:str.length,len:ch.nodeValue.length});
+        str+=ch.nodeValue;
+      }else if(ch.nodeType===1){
+        if(ch.tagName==='BR'){
+          leaves.push({node:ch,start:str.length,len:1,atomic:true});
+          atomics.push(ch);str+=String.fromCharCode(0xE000+atomics.length-1);
+          /* br barrier hai: us ke baad newline nishan */
+          str=str.slice(0,-1)+'\n';
+        }else if(TRANSPARENT.test(ch.tagName)&&!ch.id&&
+                 !ch.hasAttribute('onclick')&&
+                 !ch.classList.contains('frac')&&
+                 !ch.classList.contains('lf-frac')&&
+                 !ch.classList.contains('ans')){
+          walk(ch);
+        }else{
+          if(atomics.length>=6000)return;
+          leaves.push({node:ch,start:str.length,len:1,atomic:true});
+          atomics.push(ch);
+          str+=String.fromCharCode(0xE000+atomics.length-1);
+        }
+      }
+    }
+  }
+  walk(container);
+  return {str:str,leaves:leaves,atomics:atomics};
+}
+function processContainer(container){
+  var v=buildVirtual(container);
+  if(v.str.indexOf('/')<0)return 0;
+  var convs=findConversions(v.str,v.atomics);
+  if(!convs.length)return 0;
+  stats.containers++;
+  var made=0;
+  for(var ci=convs.length-1;ci>=0;ci--){
+    var cv=convs[ci];
+    var aStart=(cv.applyStart!==undefined?cv.applyStart:cv.start);
+    var aEnd=(cv.applyEnd!==undefined?cv.applyEnd:cv.end);
+    var endLeaf=null,startLeaf=null,firstLeaf=null;
+    v.leaves.forEach(function(lf){
+      if(aEnd>lf.start&&aEnd<lf.start+lf.len)endLeaf=lf;
+      if(aStart>lf.start&&aStart<lf.start+lf.len)startLeaf=lf;
+      if(!firstLeaf&&lf.start+lf.len>aStart&&lf.start<aEnd)firstLeaf=lf;});
+    if(!firstLeaf)continue;
+    /* boundary text nodes split karo (pehle end, phir start) */
+    if(endLeaf&&endLeaf.node.nodeType===3)
+      endLeaf.node.splitText(aEnd-endLeaf.start);
+    var middleNode=null,insertRef=null,insertParent=null;
+    if(startLeaf&&startLeaf.node.nodeType===3){
+      middleNode=startLeaf.node.splitText(aStart-startLeaf.start);
+      insertRef=middleNode;insertParent=middleNode.parentNode;
+    }else{
+      insertRef=firstLeaf.node;insertParent=firstLeaf.node.parentNode;
+    }
+    if(!insertParent)continue;
+    var marker=document.createComment('lff');
+    insertParent.insertBefore(marker,insertRef);
+    var frag=render(v.str.slice(cv.start,cv.end),v.atomics,0);
+    insertParent.insertBefore(frag,marker);
+    insertParent.removeChild(marker);
+    /* puranay hisse hatao; atomic node fragment mein move ho
+       chukay hain, woh nahi hat-tay */
+    var parents=[];
+    v.leaves.forEach(function(lf){
+      if(lf.start+lf.len<=aStart||lf.start>=aEnd)return;
+      if(lf.atomic)return;
+      var nd=lf.node;
+      if(lf===startLeaf){
+        if(middleNode&&middleNode.parentNode){
+          parents.push(middleNode.parentNode);
+          middleNode.parentNode.removeChild(middleNode);}
+      }else if(nd.parentNode){
+        parents.push(nd.parentNode);
+        nd.parentNode.removeChild(nd);
+      }
+    });
+    parents.forEach(function(p){
+      var cur=p;
+      while(cur&&cur!==container&&cur.nodeType===1&&
+            TRANSPARENT.test(cur.tagName)&&!cur.id&&
+            cur.childNodes.length===0){
+        var up=cur.parentNode;
+        if(up)up.removeChild(cur);
+        cur=up;}
+    });
+    stats.joined++;made++;
+  }
+  return made;
+}
+var CONTAINER_SEL='.tstep,.step,.qstem,.qpart,.qsub,.qopts,.parthead,'+
+  '.ans,.num,.den,sup,sub,td,th,li,p,h1,h2,h3,h4,figcaption,'+
+  '.qtitle,.mrow,.note,.tnote,div';
+function depthOf(el){var d=0;while(el.parentNode){d++;el=el.parentNode;}return d;}
+function slashPass(root){
+  var scope=(root&&root.querySelectorAll)?root:document.body;
+  var list=[];
+  scope.querySelectorAll(CONTAINER_SEL).forEach(function(el){
+    if(el.closest('svg,header,nav,button,a,script,style,textarea,'+
+                  'select,.fab-wrap,.topbar'))return;
+    if(el.classList&&(el.classList.contains('frac')||
+       el.classList.contains('lf-frac')))return;
+    if((el.textContent||'').indexOf('/')<0)return;
+    list.push(el);});
+  /* andar wala pehle, phir bahir wala (slash bacha ho to woh) */
+  list.sort(function(a,b){return depthOf(b)-depthOf(a);});
+  var seen=[];
+  list.forEach(function(el){
+    if(!document.contains(el))return;
+    if(seen.indexOf(el)>=0)return;
+    seen.push(el);
+    try{processContainer(el);}catch(e){
+      if(window.console)console.warn('lff',e);}
+  });
+  /* gintee: hisaabi slash jo reh gaya (notation slash alag) */
+  var left=0;
+  scope.querySelectorAll('.tstep,.step,.qstem,.qpart,.qsub,td,th')
+    .forEach(function(el){
+      var t=el.textContent||'';
+      var ms=t.match(/\//g);if(ms)left+=ms.length;});
+  stats.slashLeft=left;
+}
+/* pichla block plain text "sin π/2" ko (sin π)/2 bana deta tha;
+   kitab ki notation mein ye sin (π/2) hai — num ke aakhir mein
+   function+greek ho aur den number ho to regroup kar do.
+   "sin x/2" (x) ko nahi chhuta, woh ambiguous hai. */
+function regroupPass(root){
+  var scope=(root&&root.querySelectorAll)?root:document.body;
+  scope.querySelectorAll('.frac:not([data-lff="1"])').forEach(function(f){
+    if(f.closest('svg'))return;
+    var nu=f.querySelector(':scope > .num');
+    var de=f.querySelector(':scope > .den');
+    if(!nu||!de)return;
+    if(nu.querySelector('*')||de.querySelector('*'))return;
+    var m=(nu.textContent||'').match(
+      /^(.*?)(cis|sin|cos|tan|sec|csc|cot)\s*(π|θ|α|β|γ)$/);
+    if(!m)return;
+    var den=(de.textContent||'').trim();
+    if(!/^[\dπθ]+$/.test(den))return;
+    var sp=document.createElement('span');
+    sp.setAttribute('data-lf','1');sp.setAttribute('data-lff','1');
+    sp.appendChild(document.createTextNode(m[1]+m[2]+' '));
+    var g=document.createDocumentFragment();
+    g.appendChild(document.createTextNode(m[3]));
+    var d=document.createDocumentFragment();
+    d.appendChild(document.createTextNode(den));
+    sp.appendChild(makeFrac(g,d));
+    f.parentNode.replaceChild(sp,f);
+    stats.regroup++;
+  });
+}
+function wideTables(root){
+  var scope=(root&&root.querySelectorAll)?root:document.body;
+  scope.querySelectorAll('table:not(.lf-matrix)').forEach(function(tb){
+    if(tb.classList.contains('lff-wide'))return;
+    var cols=0;
+    tb.querySelectorAll('tr').forEach(function(tr){
+      cols=Math.max(cols,tr.children.length);});
+    if(cols>=7){tb.classList.add('lff-wide');stats.wideTables++;}
+  });
+}
+/* ---- floating gutter + clearance ---- */
+var lastFabSig='';
+function gutterPass(){
+  var btn=document.querySelector('.fab-btn');
+  var wrap=document.querySelector('.fab-wrap');
+  var content=document.querySelector('.content')||
+              document.querySelector('main')||
+              document.querySelector('.page');
+  if(!btn||!content)return;
+  var r=btn.getBoundingClientRect();
+  var visible=r.width>0&&r.height>0&&
+    (!wrap||getComputedStyle(wrap).display!=='none')&&
+    getComputedStyle(btn).visibility!=='hidden';
+  if(!visible){
+    document.body.classList.remove('lff-fab-left');
+    document.body.classList.remove('lff-fab-right');
+    content.style.setProperty('padding-right','10px','important');
+    content.style.setProperty('padding-left','10px','important');
+    stats.gutter=0;lastFabSig='hidden';
+    clearClearance();
+    return;
+  }
+  /* side dir se tay hota hai (pichlay block ki tarah Urdu mein
+     bayein), warna body class purani side par lock kar deti hai */
+  var side=(document.documentElement.dir==='rtl'||
+            document.body.dir==='rtl')?'left':'right';
+  document.body.classList.toggle('lff-fab-left',side==='left');
+  document.body.classList.toggle('lff-fab-right',side==='right');
+  r=btn.getBoundingClientRect();
+  var offset=(side==='right')?(window.innerWidth-r.right):r.left;
+  var gutter=Math.round(offset+r.width+6);
+  stats.gutter=gutter;
+  var page=document.querySelector('.page');
+  var pad=gutter-((page&&content.contains(page)&&page!==content)?10:0);
+  if(side==='right'){
+    content.style.setProperty('padding-right',pad+'px','important');
+    content.style.setProperty('padding-left','10px','important');
+  }else{
+    content.style.setProperty('padding-left',pad+'px','important');
+    content.style.setProperty('padding-right','10px','important');
+  }
+  lastFabSig=side+':'+gutter+':'+window.innerWidth;
+  clearancePass(side,r);
+}
+function clearClearance(){
+  document.querySelectorAll('[data-lff-clear]').forEach(function(el){
+    el.style.removeProperty('margin-right');
+    el.style.removeProperty('margin-left');
+    el.style.removeProperty('max-width');
+    el.removeAttribute('data-lff-clear');});
+  stats.clearance=0;
+}
+function clearancePass(side,btnRect){
+  clearClearance();
+  var els=[];
+  document.querySelectorAll('.lf-tblwrap,table.tbl,.tstep,.step,'+
+    '.qbar,.qstem,.qpart,.qsub,.qcard,.mrow,.solnav,.ans')
+    .forEach(function(el){
+      if(el.closest('header,nav,.fab-wrap,.topbar'))return;
+      var r=el.getBoundingClientRect();
+      if(r.width<=0||r.height<=0)return;
+      var excess=(side==='right')
+        ?(r.right-(btnRect.left-6))
+        :((btnRect.right+6)-r.left);
+      if(excess>0.5)els.push({el:el,excess:Math.ceil(excess),
+        fitW:Math.max(0,Math.floor((side==='right')
+          ?(btnRect.left-6-r.left):(r.right-btnRect.right-6)))});});
+  els.sort(function(a,b){return depthOf(a.el)-depthOf(b.el);});
+  var done=[];
+  els.forEach(function(it){
+    for(var q=0;q<done.length;q++)
+      if(done[q].contains(it.el))return;
+    var el=it.el;
+    if(side==='right')
+      el.style.setProperty('margin-right',it.excess+'px','important');
+    else
+      el.style.setProperty('margin-left',it.excess+'px','important');
+    el.style.setProperty('max-width',it.fitW+'px','important');
+    el.setAttribute('data-lff-clear','1');
+    done.push(el);stats.clearance++;
+  });
+}
+var busy=false;
+function run(root){
+  if(busy)return;busy=true;stats.runs++;
+  try{
+    slashPass(root||document.body);
+    regroupPass(root||document.body);
+    wideTables(root||document.body);
+    gutterPass();
+  }catch(e){if(window.console)console.warn('lff',e);}
+  busy=false;
+}
+window.__lffFormat=function(root){run(root||document.body);return stats;};
+/* PDF builder purana naam bulaye to dono block chalen */
+if(window.__lfFormat&&!window.__lfFormat.__lffWrapped){
+  var orig=window.__lfFormat;
+  var wrapped=function(root){
+    var r=orig(root);run(root||document.body);return r;};
+  wrapped.__lffWrapped=true;
+  window.__lfFormat=wrapped;
+}
+var timer=null;
+function schedule(){
+  if(timer)return;
+  timer=setTimeout(function(){timer=null;run(document.body);},30);
+}
+function start(){
+  run(document.body);
+  var mo=new MutationObserver(function(muts){
+    var hit=false;
+    muts.forEach(function(mu){
+      if(mu.type==='attributes'){hit=true;return;}
+      mu.addedNodes.forEach(function(nd){
+        if(nd.nodeType===1&&nd.getAttribute&&
+           nd.getAttribute('data-lff')==='1')return;
+        if(nd.nodeType===1&&nd.closest&&nd.closest('.fab-wrap'))return;
+        hit=true;});});
+    if(hit)schedule();
+  });
+  mo.observe(document.body,{childList:true,subtree:true});
+  mo.observe(document.body,{attributes:true,
+    attributeFilter:['class','dir']});
+  window.addEventListener('resize',function(){gutterPass();});
+  window.addEventListener('orientationchange',function(){
+    setTimeout(gutterPass,60);});
+  setInterval(function(){
+    var btn=document.querySelector('.fab-btn');
+    if(!btn)return;
+    var r=btn.getBoundingClientRect();
+    var sig=(r.width>0)
+      ?((r.left+r.width/2<window.innerWidth/2?'left':'right')+':'+
+        Math.round((r.left+r.width/2<window.innerWidth/2)
+          ?r.left+r.width+6
+          :window.innerWidth-r.right+r.width+6)+':'+window.innerWidth)
+      :'hidden';
+    if(sig!==lastFabSig)gutterPass();
+  },1200);
+}
+if(document.readyState==='loading')
+  document.addEventListener('DOMContentLoaded',start);
+else start();
+})();
+</script>
+
 <!-- animation-remove -->
 <!-- APP ANIMATION REMOVE (owner 2026-12-19 20:33 PKT "App k andr
      jo animation dali thi wo remove kr du"): tamam keyframe
