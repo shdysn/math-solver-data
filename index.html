@@ -9878,7 +9878,7 @@ try{
      "(2)^3" jaisa expression juz-nishan na ban jaye. */
   var RESET_PREFIX=/^\s*(\((i{1,3}|iv|v|vi{1,3}|a|b|c|d|\d+)\)\s|part\b|solution\s*:|حل\s*:)/i;
   var STRIP_PREFIX=/^\s*(\((i{1,3}|iv|v|vi{1,3}|a|b|c|d|\d+)\)\s+|solution\s*:|حل\s*:|∴|∵|⇒|⟹)\s*/i;
-  var MATH_WORDS=/^(sin|cos|tan|sec|cosec|cot|sinh|cosh|tanh|log|ln|lim|exp|det|mod|arg|Re|Im|sqrt|mat)$/i;
+  var MATH_WORDS=/^(sin|cos|tan|sec|cosec|cot|sinh|cosh|tanh|log|ln|lim|exp|det|mod|arg|Re|Im|sqrt|mat|over)$/i;
   var SUP_MAP={"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5",
                "⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁻":"-"};
 
@@ -9926,7 +9926,8 @@ try{
       if(cls&&cls.contains("ans"))return;
       if(tag==="BR"){out.push(" ");return;}
       var open="",close="";
-      if(cls&&cls.contains("frac")){open="(";close=")";}
+      if(cls&&cls.contains("over")){open="over(";close=")";}
+      else if(cls&&cls.contains("frac")){open="(";close=")";}
       else if(tag==="SUP"){open="^(";close=")";}
       else if(tag==="SUB"){open="_(";close=")";}
       else if(cls&&cls.contains("sqrt")){open="sqrt(";close=")";}
