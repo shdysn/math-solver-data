@@ -16974,7 +16974,7 @@ html,body{
 })();
 </script>
 <!-- BLOCK END -->
-<!-- PATCH v69 CLASS10 CHAPTER1 SHEET (owner order 2026-12-20
+<!-- PATCH v69 CLASS10 CHAPTER1 SHEET + v72 CHAPTER11 (owner order 2026-12-20
      "Ab 10 ka chapter 1 aisy bnao, mock ni, asal online"):
      Sirf Class 10 Unit 1 (Complex Numbers, 27 sawal) par copy wali
      wide math sheet: har math step apni line par akela, theory alag
@@ -17022,6 +17022,18 @@ body.urdu.ms-sheet-c10u1 .solwrap .tstep.sheet-theory-ur{direction:rtl!important
 body.ms-sheet-c10u1 .solwrap .ans{display:inline-block!important;background:#dcfce7!important;
   border:1.5px solid #22c55e!important;border-radius:9px!important;padding:2px 9px!important;
   font-weight:800!important}
+body.ms-sheet-c10u1 .solwrap table{width:100%!important;max-width:100%!important;
+  font-size:13px!important;line-height:1.35!important}
+body.ms-sheet-c10u1 .solwrap th,body.ms-sheet-c10u1 .solwrap td{
+  padding:4px 3px!important;overflow-wrap:anywhere!important}
+body.ms-sheet-c10u1 .solwrap .tstep.sheet-theory-ur:has(table){margin-right:0!important;padding:6px 2px!important}
+body.ms-sheet-c10u1 .solwrap td.tnum,body.ms-sheet-c10u1 .solwrap th.tnum{font-size:11px!important;letter-spacing:-.5px!important}
+body.ms-sheet-c10u1 .solwrap .tblwrap{width:100%!important;max-width:100%!important}
+body.ms-sheet-c10u1 .solwrap table.tblfit{width:100%!important}
+body.ms-sheet-c10u1 .solwrap .tstep:has(table){padding-left:2px!important;padding-right:2px!important}
+body.ms-sheet-c10u1 .solwrap .lf-tblwrap{width:100%!important;max-width:100%!important;display:block!important}
+body.ms-sheet-c10u1 .solwrap .steps > .tstep.step-r:not(.qhead):not(.parthead):has(table),
+body.ms-sheet-c10u1 .solwrap .steps > .tstep:not(.qhead):not(.parthead):has(table){padding-left:2px!important;padding-right:2px!important}
 body.ms-sheet-c10u1 .solwrap .xycols,
 body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important}
 @media(max-width:430px){
@@ -17041,7 +17053,9 @@ body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important
     var where=document.querySelector(".msstrip-thin .where");
     var t=((lab?lab.textContent:"")+" "+(where?where.textContent:"")).replace(/\s+/g," ");
     return /(?:Ex|Exercise|مشق)\s*1\.[1-4]\b/.test(t)||/Review(?: Exercise)?\s*1\b/.test(t)||
-      /(جائزہ|نظرثانی)[^0-9]*1\b/.test(t);
+      /(جائزہ|نظرثانی)[^0-9]*1\b/.test(t)||
+      /(?:Ex|Exercise|مشق)\s*11\.[12]\b/.test(t)||/Review(?: Exercise)?\s*11\b/.test(t)||
+      /(جائزہ|نظرثانی)[^0-9]*11\b/.test(t);
   }
   function splitChained(step){
     if(step.querySelector(".ans,table,svg"))return 0;
@@ -17121,7 +17135,7 @@ body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important
             node.nodeValue=node.nodeValue.slice(take);remain-=take;}
           st=(s.textContent||"").replace(/\s+/g," ").trim();
         }
-        classify(s);splits+=splitChained(s);prevTxt=st;
+        classify(s);if(s.querySelector("table"))s.classList.remove("sheet-theory","sheet-theory-ur");splits+=splitChained(s);prevTxt=st;
       });
       wrap.setAttribute("data-sheet-done",wrap.textContent.length+"|"+wrap.textContent.slice(0,80));
       window.__sheetC10U1={on:true,splits:splits,
