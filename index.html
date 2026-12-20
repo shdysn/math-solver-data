@@ -3157,7 +3157,7 @@ body.ms-swipe-on .steppers{touch-action:none!important}
     stats.mode=urdu()?"urdu":"english";
     /* Arrows wali screen par hi touch-action:none (CSS oopar);
        baqi screens par scroll azad. */
-    try{document.body.classList.toggle("ms-swipe-on",arrowsVisible());}catch(e){}
+    try{document.body.classList.toggle("ms-swipe-on",false) /* SWIPE-KHATAM owner 2026-12-20 */;}catch(e){}
     var prev=document.getElementById("prevBtn"),
         next=document.getElementById("nextBtn");
     if(prev)setGlyph(prev,"‹","پچھلا سوال","Previous question",
@@ -3265,7 +3265,7 @@ body.ms-swipe-on .steppers{touch-action:none!important}
     return document.scrollingElement||document.documentElement;
   }
   function gStart(x,y,target){
-    g=null;
+    g=null;return; /* SWIPE-KHATAM owner 2026-12-20: gesture band */
     if(popupOpen()||!arrowsVisible())return;
     if(target&&target.closest&&target.closest(BLOCKED))return;
     var strip=!!(target&&target.closest&&target.closest(STRIP));
@@ -5509,7 +5509,7 @@ function renderSolution(){
  h+='<div class="steppers"><button type="button" id="prevBtn" class="arrowbtn" aria-label="Previous" title="Previous"'+(canPrev?'':' disabled')+'>‹</button><button type="button" id="nextBtn" class="arrowbtn" aria-label="Next" title="Next"'+(canNext?'':' disabled')+'>›</button></div>';
  var slideCls=slideDir>0?' slide-next':(slideDir<0?' slide-prev':'');
  h+='<div class="solcard'+slideCls+'"><div class="solwrap'+geoCls+'" id="solWrap">'+curPage.html+'</div></div>';
- var showHint=!lsGet('ms_swipe_hint');
+ var showHint=false; /* SWIPE-KHATAM owner 2026-12-20 */
  if(showHint){h+='<div class="swipehint" id="swipeHint">'+(__urUI()?'حصہ بدلنے کے لیے دائیں یا بائیں سوائپ کریں':'Swipe left or right to change part or question')+'</div>';lsSet('ms_swipe_hint','1')}
  h+='<div class="solnav"><button type="button" id="allBtn" class="primary">All Questions</button></div>';
  setPage(h);
@@ -5782,7 +5782,7 @@ function wire(){
   if(!t||!t.closest)return false;
   return !!t.closest('table,.figbox,.tblwrap,.xycols,.mat,.detmat,.msstrip,.qstrip,.partstrip,.chips,input,textarea,select,.popup-overlay,.sheet,.theme-pop,.fab-wrap');
  }
- function swipeAllowed(dx,dy){return Math.abs(dx)>=60&&Math.abs(dx)>Math.abs(dy)*1.6}
+ function swipeAllowed(dx,dy){return false} /* SWIPE-KHATAM owner 2026-12-20 */
  document.addEventListener('touchstart',function(e){
   if(state.screen!=='solution'||!e.touches||e.touches.length!==1)return;
   var po=$('popupOverlay');if(po&&po.classList.contains('open'))return;
@@ -13965,6 +13965,107 @@ html[lang^="ur"] .qstrip{
     var v=String(e.target.value||"");
     if(/\d/.test(v)&&/(q|question|example|review)/i.test(v))
       arm("search-auto",false);
+  },true);
+})();
+</script>
+
+<!-- PATCH SWIPE-KHATAM: sawal badalne wala swipe app se khatam
+     Owner order 2026-12-20 15:10 PKT: "Swipe apl sy khtm kr du".
+     FIX5 gesture handler aur app ka purana core swipe handler
+     dono band; ms-swipe-on class nahi lagti, is liye solution
+     par touch-action:none bhi nahi aur vertical scroll native
+     rehta hai. Arrow tap (left pichla, right agla) barqarar.
+     Swipe hint bhi nahi dikhta. Data nahi badla. -->
+<style id="ms-swipe-khatam-css">
+/* Solution satah par sirf vertical pan: horizontal drag browser
+   back/scroll-chain nahi banega, sawal bhi nahi badlega. */
+.solcard,.solwrap,#solWrap{touch-action:pan-y!important}
+</style>
+<script>
+(function(){
+  "use strict";
+  var stats=window.__swipeRemoved={version:"swipe-khatam-2026-12-20",
+    questionSwipe:false,arrowTap:true,verticalScroll:"native",
+    horizontalDragsBlocked:0,clicksSuppressed:0};
+  function off(){
+    if(document.body)document.body.classList.remove("ms-swipe-on");
+  }
+  off();
+  if(document.readyState==="loading")
+    document.addEventListener("DOMContentLoaded",off);
+
+  /* Horizontal drag guard: swipe se sawal badalna band hai, lekin
+     drag ke aakhir par click lag kar All Questions/PDF/arrow ya
+     browser back na chal jaye, is liye wazeh horizontal drag ko
+     rok kar us ka click bhi dabaa dete hain. Vertical scroll ko
+     bilkul nahi chhuta. Table/strip/sheet ke apne controls
+     exempt hain. */
+  var EXEMPT="input,textarea,select,.popup-overlay,.sheet,"+
+    ".theme-pop,.fab-wrap,.msstrip,.qstrip,.partstrip,.chips,"+
+    ".tblwrap,table";
+  var g=null,suppressUntil=0;
+  function onSolution(){
+    return !!document.getElementById("solWrap");
+  }
+  function start(x,y,target){
+    g=null;
+    if(!onSolution())return;
+    if(target&&target.closest&&target.closest(EXEMPT))return;
+    g={sx:x,sy:y,dragged:false};
+  }
+  function move(x,y,e){
+    if(!g)return;
+    var dx=x-g.sx,dy=y-g.sy;
+    if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.2){
+      if(!g.dragged){g.dragged=true;stats.horizontalDragsBlocked++;}
+      if(e.cancelable)e.preventDefault();
+      e.stopPropagation();
+      if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+    }
+  }
+  function end(x,y,e){
+    if(!g)return;
+    var dx=x-g.sx,dy=y-g.sy;
+    var dragged=g.dragged||(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)*1.2);
+    g=null;
+    if(dragged){
+      suppressUntil=Date.now()+400;
+      if(e.cancelable)e.preventDefault();
+      e.stopPropagation();
+      if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+    }
+  }
+  window.addEventListener("touchstart",function(e){
+    if(e.touches&&e.touches.length===1)
+      start(e.touches[0].clientX,e.touches[0].clientY,e.target);
+  },{capture:true,passive:true});
+  window.addEventListener("touchmove",function(e){
+    if(e.touches&&e.touches.length===1)
+      move(e.touches[0].clientX,e.touches[0].clientY,e);
+  },{capture:true,passive:false});
+  window.addEventListener("touchend",function(e){
+    var t=e.changedTouches&&e.changedTouches[0];
+    if(t)end(t.clientX,t.clientY,e);
+  },{capture:true,passive:false});
+  window.addEventListener("touchcancel",function(){g=null;},
+    {capture:true,passive:true});
+  window.addEventListener("pointerdown",function(e){
+    if(e.pointerType!=="mouse")start(e.clientX,e.clientY,e.target);
+  },{capture:true,passive:true});
+  window.addEventListener("pointermove",function(e){
+    if(e.pointerType!=="mouse")move(e.clientX,e.clientY,e);
+  },{capture:true,passive:false});
+  window.addEventListener("pointerup",function(e){
+    if(e.pointerType!=="mouse")end(e.clientX,e.clientY,e);
+  },{capture:true,passive:false});
+  window.addEventListener("pointercancel",function(){g=null;},
+    {capture:true,passive:true});
+  window.addEventListener("click",function(e){
+    if(Date.now()<suppressUntil){
+      stats.clicksSuppressed++;
+      e.preventDefault();e.stopPropagation();
+      if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+    }
   },true);
 })();
 </script>
