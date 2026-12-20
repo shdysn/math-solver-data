@@ -6808,6 +6808,25 @@ wire();
   function wrapCandidate(el,kind){
     if(skipEl(el)) return false;
     if(!OPSTART.test(el.textContent||"")) return false;
+    /* PATCH URDU-TARTIB-SCALE v79 (owner screenshot 2026-12-20
+       15:08 Ex3.1 Q2(A)): label se pehle English/math aa chuka
+       ho (masalan "قالب A mein tadaad = 2") to ye jumla ke
+       beech ka hissa hai, label=value unit nahi. LTR band mein
+       bandhne se "= 2" A ke paas chala jata tha aur tartib
+       ulta parhti thi. Aisi jagah wrap nahi hoga; poora jumla
+       RTL rahega aur "= 2" aakhir mein (baayein) aayega.
+       Label se pehle sirf Urdu ho (majmua = value) to purana
+       wrap barqarar hai. */
+    var stepEl=el.closest?el.closest(".tstep,.step,.ans,.qpart,.tnote"):null;
+    if(stepEl){
+      var earlier=stepEl.querySelectorAll(".mathunit,.mathrun,.m,.mat,.detmat,.frac,.sqrt");
+      for(var gi=0;gi<earlier.length;gi++){
+        var ge=earlier[gi];
+        if(ge===el||ge.contains(el)||el.contains(ge))continue;
+        if(ge.compareDocumentPosition(el)&4) return false; /* 4=PRECEDING */
+      }
+    }
+
     var prev=el.previousSibling;
     while(prev&&prev.nodeType===3&&!(prev.nodeValue||"").trim()) prev=prev.previousSibling;
     if(!prev) return false;
@@ -12711,6 +12730,18 @@ try{
      threeNode   label + [=] + math */
   function wrapCandidate(el){
     if(skipEl(el))return false;
+    /* PATCH URDU-TARTIB-SCALE v79: jumla ke beech label=value
+       band na karo jab pehle English/math aa chuka ho
+       (قالب A mein tadaad = 2 wali tartib). */
+    var stepEl2=el.closest?el.closest(".tstep,.step,.ans,.qpart,.tnote"):null;
+    if(stepEl2){
+      var earlier2=stepEl2.querySelectorAll(".mathunit,.mathrun,.m,.mat,.detmat,.frac,.sqrt");
+      for(var gj=0;gj<earlier2.length;gj++){
+        var ge2=earlier2[gj];
+        if(ge2===el||ge2.contains(el)||el.contains(ge2))continue;
+        if(ge2.compareDocumentPosition(el)&4) return false;
+      }
+    }
     var t=el.textContent||"";
     if(UR.test(t)||!t.trim())return false;
     var prev=prevMeaningful(el);
@@ -13119,6 +13150,17 @@ try{
       totalUrdu<=8&&(text.match(/=/g)||[]).length>=2);
     var chain=conclusion||jahan||prefixChain||labelChain||
       bracketAnnot||textSPChain||(flank&&totalUrdu<=8&&hasEq);
+    /* PATCH URDU-TARTIB-SCALE v79: Urdu jumla jiss ke beech
+       English harf ho aur aakhir mein sirf "= number" ho
+       (قالب A mein qataron ki tadaad = 2) woh prose hai,
+       equation chain nahi. Poori line LTR bandhne se tartib
+       ulta parhti thi. Aisi line RTL prose rahegi. */
+    if(chain&&!conclusion&&!jahan&&totalUrdu>=4&&
+       (text.match(/=/g)||[]).length===1){
+      var lastM=meaningful[meaningful.length-1];
+      if(lastM&&(lastM.type==="math"||lastM.type==="wrapped")&&
+         /^\s*=/.test(lastM.text))chain=false;
+    }
 
     if(chain){
       /* purana wrap khol kar poori line dobara baanto */
