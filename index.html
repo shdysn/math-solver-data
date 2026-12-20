@@ -16973,4 +16973,169 @@ html,body{
 })();
 </script>
 <!-- BLOCK END -->
+<!-- PATCH v69 CLASS10 CHAPTER1 SHEET (owner order 2026-12-20
+     "Ab 10 ka chapter 1 aisy bnao, mock ni, asal online"):
+     Sirf Class 10 Unit 1 (Complex Numbers, 27 sawal) par copy wali
+     wide math sheet: har math step apni line par akela, theory alag
+     neeli patti mein, equals seedh mein, sheet kinare se kinare tak.
+     Baqi classes/units bilkul nahi chhuye. Kuch remove nahi,
+     animation band barqarar. -->
+<style id="ms-sheet-c10u1-style">
+body.ms-sheet-c10u1 .content{padding-left:10px!important;padding-right:10px!important}
+body.ms-sheet-c10u1 .page{padding-left:0!important;padding-right:0!important}
+body.ms-sheet-c10u1 .solcard .solwrap{position:relative!important;background:#fff!important;
+  border:1px solid #e2e8f0!important;border-top:4px solid #f97316!important;
+  border-radius:0 0 14px 14px!important;padding:16px 14px 20px 18px!important;
+  overflow:hidden!important;box-shadow:0 2px 12px rgba(0,0,0,.08)!important}
+body.ms-sheet-c10u1 .solcard .solwrap::before{content:"";position:absolute;left:7px;top:0;bottom:0;
+  width:2px;background:#fecaca;z-index:0}
+body.ms-sheet-c10u1 .solwrap>*{position:relative;z-index:1}
+body.ms-sheet-c10u1 .solwrap .qbar{background:#fff7ed!important;border:1px solid #fed7aa!important;
+  border-radius:14px!important;padding:13px 12px!important;margin:0 0 14px!important;
+  font-size:17px!important;line-height:1.65!important;font-weight:650!important}
+body.urdu.ms-sheet-c10u1 .solwrap .qbar{font-size:18px!important;line-height:2.15!important}
+body.ms-sheet-c10u1 .solwrap .qpart{padding:5px 0!important;border-top:1px dashed #fed7aa!important}
+body.ms-sheet-c10u1 .solwrap .parthead{display:inline-flex!important;min-width:48px!important;
+  justify-content:center!important;background:#172033!important;color:#fff!important;
+  border-radius:999px!important;padding:5px 12px!important;margin:18px 0 8px!important;
+  font-weight:800!important;direction:ltr!important}
+body.ms-sheet-c10u1 .solwrap .steps{margin:0!important;padding:0!important;background:transparent!important}
+body.ms-sheet-c10u1 .solwrap .steps::before{display:none!important}
+body.ms-sheet-c10u1 .solwrap .tstep{direction:ltr!important;text-align:left!important;
+  font-family:Georgia,"Times New Roman",serif!important;font-size:19px!important;
+  line-height:1.55!important;min-height:42px!important;padding:8px 2px!important;
+  margin:0!important;border-bottom:1px solid #e2e8f0!important;border-radius:0!important;
+  overflow-wrap:anywhere!important}
+body.ms-sheet-c10u1 .solwrap .tstep::before{display:none!important;content:none!important}
+body.ms-sheet-c10u1 .solwrap .tstep{padding-left:18px!important}
+body.ms-sheet-c10u1 .solwrap .parthead.qlabel-hidden{display:none!important}
+body.ms-sheet-c10u1 .solwrap .tnote,
+body.ms-sheet-c10u1 .solwrap .tstep.sheet-theory{background:#eff6ff!important;
+  border-left:4px solid #3b82f6!important;border-radius:10px!important;
+  padding:10px 12px!important;margin:12px 0!important;font-size:16px!important;
+  line-height:1.65!important;min-height:0!important}
+body.urdu.ms-sheet-c10u1 .solwrap .tnote,
+body.urdu.ms-sheet-c10u1 .solwrap .tstep.sheet-theory-ur{direction:rtl!important;
+  text-align:right!important;line-height:2.1!important;border-left:0!important;
+  border-right:4px solid #3b82f6!important;font-family:"Mehr Nastaliq Web",serif!important;margin-right:56px!important}
+body.ms-sheet-c10u1 .solwrap .ans{display:inline-block!important;background:#dcfce7!important;
+  border:1.5px solid #22c55e!important;border-radius:9px!important;padding:2px 9px!important;
+  font-weight:800!important}
+body.ms-sheet-c10u1 .solwrap .xycols,
+body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important}
+@media(max-width:430px){
+  body.ms-sheet-c10u1 .solcard .solwrap{padding-left:15px!important;padding-right:11px!important}
+  body.ms-sheet-c10u1 .solwrap .tstep{font-size:18px!important}
+  body.ms-sheet-c10u1 .solwrap .qbar{font-size:16px!important}
+}
+</style>
+<script>
+(function(){
+  "use strict";
+  function isChapter1(){
+    if(String(window.CLS||"")!=="10")return false;
+    var wrap=document.getElementById("solWrap");
+    if(!wrap)return false;
+    var lab=document.querySelector("#qStrip .qstrip-lab");
+    var where=document.querySelector(".msstrip-thin .where");
+    var t=((lab?lab.textContent:"")+" "+(where?where.textContent:"")).replace(/\s+/g," ");
+    return /(?:Ex|Exercise|مشق)\s*1\.[1-4]\b/.test(t)||/Review(?: Exercise)?\s*1\b/.test(t)||
+      /(جائزہ|نظرثانی)[^0-9]*1\b/.test(t);
+  }
+  function splitChained(step){
+    if(step.querySelector(".ans,table,svg"))return 0;
+    var nodes=Array.prototype.slice.call(step.childNodes);
+    var eqCount=0;
+    nodes.forEach(function(n){if(n.nodeType===3)eqCount+=(n.nodeValue.match(/=/g)||[]).length;});
+    if(eqCount<2)return 0;
+    var segments=[[]],seen=0;
+    nodes.forEach(function(n){
+      if(n.nodeType!==3){segments[segments.length-1].push(n.cloneNode(true));return;}
+      var parts=n.nodeValue.split("=");
+      parts.forEach(function(part,i){
+        if(i>0){
+          seen++;
+          if(seen>=2)segments.push([document.createTextNode("= ")]);
+          else segments[segments.length-1].push(document.createTextNode(" = "));
+        }
+        if(part)segments[segments.length-1].push(document.createTextNode(part));
+      });
+    });
+    if(segments.length<2)return 0;
+    var parent=step.parentNode,ref=step.nextSibling;
+    segments.forEach(function(seg,i){
+      if(i===0)return;
+      var d=document.createElement("div");
+      d.className="tstep cont sheet-split";
+      seg.forEach(function(n){d.appendChild(n);});
+      parent.insertBefore(d,ref);
+    });
+    step.innerHTML="";
+    segments[0].forEach(function(n){step.appendChild(n);});
+    step.classList.add("sheet-split");
+    return segments.length-1;
+  }
+  function classify(step){
+    var t=(step.textContent||"").replace(/\s+/g," ").trim();
+    var urWords=(t.match(/[\u0600-\u06FF]{2,}/g)||[]).length;
+    var enWords=(t.match(/[A-Za-z]{3,}/g)||[]).length;
+    if(urWords>=3){step.classList.add("sheet-theory","sheet-theory-ur");}
+    else if(enWords>=4&&!/^(L\.H\.S|R\.H\.S)\b/.test(t)){step.classList.add("sheet-theory");}
+  }
+  function run(){
+    try{
+      var on=isChapter1();
+      document.body.classList.toggle("ms-sheet-c10u1",on);
+      if(!on){var c0=document.getElementById("content");
+        if(c0&&c0.getAttribute("data-sheet-pad")){c0.style.removeProperty("padding-left");
+          c0.style.removeProperty("padding-right");c0.removeAttribute("data-sheet-pad");}
+        return;}
+      var content=document.getElementById("content");
+      if(content){content.style.setProperty("padding-left","10px","important");
+        content.style.setProperty("padding-right","10px","important");
+        content.setAttribute("data-sheet-pad","1");}
+      var wrap=document.getElementById("solWrap");
+      wrap.querySelectorAll(".ans").forEach(function(a){
+        var at=(a.textContent||"").trim();
+        if(at==="= RHS"||at==="= LHS"){
+          var ur=document.body.classList.contains("urdu");
+          a.textContent=(ur?"لہٰذا ":"Hence ")+(at==="= RHS"?"LHS = RHS":"RHS = LHS");
+          var prev=a.closest(".steps");
+          prev=prev?prev.previousElementSibling:null;
+          if(prev&&prev.classList.contains("tnote")&&
+             /^(لہٰذا|Hence|Therefore)$/.test((prev.textContent||"").trim()))
+            prev.style.display="none";
+        }
+      });
+      var sig=wrap.textContent.length+"|"+wrap.textContent.slice(0,80);
+      if(wrap.getAttribute("data-sheet-done")===sig)return;
+      var splits=0;
+      var prevTxt="";
+      Array.prototype.slice.call(wrap.querySelectorAll(".tstep")).forEach(function(s){
+        var st=(s.textContent||"").replace(/\s+/g," ").trim();
+        if(prevTxt&&prevTxt.indexOf("=")<0&&st.indexOf(prevTxt+" =")===0){
+          var remain=prevTxt.length,walker=document.createTreeWalker(s,NodeFilter.SHOW_TEXT);
+          var node;while(remain>0&&(node=walker.nextNode())){
+            var take=Math.min(remain,node.nodeValue.length);
+            node.nodeValue=node.nodeValue.slice(take);remain-=take;}
+          st=(s.textContent||"").replace(/\s+/g," ").trim();
+        }
+        classify(s);splits+=splitChained(s);prevTxt=st;
+      });
+      wrap.setAttribute("data-sheet-done",wrap.textContent.length+"|"+wrap.textContent.slice(0,80));
+      window.__sheetC10U1={on:true,splits:splits,
+        steps:wrap.querySelectorAll(".tstep").length,
+        theory:wrap.querySelectorAll(".sheet-theory,.tnote").length};
+    }catch(e){window.__sheetC10U1={error:String(e&&e.message||e)};}
+  }
+  var timer=null;
+  function queue(){clearTimeout(timer);timer=setTimeout(run,120);}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",queue);
+  else queue();
+  new MutationObserver(queue).observe(document.documentElement,
+    {childList:true,subtree:true,characterData:true});
+  window.__sheetC10U1Run=run;
+})();
+</script>
+<!-- PATCH v69 CLASS10 CHAPTER1 SHEET END -->
 </body></html>
