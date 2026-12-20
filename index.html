@@ -16274,6 +16274,7 @@ function gutterPass(){
               document.querySelector('main')||
               document.querySelector('.page');
   if(!btn||!content)return;
+  if(document.body.classList.contains("ms-sheet-c10u1")){content.style.setProperty("padding-right","0px","important");content.style.setProperty("padding-left","0px","important");return;} /* v74 sheet full width */
   var r=btn.getBoundingClientRect();
   var visible=r.width>0&&r.height>0&&
     (!wrap||getComputedStyle(wrap).display!=='none')&&
@@ -16983,17 +16984,17 @@ html,body{
      Baqi classes/units bilkul nahi chhuye. Kuch remove nahi,
      animation band barqarar. -->
 <style id="ms-sheet-c10u1-style">
-body.ms-sheet-c10u1 .content{padding-left:10px!important;padding-right:10px!important}
+body.ms-sheet-c10u1 .content{padding-left:0!important;padding-right:0!important} /* v74 sheet mazeed bari */
 body.ms-sheet-c10u1 .page{padding-left:0!important;padding-right:0!important}
 body.ms-sheet-c10u1 .solcard .solwrap{position:relative!important;background:#fff!important;
   border:1px solid #e2e8f0!important;border-top:4px solid #f97316!important;
-  border-radius:0 0 14px 14px!important;padding:16px 14px 20px 18px!important;
+  border-radius:0 0 14px 14px!important;padding:14px 8px 18px 12px!important;
   overflow:hidden!important;box-shadow:0 2px 12px rgba(0,0,0,.08)!important}
-body.ms-sheet-c10u1 .solcard .solwrap::before{content:"";position:absolute;left:7px;top:0;bottom:0;
+body.ms-sheet-c10u1 .solcard .solwrap::before{content:"";position:absolute;left:4px;top:0;bottom:0;
   width:2px;background:#fecaca;z-index:0}
 body.ms-sheet-c10u1 .solwrap>*{position:relative;z-index:1}
 body.ms-sheet-c10u1 .solwrap .qbar{background:#fff7ed!important;border:1px solid #fed7aa!important;
-  border-radius:14px!important;padding:13px 12px!important;margin:0 0 14px!important;
+  border-radius:14px!important;padding:11px 10px!important;margin:0 0 12px!important;
   font-size:17px!important;line-height:1.65!important;font-weight:650!important}
 body.urdu.ms-sheet-c10u1 .solwrap .qbar{font-size:18px!important;line-height:2.15!important}
 body.ms-sheet-c10u1 .solwrap .qpart{padding:5px 0!important;border-top:1px dashed #fed7aa!important}
@@ -17009,17 +17010,17 @@ body.ms-sheet-c10u1 .solwrap .tstep{direction:ltr!important;text-align:left!impo
   margin:0!important;border-bottom:1px solid #e2e8f0!important;border-radius:0!important;
   overflow-wrap:anywhere!important}
 body.ms-sheet-c10u1 .solwrap .tstep::before{display:none!important;content:none!important}
-body.ms-sheet-c10u1 .solwrap .tstep{padding-left:18px!important}
+body.ms-sheet-c10u1 .solwrap .tstep{padding-left:12px!important}
 body.ms-sheet-c10u1 .solwrap .parthead.qlabel-hidden{display:none!important}
 body.ms-sheet-c10u1 .solwrap .tnote,
 body.ms-sheet-c10u1 .solwrap .tstep.sheet-theory{background:#eff6ff!important;
   border-left:4px solid #3b82f6!important;border-radius:10px!important;
-  padding:10px 12px!important;margin:12px 0!important;font-size:16px!important;
+  padding:9px 10px!important;margin:12px 0!important;font-size:16px!important;
   line-height:1.65!important;min-height:0!important}
 body.urdu.ms-sheet-c10u1 .solwrap .tnote,
 body.urdu.ms-sheet-c10u1 .solwrap .tstep.sheet-theory-ur{direction:rtl!important;
   text-align:right!important;line-height:2.1!important;border-left:0!important;
-  border-right:4px solid #3b82f6!important;font-family:"Mehr Nastaliq Web",serif!important;margin-right:56px!important}
+  border-right:4px solid #3b82f6!important;font-family:"Mehr Nastaliq Web",serif!important;margin-right:48px!important}
 body.ms-sheet-c10u1 .solwrap .ans{display:inline-block!important;background:#dcfce7!important;
   border:1.5px solid #22c55e!important;border-radius:9px!important;padding:2px 9px!important;
   font-weight:800!important}
@@ -17038,7 +17039,7 @@ body.ms-sheet-c10u1 .solwrap .steps > .tstep:not(.qhead):not(.parthead):has(tabl
 body.ms-sheet-c10u1 .solwrap .xycols,
 body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important}
 @media(max-width:430px){
-  body.ms-sheet-c10u1 .solcard .solwrap{padding-left:15px!important;padding-right:11px!important}
+  body.ms-sheet-c10u1 .solcard .solwrap{padding-left:12px!important;padding-right:8px!important}
   body.ms-sheet-c10u1 .solwrap .tstep{font-size:18px!important}
   body.ms-sheet-c10u1 .solwrap .qbar{font-size:16px!important}
 }
@@ -17107,8 +17108,8 @@ body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important
           c0.style.removeProperty("padding-right");c0.removeAttribute("data-sheet-pad");}
         return;}
       var content=document.getElementById("content");
-      if(content){content.style.setProperty("padding-left","10px","important");
-        content.style.setProperty("padding-right","10px","important");
+      if(content){content.style.setProperty("padding-left","0px","important"); /* v74 */
+        content.style.setProperty("padding-right","0px","important"); /* v74 */
         content.setAttribute("data-sheet-pad","1");}
       var wrap=document.getElementById("solWrap");
       wrap.querySelectorAll(".ans").forEach(function(a){
