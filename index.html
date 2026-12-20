@@ -3975,7 +3975,19 @@ function __stepLHSNodes(el){
  if(txt.charAt(0)==='=')return null;
  /* "L.H.S: (A + B) + C" / "بایاں رخ: ..." / "چھ سال پہلے بیٹے کی عمر:"
     label ke baad wala hissa hi LHS hai; colon ko "=" bana do. */
- if(/^(L\.H\.S|R\.H\.S|بایاں رخ|دایاں رخ)\s*:/.test(txt)||(/:$/.test(txt)&&txt.length<=60)){
+ if(/^(L\.H\.S|R\.H\.S|LHS|RHS|بایاں رخ|دایاں رخ)\s*:/.test(txt)){
+  /* v76 double equal fix: label+colon hatao, sirf expression LHS */
+  var w2=document.createTreeWalker(clone,NodeFilter.SHOW_TEXT),tn2,cut=false;
+  while(tn2=w2.nextNode()){
+   if(cut)continue;
+   var v2=tn2.nodeValue||'',ci=v2.indexOf(':');
+   if(ci>-1){tn2.nodeValue=v2.slice(ci+1);cut=true;}
+   else tn2.nodeValue='';
+  }
+  if(!String(clone.textContent||'').trim())return null;
+  return __lhsCloneClean(clone);
+ }
+ if(/:$/.test(txt)&&txt.length<=60){
   var w=document.createTreeWalker(clone,NodeFilter.SHOW_TEXT),tn;
   while(tn=w.nextNode()){if((tn.nodeValue||'').indexOf(':')>-1){tn.nodeValue=tn.nodeValue.replace(':',' =');break}}
   return __lhsCloneClean(clone);
@@ -17447,6 +17459,13 @@ body.ms-sheet-c10u1 .solwrap .tstep{direction:ltr!important;text-align:left!impo
   overflow-wrap:anywhere!important}
 body.ms-sheet-c10u1 .solwrap .tstep::before{display:none!important;content:none!important}
 body.ms-sheet-c10u1 .solwrap .tstep{padding-left:12px!important}
+body.ms-sheet-c10u1 .solwrap .steps > .tstep.step-r:not(.qhead):not(.parthead){direction:ltr!important;text-align:left!important;padding-left:12px!important;padding-right:2px!important} /* v76 matrix step left */
+body.urdu.ms-sheet-c10u1 .solwrap .steps > .tstep.sheet-theory-ur.step-r:not(.qhead):not(.parthead){direction:rtl!important;text-align:right!important} /* v76 urdu theory rtl barqarar */
+body.ms-sheet-c10u1 .solwrap .mat table,body.ms-sheet-c10u1 .solwrap .detmat table{width:auto!important;font-size:16px!important;line-height:1.35!important} /* v76 */
+body.ms-sheet-c10u1 .solwrap .mat td,body.ms-sheet-c10u1 .solwrap .detmat td{padding:1px 7px!important;font-size:16px!important;white-space:nowrap!important;overflow-wrap:normal!important} /* v76 */
+body.ms-sheet-c10u1 .solwrap .mat,body.ms-sheet-c10u1 .solwrap .detmat{vertical-align:middle!important;max-width:100%!important} /* v76 */
+body.ms-sheet-c10u1 .solwrap .tstep:has(.mat ~ .mat){font-size:16px!important} /* v76 do matrix step */
+body.ms-sheet-c10u1 .solwrap .tstep:has(.mat ~ .mat) .mat td{font-size:13.5px!important;padding:1px 4px!important} /* v76 */
 body.ms-sheet-c10u1 .solwrap .parthead.qlabel-hidden{display:none!important}
 body.ms-sheet-c10u1 .solwrap .tnote,
 body.ms-sheet-c10u1 .solwrap .tstep.sheet-theory{background:#eff6ff!important;
@@ -17585,7 +17604,8 @@ body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important
       var prevTxt="";
       Array.prototype.slice.call(wrap.querySelectorAll(".tstep")).forEach(function(s){
         var st=(s.textContent||"").replace(/\s+/g," ").trim();
-        if(prevTxt&&prevTxt.indexOf("=")<0&&st.indexOf(prevTxt+" =")===0){
+        if(prevTxt&&prevTxt.indexOf("=")<0&&st.indexOf(prevTxt+" =")===0&&
+           !s.querySelector("table,.mat,.detmat")&&(st.match(/=/g)||[]).length<2){ /* v76 matrix/double-equal guard */
           var remain=prevTxt.length,walker=document.createTreeWalker(s,NodeFilter.SHOW_TEXT);
           var node;while(remain>0&&(node=walker.nextNode())){
             var take=Math.min(remain,node.nodeValue.length);
