@@ -17139,4 +17139,102 @@ body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important
 })();
 </script>
 <!-- PATCH v69 CLASS10 CHAPTER1 SHEET END -->
+<!-- PATCH v71 DOUBLE BAR JURRA FIX (owner screenshot 2026-12-20
+     11:27 PKT, Class 10 Ex1.3 Q3(i) Urdu: "Question mn double
+     bar jurrhy huy hn" / "Thk kro"):
+     Wajah naap kar: sawal mein z ke oopar do combining macron
+     (U+0304 U+0304) thay, dono bar chipke hue aik moti lakeer
+     lagte thay; hal mein nested .over ka faasla sirf .15em tha.
+     Fix renderer mein hai, data nahi badla:
+     1) Nested .over (double bar) ka oopar faasla .36em, dono
+        bar saaf alag nazar aayen.
+     2) Text mein double combining macron ko nested .over bana
+        do, aur qausain ke baad wala bar poori qausain ke oopar
+        (Urdu sawal (z1+z2)bar, (zbar2)bar waghera).
+     Kuch remove nahi, animation band barqarar. -->
+<style id="ms-double-bar-style">
+.over:has(> .over){padding-top:.36em!important}
+</style>
+<script>
+(function(){
+  "use strict";
+  var MAC="\u0304";
+  var PAT=new RegExp("\\(([^()]{1,40})\\)"+MAC+"|([A-Za-z])"+MAC+MAC,"g");
+  var INNER=new RegExp("([A-Za-z])"+MAC,"g");
+  function overSpan(children){
+    var s=document.createElement("span");
+    s.className="over";
+    children.forEach(function(n){s.appendChild(n);});
+    return s;
+  }
+  function innerNodes(text){
+    var out=[],last=0,m;
+    INNER.lastIndex=0;
+    while((m=INNER.exec(text))!==null){
+      if(m.index>last)out.push(document.createTextNode(text.slice(last,m.index)));
+      out.push(overSpan([document.createTextNode(m[1])]));
+      last=m.index+m[0].length;
+    }
+    if(last<text.length)out.push(document.createTextNode(text.slice(last)));
+    return out;
+  }
+  function fixTextNode(node){
+    var text=node.nodeValue;
+    PAT.lastIndex=0;
+    if(!PAT.test(text))return 0;
+    PAT.lastIndex=0;
+    var frag=document.createDocumentFragment(),last=0,m,count=0;
+    while((m=PAT.exec(text))!==null){
+      if(m.index>last)frag.appendChild(document.createTextNode(text.slice(last,m.index)));
+      if(m[1]!==undefined){
+        var kids=[document.createTextNode("(")];
+        innerNodes(m[1]).forEach(function(n){kids.push(n);});
+        kids.push(document.createTextNode(")"));
+        frag.appendChild(overSpan(kids));
+      }else{
+        frag.appendChild(overSpan([overSpan([document.createTextNode(m[2])])]));
+      }
+      count++;
+      last=m.index+m[0].length;
+    }
+    if(last<text.length)frag.appendChild(document.createTextNode(text.slice(last)));
+    node.parentNode.replaceChild(frag,node);
+    return count;
+  }
+  var busy=false;
+  function run(){
+    if(busy||!document.body)return;
+    busy=true;
+    try{
+      var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{
+        acceptNode:function(n){
+          var p=n.parentNode;
+          if(!p)return NodeFilter.FILTER_REJECT;
+          var tag=(p.tagName||"").toUpperCase();
+          if(tag==="SCRIPT"||tag==="STYLE"||tag==="TEXTAREA"||tag==="INPUT")
+            return NodeFilter.FILTER_REJECT;
+          if(p.closest&&p.closest("svg"))return NodeFilter.FILTER_REJECT;
+          return (n.nodeValue.indexOf(MAC)>=0)?
+            NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+        }});
+      var nodes=[],n;
+      while((n=walker.nextNode()))nodes.push(n);
+      var fixed=0;
+      nodes.forEach(function(node){
+        if(node.parentNode)fixed+=fixTextNode(node);
+      });
+      if(fixed)window.__doubleBarFixed=(window.__doubleBarFixed||0)+fixed;
+    }catch(e){window.__doubleBarError=String(e&&e.message||e);}
+    busy=false;
+  }
+  var timer=null;
+  function queue(){clearTimeout(timer);timer=setTimeout(run,60);}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",queue);
+  else queue();
+  new MutationObserver(queue).observe(document.documentElement,
+    {childList:true,subtree:true,characterData:true});
+  window.__doubleBarRun=run;
+})();
+</script>
+<!-- PATCH v71 DOUBLE BAR JURRA FIX END -->
 </body></html>
