@@ -19323,4 +19323,35 @@ body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!impo
 </script>
 <!-- PATCH v85 SINGLE LINE END -->
 
+<!-- ms-v86-arrows-jagah: owner order 2026-12-21 18:15 PKT
+     "Arrows wapis apni jga pr lao" screenshot Ex1.1 Q2(iii):
+     arrows All Questions ke oopar/kinare par aa gaye thay.
+     Asal jagah: solution ke dono kinaron par darmiyan mein
+     (fixed, top 50%), gol 40. Right next, left previous,
+     dono zabanon mein wohi side, glyph flip nahi, swipe nahi.
+     Kuch remove nahi, ALP/loading/0-blink/single-line barqarar. -->
+<style>
+body.ms-sheet-c10u1 .solnav button.arrowbtn#prevBtn,
+body.ms-sheet-c10u1 .solnav button.arrowbtn#nextBtn,
+body .steppers button.arrowbtn#prevBtn,
+body .steppers button.arrowbtn#nextBtn{
+  position:fixed!important;top:50%!important;bottom:auto!important;
+  transform:translateY(-50%) scaleX(1)!important;
+  width:40px!important;height:40px!important;
+  min-width:40px!important;min-height:40px!important;
+  max-width:40px!important;max-height:40px!important;
+  flex:none!important;aspect-ratio:1/1!important;border-radius:50%!important;
+  padding:0!important;margin:0!important;z-index:60!important;
+  font-size:22px!important;line-height:1!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;transition:none!important;animation:none!important}
+body.ms-sheet-c10u1 .solnav button.arrowbtn#prevBtn,
+body .steppers button.arrowbtn#prevBtn{left:8px!important;right:auto!important}
+body.ms-sheet-c10u1 .solnav button.arrowbtn#nextBtn,
+body .steppers button.arrowbtn#nextBtn{right:8px!important;left:auto!important}
+body.ms-sheet-c10u1 .solnav button.arrowbtn#prevBtn:active,
+body.ms-sheet-c10u1 .solnav button.arrowbtn#nextBtn:active{
+  transform:translateY(-50%) scaleX(1)!important}
+</style>
+
 </body></html>
