@@ -19060,4 +19060,267 @@ document.addEventListener('click',function(e){
 </script>
 <!-- PATCH v84 ONLINE CHECK FIX END -->
 
+<!-- PATCH v85 SINGLE LINE — har math step apni line par akela (2026-12-21)
+     Owner: "Tmam swalo mn ni kr rhi" — app tamam sawalon mein har step
+     single line par nahi kar rahi thi.
+     Base live v84 (formatting v81 + ALP v82 + v83 + online-check v84)
+     barqarar, overwrite nahi. Is parat mein:
+     - Chained equation (a = b = c) har hissa alag line, LHS dobara,
+       comma wali assignments (x = 1, y = 2) alag line, or/ya alag,
+       wajah alag theory line, jawab box ke andar bhi chained alag line.
+     - Lambi math line pehle font chhota (18 -> 11px) karke single line,
+       phir bhi na aye to break sirf operator par; rakam/kasr/power
+       beech se kabhi nahi tootta.
+     Theory ibarat (jumla) waisi hi wrap hoti hai — woh math step nahi.
+     Kuch remove nahi, jawab nahi badla, ALP/Expired/loading/arrow
+     barqarar, swipe nahi. -->
+<style id="ms-v85-single-line-style">
+.tstep.v85-math,.qpart.v85-math{white-space:nowrap!important;overflow-wrap:normal!important}
+.tstep.v85-wrapok{white-space:normal!important;text-indent:0!important}
+body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .m,
+body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!important}
+.v85-line{display:block}
+.ans .v85-line{display:block}
+/* v84 loading kharabi fix: pointer-events none se tap ka click ruk jata tha */
+.qcard.ms-v84-loading,.ex-tile.ms-v84-loading{pointer-events:auto!important}
+</style>
+<script>
+(function(){
+  "use strict";
+  var stats=window.__v85={chainSplit:0,commaSplit:0,orSplit:0,reasonSplit:0,
+    ansSplit:0,shrunk:0,wrapok:0,runs:0};
+  function txt(e){return (e.textContent||"").replace(/\s+/g," ").trim();}
+  function words(t){return (t.match(/[A-Za-z]{3,}|[\u0600-\u06FF]{2,}/g)||[]).length;}
+  function isTheory(s){return s.classList.contains("sheet-theory")||s.classList.contains("en-theory")||
+    s.classList.contains("ur-theory")||s.classList.contains("tnote");}
+  function skipNode(n){return n.parentElement&&n.parentElement.closest(
+    ".frac,.sqrt,.mat,.detmat,sup,sub,svg,script,style,.v85-line");}
+  function findSplit(s){
+    var t=txt(s),eq=(t.match(/=/g)||[]).length;
+    if(eq<2)return null;
+    var walker=document.createTreeWalker(s,NodeFilter.SHOW_TEXT),n;
+    var flat="",map=[];
+    while(n=walker.nextNode()){
+      var v=n.nodeValue,skip=skipNode(n);
+      for(var i=0;i<v.length;i++){flat+=skip?"\u0001":v[i];map.push(skip?null:{node:n,idx:i});}
+    }
+    function at(pos,kind){var m=map[pos];return m?{node:m.node,idx:m.idx,kind:kind}:null;}
+    var ri=flat.indexOf("\u2235");
+    if(ri>0)return at(ri,"reason");
+    var om=flat.match(/\s+(or|\u06CC\u0627)\s+/);
+    if(om&&om.index>0)return at(om.index+om[0].length,"or");
+    var seenEq=0,seenComma=false,depth=0;
+    for(var j=0;j<flat.length;j++){
+      if("{[(".indexOf(flat[j])>-1)depth++;
+      if("}])".indexOf(flat[j])>-1&&depth>0)depth--;
+      if(flat[j]===","&&depth===0){
+        seenComma=true;
+        var rest=flat.slice(j+1);
+        if(/^\s*[A-Za-z\u0600-\u06FF][A-Za-z0-9_']*(\([^)]*\)|\[[^\]]*\])?\s*=/.test(rest)&&seenEq>=1)
+          return at(j+1,"comma");
+      }
+      if(flat[j]==="="){
+        seenEq++;
+        if(seenEq===2){
+          if(seenComma)return null;
+          return at(j,"chain");
+        }
+      }
+    }
+    return null;
+  }
+  function lhsClone(s){
+    var pre=txt(s).slice(0,txt(s).indexOf("=")).trim();
+    if(!pre||pre.length>24||/[\s:]/.test(pre))return null;
+    if(s.querySelector(".frac,.sqrt"))return null;
+    return [document.createTextNode(pre)];
+  }
+  function splitStep(s){
+    if(s.querySelector("table,svg"))return 0;
+    s.querySelectorAll(".eq-lhs").forEach(function(el){
+      while(el.firstChild)el.parentNode.insertBefore(el.firstChild,el);
+      el.remove();
+    });
+    if(s.querySelector(".ans"))return splitAns(s);
+    var t=txt(s);
+    if((t.match(/=/g)||[]).length<2)return 0;
+    var theory=isTheory(s)||words(t)>=8;
+    var sp=findSplit(s);
+    if(!sp)return 0;
+    if(theory&&sp.kind!=="reason")return 0;
+    var lhs=(sp.kind==="chain")?lhsClone(s):null;
+    var range=document.createRange();
+    range.setStart(sp.node,sp.idx);
+    range.setEndAfter(s.lastChild);
+    var frag=range.extractContents();
+    var d=document.createElement("div");
+    d.className="tstep cont sheet-split v85-split";
+    if(sp.kind==="reason")d.classList.add("sheet-theory");
+    d.appendChild(frag);
+    d.innerHTML=d.innerHTML.replace(/^[\s,;]+/,"");
+    if(lhs&&txt(d).charAt(0)==="="){
+      var f2=document.createDocumentFragment();
+      lhs.forEach(function(x){f2.appendChild(x);});
+      f2.appendChild(document.createTextNode(" "));
+      d.insertBefore(f2,d.firstChild);
+    }
+    (function(){var w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT),last=null,nn;
+      while(nn=w.nextNode())if(nn.nodeValue.trim())last=nn;
+      if(last)last.nodeValue=last.nodeValue.replace(/[\s,;]+$/,"");})();
+    s.parentNode.insertBefore(d,s.nextSibling);
+    if(sp.kind==="chain")stats.chainSplit++;
+    else if(sp.kind==="comma")stats.commaSplit++;
+    else if(sp.kind==="or")stats.orSplit++;
+    else stats.reasonSplit++;
+    return 1;
+  }
+  function splitAns(s){
+    var a=s.querySelector(".ans");
+    if(!a||a.querySelector("table,svg"))return 0;
+    if(a.getAttribute("data-v85-ans"))return 0;
+    var t=txt(a);
+    if((t.match(/=/g)||[]).length<2)return 0;
+    if(words(t)>=6)return 0;
+    var guard=0,did=0;
+    while(guard++<12){
+      var sp=findSplit(a);
+      if(!sp)break;
+      var range=document.createRange();
+      range.setStart(sp.node,sp.idx);
+      range.setEndAfter(a.lastChild);
+      var frag=range.extractContents();
+      var line=document.createElement("span");
+      line.className="v85-line";
+      line.appendChild(frag);
+      line.innerHTML=line.innerHTML.replace(/^[\s,;]+/,"");
+      a.appendChild(line);
+      did++;stats.ansSplit++;
+    }
+    a.setAttribute("data-v85-ans","1");
+    return did?1:0;
+  }
+  function addOperatorBreaks(s){
+    var walker=document.createTreeWalker(s,NodeFilter.SHOW_TEXT),nodes=[],n;
+    while(n=walker.nextNode()){
+      if(n.parentElement.closest(".frac,.sqrt,.mat,.detmat,sup,sub,.nw"))continue;
+      if(/[=+\u2212\-×÷,;]/.test(n.nodeValue))nodes.push(n);
+    }
+    nodes.forEach(function(node){
+      var parts=node.nodeValue.split(/(?<=[=+\u2212\-×÷,;])\s*/);
+      if(parts.length<2)return;
+      var frag=document.createDocumentFragment();
+      parts.forEach(function(part,i){
+        if(i>0){frag.appendChild(document.createElement("wbr"));
+          if(part&&part.charAt(0)!==" ")frag.appendChild(document.createTextNode(" "));}
+        if(part)frag.appendChild(document.createTextNode(part));
+      });
+      node.parentNode.replaceChild(frag,node);
+    });
+  }
+  function fitLine(s){
+    if(s.querySelector("table,svg"))return;
+    var fw=s.clientWidth+"|"+txt(s).length;
+    if(s.getAttribute("data-v85-fit")===fw)return;
+    s.setAttribute("data-v85-fit",fw);
+    var t=txt(s);
+    if(!t)return;
+    var theory=isTheory(s)&&words(t)>=6;
+    if(theory)return;
+    var isMath=t.indexOf("=")>-1||s.querySelector(".frac,.sqrt,.mat,.detmat");
+    if(!isMath&&words(t)>=5)return;
+    if(s.querySelector(".mat,.detmat")){
+      var mfs=18;
+      s.classList.add("v85-math");
+      while(s.scrollWidth>s.clientWidth+2&&mfs>10){
+        mfs-=0.5;s.style.setProperty("font-size",mfs+"px","important");}
+      if(mfs<18)stats.shrunk++;
+      return;
+    }
+    s.classList.remove("v85-wrapok","v81-wrapok");
+    s.classList.add("v85-math");
+    var cs=getComputedStyle(s);
+    var avail=s.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
+    if(!avail)return;
+    if(s.scrollWidth<=avail+1)return;
+    var fs=parseFloat(cs.fontSize)||18;
+    if(fs>18)fs=18;
+    while(s.scrollWidth>avail+1&&fs>11){
+      fs-=0.5;s.style.setProperty("font-size",fs+"px","important");
+    }
+    if(s.scrollWidth>avail+1){
+      s.classList.remove("v85-math","v81-math");
+      s.classList.add("v85-wrapok");
+      s.style.setProperty("font-size","14px","important");
+      addOperatorBreaks(s);
+      stats.wrapok++;
+    }else stats.shrunk++;
+  }
+  var busy=false;
+  function run(){
+    if(busy)return;busy=true;stats.runs++;
+    try{
+      var wrap=document.getElementById("solWrap");
+      if(wrap){
+        var guard=0,again=true;
+        while(again&&guard++<30){
+          again=false;
+          Array.prototype.slice.call(wrap.querySelectorAll(".tstep")).forEach(function(s){
+            if(splitStep(s))again=true;
+          });
+        }
+        wrap.querySelectorAll(".tstep,.qpart").forEach(fitLine);
+      }
+    }catch(e){stats.error=String(e&&e.message||e);}
+    busy=false;
+  }
+
+  /* ---- Loading tap fix + 0 Examples blink fix (owner 16:19/16:20) ---- */
+  function cleanExamples(){
+    document.querySelectorAll('.bk-unit').forEach(function(card){
+      if(card.dataset.msV84Meta){
+        var c=card.dataset.msV84Meta.replace(/\s*·\s*0\s+(Examples|\u0645\u062B\u0627\u0644\u06CC\u06BA)\s*$/,'');
+        if(c!==card.dataset.msV84Meta)card.dataset.msV84Meta=c;
+      }
+      var p=card.querySelector('.bk-utxt p');
+      if(p){
+        var t=p.textContent.replace(/\s*·\s*0\s+(Examples|\u0645\u062B\u0627\u0644\u06CC\u06BA)\s*$/,'');
+        if(t!==p.textContent)p.textContent=t;
+      }
+    });
+    document.querySelectorAll('.u-meta').forEach(function(m){
+      var t=m.textContent.replace(/\s*·\s*0\s+(examples|Examples|\u0645\u062B\u0627\u0644\u06CC\u06BA)\s*(·|$)/,'$2');
+      if(t!==m.textContent&&m.children.length===0)m.textContent=t;
+    });
+  }
+  function clearLoading(){
+    document.querySelectorAll('.ms-v84-loading').forEach(function(c){
+      c.classList.remove('ms-v84-loading');c.removeAttribute('aria-busy');
+      var sp=c.querySelector('.ms-v84-spin');if(sp)sp.remove();
+    });
+  }
+  /* sawal khul jaye (solWrap aye) to loading nishan foran hate;
+     na khule to bhi 1.2s baad hate taake card band na rahe */
+  document.addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('.qcard,.ex-tile')){
+      setTimeout(clearLoading,1200);
+    }
+  },true);
+  new MutationObserver(function(){
+    cleanExamples();
+    if(document.getElementById('solWrap'))clearLoading();
+  }).observe(document.documentElement,{childList:true,subtree:true});
+  setInterval(cleanExamples,400);
+  cleanExamples();
+  window.__v85Run=run;
+  var timer=null;
+  function queue(ms){clearTimeout(timer);timer=setTimeout(run,ms||500);}
+  new MutationObserver(function(){queue(500);})
+    .observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener("resize",function(){queue(200);});
+  queue(600);
+  [1700,2400].forEach(function(ms){setTimeout(run,ms);});
+})();
+</script>
+<!-- PATCH v85 SINGLE LINE END -->
+
 </body></html>
