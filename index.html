@@ -14616,6 +14616,90 @@ html:not(.ms-kx-ready) .solwrap .steps{visibility:hidden!important}
   [1800,2800].forEach(function(ms){setTimeout(run,ms);});
 })();
 </script>
+<!-- ms-v91-katex-font-pehle: owner shikayat 2026-12-21 23:23 PKT
+     "Font abi b questionload hony k bad apply hot h".
+     Wajah naap kar mili: KaTeX converter (v89) sawal khulnay ke
+     750ms baad chalta tha (MutationObserver queue 750), is liye
+     pehle purani shakl dikhti thi, phir KaTeX font lagta tha.
+     Hal: sawal ke steps aatay hi, pehli paint se pehle, wohi
+     tartib foran chalti hai (v85 single-line, v87 sheet split,
+     v88 power, v89 KaTeX, v90 scroll patti). Jo step abhi
+     convert nahi hua woh dikhta hi nahi, is liye purani shakl
+     ka flash mumkin nahi. KaTeX fonts app khultay hi warm
+     barqarar, font normal, scroll B, ALP/loading/arrows
+     barqarar, data nahi badla. -->
+<style id="ms-v91-katex-font-pehle-css">
+.solwrap .steps > .tstep:not([data-kx-done]),
+.solwrap .steps > .step:not([data-kx-done]),
+.solwrap .qpart:not([data-kx-done]),
+.qbar .qpart:not([data-kx-done]){visibility:hidden!important}
+html:not(.ms-kx-ready) .solwrap .qpart,
+html:not(.ms-kx-ready) .qbar .qpart{visibility:hidden!important}
+html.ms-v91-safe .solwrap .steps > .tstep:not([data-kx-done]),
+html.ms-v91-safe .solwrap .steps > .step:not([data-kx-done]),
+html.ms-v91-safe .solwrap .qpart:not([data-kx-done]),
+html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
+</style>
+<script>
+(function(){
+  "use strict";
+  if(window.__v91KatexFontPehle)return; window.__v91KatexFontPehle=true;
+  var stats=window.__v91={runs:0,immediate:0,errors:0,fontFaces:0,fontMs:-1};
+  var busy=false;
+  function unconverted(){
+    return document.querySelector(
+      '.solwrap .steps > .tstep:not([data-kx-done]),'+
+      '.solwrap .steps > .step:not([data-kx-done]),'+
+      '.solwrap .qpart:not([data-kx-done]),'+
+      '.qbar .qpart:not([data-kx-done])');
+  }
+  function pipeline(){
+    if(busy||!window.katex||!unconverted())return;
+    busy=true;stats.runs++;
+    try{
+      for(var i=0;i<3&&unconverted();i++){
+        if(window.__v85Run)window.__v85Run();
+        if(window.__v87Run)window.__v87Run();
+        if(window.__v88Run)window.__v88Run();
+        if(window.__v89Run)window.__v89Run();
+        if(window.__v90Run)window.__v90Run();
+      }
+      stats.immediate++;
+    }catch(e){
+      stats.errors++;stats.error=String(e&&e.message||e);
+      document.documentElement.classList.add('ms-v91-safe');
+    }
+    busy=false;
+  }
+  window.__v91Run=pipeline;
+  new MutationObserver(function(){pipeline();})
+    .observe(document.documentElement,{childList:true,subtree:true});
+  setInterval(pipeline,250);
+  pipeline();
+  var t0=Date.now();
+  var faces=['400 18px KaTeX_Main','700 18px KaTeX_Main','italic 400 18px KaTeX_Main',
+    'italic 400 18px KaTeX_Math','italic 700 18px KaTeX_Math','400 18px KaTeX_AMS',
+    '400 18px KaTeX_Caligraphic','400 18px KaTeX_Size1','400 18px KaTeX_Size2',
+    '400 18px KaTeX_Size3','400 18px KaTeX_Size4'];
+  function warm(){
+    if(!(document.fonts&&document.fonts.load))return;
+    Promise.all(faces.map(function(f){
+      return document.fonts.load(f,'x\u03b8\u03c0\u221a0123')
+        .then(function(r){return r&&r.length?1:0;})
+        .catch(function(){return 0;});
+    })).then(function(rs){
+      stats.fontFaces=rs.reduce(function(a,b){return a+b;},0);
+      stats.fontMs=Date.now()-t0;
+      if(stats.fontFaces<faces.length)setTimeout(warm,400);
+      pipeline();
+    }).catch(function(){});
+  }
+  warm();
+  setTimeout(function(){
+    if(!window.katex)document.documentElement.classList.add('ms-v91-safe');
+  },2500);
+})();
+</script>
 </body> se pehle, sab patches ke baad ===== -->
 <script>
 (function(){
