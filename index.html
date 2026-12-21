@@ -19354,4 +19354,149 @@ body.ms-sheet-c10u1 .solnav button.arrowbtn#nextBtn:active{
   transform:translateY(-50%) scaleX(1)!important}
 </style>
 
+<!-- ms-v87-sheet-b: owner ne mock Shakl B chuni 2026-12-21 19:17 PKT.
+     Imtihani sheet: safed kaghaz #fdfdfc, halki surmai lines #d3d9de,
+     hashiya koi nahi. Har step apni line par, barabar ke nishan aik
+     seedh mein, lambi line barabar par toot kar andar se shuru,
+     pichli ibarat repeat nahi, theory alag, jawab sabz khanay mein,
+     arrows dono kinaron darmiyan mein, sheet kinare se kinare.
+     Kuch remove nahi, ALP/loading/0-blink/single-line barqarar. -->
+<style>
+body #solWrap.solwrap{background:#fdfdfc!important;border-top:3px solid #e07a1a!important;
+  margin-left:0!important;margin-right:0!important;border-radius:0!important;
+  box-shadow:none!important}
+#solWrap .steps{background:#fdfdfc!important;padding:0!important;margin:0!important}
+#solWrap .steps > .tstep,
+#solWrap .steps > .step{
+  border-bottom:1px solid #d3d9de!important;min-height:52px!important;
+  box-sizing:border-box!important;background:transparent!important;
+  margin:0!important;border-radius:0!important}
+#solWrap .steps > .parthead{
+  border-bottom:1px solid #d3d9de!important;background:#fdfdfc!important;
+  margin:0!important;padding:12px 16px 6px 40px!important}
+#solWrap .steps > .sheet-theory,
+#solWrap .steps > .en-theory,
+#solWrap .steps > .ur-theory,
+#solWrap .steps > .tnote{
+  background:#f1f4f6!important;border:1px solid #dde3e8!important;
+  border-radius:12px!important;margin:8px 12px 8px 40px!important;
+  padding:8px 14px!important;min-height:0!important}
+#solWrap .steps > .tstep.v87-eq,
+#solWrap .steps > .step.v87-eq{
+  display:grid!important;grid-template-columns:var(--v87lhs,60px) 22px minmax(0,1fr)!important;
+  align-items:center!important;direction:ltr!important;text-align:left!important;
+  padding:6px 12px 8px 40px!important}
+#solWrap .steps > .v87-eq .v87-lhs{text-align:right!important;padding-right:4px!important;min-width:0!important}
+#solWrap .steps > .v87-eq .v87-eqs{text-align:center!important}
+#solWrap .steps > .v87-eq .v87-rhs{padding-left:4px!important;min-width:0!important}
+#solWrap .steps > .tstep.v87-long,
+#solWrap .steps > .step.v87-long{
+  grid-template-columns:22px minmax(0,1fr)!important}
+#solWrap .steps > .v87-long .v87-lhs{
+  grid-column:1/-1!important;text-align:left!important;padding-right:0!important}
+#solWrap .steps > .v87-long .v87-rhs{padding-left:34px!important}
+#solWrap .steps > .tstep:not(.v87-eq):not(.sheet-theory):not(.en-theory):not(.ur-theory):not(.tnote),
+#solWrap .steps > .step:not(.v87-eq):not(.sheet-theory):not(.en-theory):not(.ur-theory):not(.tnote){
+  padding:10px 12px 10px 40px!important;display:flex!important;align-items:center!important}
+#solWrap .v87-lhs,#solWrap .v87-rhs{min-width:0!important;overflow-wrap:break-word!important}
+#solWrap .steps > .v87-eq{overflow:hidden!important}
+#solWrap .ans{background:#dcf4e1!important;border:1.8px solid #2ea95c!important;
+  border-radius:12px!important;padding:5px 14px 7px!important}
+</style>
+<script>
+(function(){
+  "use strict";
+  if(window.__v87SheetB)return; window.__v87SheetB=true;
+  function isTheory(s){
+    return s.classList.contains('sheet-theory')||s.classList.contains('en-theory')||
+      s.classList.contains('ur-theory')||s.classList.contains('tnote')||
+      s.classList.contains('qhead')||s.classList.contains('parthead');
+  }
+  function findEq(step){
+    var walker=document.createTreeWalker(step,NodeFilter.SHOW_TEXT);
+    var n;
+    while(n=walker.nextNode()){
+      var p=n.parentElement;
+      if(p.closest('.frac,.sqrt,.mat,.detmat,svg,table,sup,sub,.ans'))continue;
+      var i=n.nodeValue.indexOf('=');
+      if(i>=0)return {node:n,index:i};
+    }
+    return null;
+  }
+  function splitStep(step){
+    if(step.dataset.v87)return;
+    if(isTheory(step)||step.classList.contains('sheet-split')||step.classList.contains('lhs-label-step')||step.classList.contains('expr-repeat-step')||step.classList.contains('cont')){step.dataset.v87='1';return;}
+    if(step.querySelector('table,svg,.figbox')){step.dataset.v87='1';return;}
+    var f=findEq(step);
+    if(!f)return;
+    step.dataset.v87='1';
+    var lhs=document.createElement('span');lhs.className='v87-lhs';
+    var eq=document.createElement('span');eq.className='v87-eqs';eq.textContent='=';
+    var rhs=document.createElement('span');rhs.className='v87-rhs';
+    var node=f.node,before=node.nodeValue.slice(0,f.index),after=node.nodeValue.slice(f.index+1);
+    var kids=[].slice.call(step.childNodes);
+    var seen=false;
+    kids.forEach(function(k){
+      if(k===node){seen=true;return;}
+      (seen?rhs:lhs).appendChild(k);
+    });
+    if(before.trim())lhs.appendChild(document.createTextNode(before));
+    if(after.trim())rhs.insertBefore(document.createTextNode(after),rhs.firstChild);
+    step.textContent='';
+    step.appendChild(lhs);step.appendChild(eq);step.appendChild(rhs);
+    step.classList.add('v87-eq');
+    step.style.paddingLeft='40px';step.style.paddingRight='12px';
+  }
+  function align(wrap){
+    var steps=wrap.querySelectorAll('.steps > .v87-eq');
+    if(!steps.length)return;
+    var cap=innerWidth<=370?100:112;
+    var max=34;
+    steps.forEach(function(s){
+      s.style.paddingLeft='40px';s.style.paddingRight='12px';
+      var lhs=s.querySelector('.v87-lhs');
+      if(!lhs||!lhs.textContent.trim())return;
+      var w=parseFloat(s.dataset.v87lhs||'0');
+      if(!w){
+        var clone=lhs.cloneNode(true);
+        clone.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;width:auto;';
+        document.body.appendChild(clone);
+        w=clone.getBoundingClientRect().width;
+        clone.remove();
+        s.dataset.v87lhs=Math.round(w);
+      }
+      if(w>cap)s.classList.add('v87-long');else{s.classList.remove('v87-long');if(w>max)max=w;}
+    });
+    wrap.style.setProperty('--v87lhs',Math.min(max,cap)+'px');
+    steps.forEach(function(s){
+      [s.querySelector('.v87-rhs'),s.querySelector('.v87-lhs')].forEach(function(el){
+        if(!el||!el.textContent.trim())return;
+        var size=parseFloat(getComputedStyle(el).fontSize)||18;
+        var guard=0;
+        while(el.scrollWidth>el.clientWidth+2&&size>11&&guard<14){
+          size-=0.5;el.style.fontSize=size+'px';guard++;
+        }
+      });
+    });
+  }
+  function run(){
+    document.querySelectorAll('.solwrap,#solWrap').forEach(function(wrap){
+      wrap.style.background='#fdfdfc';
+      wrap.querySelectorAll('.steps > .tstep,.steps > .step').forEach(splitStep);
+      align(wrap);
+    });
+  }
+  window.__v87Run=run;
+  var t=null;
+  function queue(ms){clearTimeout(t);t=setTimeout(run,ms||350);}
+  new MutationObserver(function(){queue(350);})
+    .observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('resize',function(){queue(200);});
+  document.addEventListener('click',function(){queue(3200);},true);
+  setInterval(run,1100);
+  queue(500);
+  [1500,2600].forEach(function(ms){setTimeout(run,ms);});
+})();
+</script>
+
 </body></html>
