@@ -20172,4 +20172,133 @@ body #solWrap.solwrap{background:#fdfdfc!important;border-top:3px solid #e07a1a!
 })();
 </script>
 
+<!-- ms-v92-scroll-ghalat: owner shikayat 2026-12-21 23:54 PKT
+     "Scroll ghlt eauqtions ko b lga hua h", wazahat 23:55 PKT
+     "Jo equation mobile screen pr pori h us pr na ai", aur
+     23:56 PKT "Baz jgon pr double scroll lg rha h".
+     Wajah: barabar wali jagah (v87 lhs column) KaTeX se pehle
+     naapi jati thi; KaTeX ke baad likhai bari ho jati, chhoti
+     equation ka hissa column se bahar ja kar scroll+patti le
+     aata, barabar aik side par reh jata aur poori line screen
+     par nahi aati thi. Khali lhs wali continuation line mein
+     bhi purani column jagah rhs ko kaat deti thi. Kuch jagah
+     lhs aur rhs dono par alag patti = double scroll.
+     Hal: KaTeX ke baad asal chauraai naapo. Jo equation poori
+     screen par aa jaye us par scroll/patti bilkul nahi, column
+     utna rakho ke poori line dikhay. Sirf asal lambi line par
+     scroll, aur aik line par sirf aik patti. Font normal,
+     KaTeX font pehle, ALP/loading/arrows barqarar, data waisa. -->
+<style id="ms-v92-scroll-ghalat-css">
+#solWrap .steps > .v87-eq.v92-fit{overflow:visible!important}
+#solWrap .steps > .v87-eq.v92-fit > .v87-lhs,
+#solWrap .steps > .v87-eq.v92-fit > .v87-rhs{
+  overflow:visible!important;white-space:nowrap!important}
+#solWrap .steps > .v87-eq.v92-fit > .v87-lhs{padding-right:2px!important}
+#solWrap .steps > .v87-eq.v92-fit > .v87-rhs{padding-left:2px!important;padding-right:0!important}
+#solWrap .steps > .v87-eq.v92-fit > .v87-lhs{grid-column:1!important}
+#solWrap .steps > .v87-eq.v92-fit > .v87-eqs{grid-column:2!important}
+#solWrap .steps > .v87-eq.v92-fit > .v87-rhs{grid-column:3!important}
+</style>
+<script>
+(function(){
+  "use strict";
+  if(window.__v92ScrollGhalat)return; window.__v92ScrollGhalat=true;
+  var stats=window.__v92={runs:0,fit:0,unbarred:0,doubleRemoved:0,errors:0};
+  var cache=new WeakMap();
+  function natural(el){
+    if(!el||!el.textContent.trim())return 0;
+    var sig=el.innerHTML.length+'|'+getComputedStyle(el).fontSize+'|'+innerWidth;
+    var hit=cache.get(el);
+    if(hit&&hit.sig===sig)return hit.w;
+    var clone=el.cloneNode(true);
+    clone.querySelectorAll('.v90-bar').forEach(function(b){b.remove();});
+    clone.classList.remove('v90-scroll','kx-scroll','v90-more-r','v90-more-l');
+    clone.style.cssText='position:absolute!important;visibility:hidden!important;'+
+      'white-space:nowrap!important;width:max-content!important;max-width:none!important;'+
+      'overflow:visible!important;padding:0!important;margin:0!important;'+
+      'grid-column:auto!important;flex:none!important;';
+    (el.parentElement||document.body).appendChild(clone);
+    var w=clone.getBoundingClientRect().width;
+    clone.remove();
+    cache.set(el,{sig:sig,w:w});
+    return w;
+  }
+  function unbar(el){
+    if(!el)return;
+    if(el._v90bar){el._v90bar.remove();delete el._v90bar;stats.unbarred++;}
+    el.classList.remove('v90-scroll','kx-scroll','v90-more-r','v90-more-l');
+  }
+  function fix(){
+    stats.runs++;
+    try{
+      document.querySelectorAll('.solwrap,#solWrap').forEach(function(wrap){
+        var steps=[].slice.call(wrap.querySelectorAll('.steps > .v87-eq'));
+        var cap=innerWidth<=370?100:112;
+        var info=steps.map(function(s){
+          var lhs=s.querySelector(':scope > .v87-lhs');
+          var rhs=s.querySelector(':scope > .v87-rhs');
+          var cs=getComputedStyle(s);
+          var avail=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+          var lw=natural(lhs),rw=natural(rhs);
+          return {s:s,lhs:lhs,rhs:rhs,avail:avail,lw:lw,rw:rw,
+                  fit:!!rhs&&lw+2+22+rw+2<=avail+2};
+        });
+        var aligned=34;
+        info.forEach(function(x){if(x.fit&&x.lw>aligned)aligned=x.lw;});
+        aligned=Math.min(aligned,cap);
+        info.forEach(function(x){
+          if(x.fit){
+            var col=Math.max(x.lw+2,Math.min(aligned+2,x.avail-22-(x.rw+2)));
+            col=Math.ceil(col);
+            var want=col+'px 22px minmax(0,1fr)';
+            if(x.s.style.getPropertyValue('grid-template-columns')!==want)
+              x.s.style.setProperty('grid-template-columns',want,'important');
+            x.s.classList.add('v92-fit');
+            x.s.classList.remove('v87-long');
+            unbar(x.lhs);unbar(x.rhs);unbar(x.s);
+            x.s.querySelectorAll(':scope > .v90-bar').forEach(function(b){b.remove();});
+            stats.fit++;
+          }else{
+            x.s.classList.remove('v92-fit');
+            if(x.s.style.getPropertyValue('grid-template-columns'))x.s.style.removeProperty('grid-template-columns');
+            if(x.lw>cap&&x.lw+2+22+x.rw+2>x.avail+2)x.s.classList.add('v87-long');
+            else if(x.lw<=cap)x.s.classList.remove('v87-long');
+          }
+        });
+        wrap.querySelectorAll('.v90-scroll,.kx-scroll').forEach(function(el){
+          if(el.closest('.v87-eq.v92-fit')){unbar(el);return;}
+          var pr=parseFloat(getComputedStyle(el).paddingRight)||0;
+          if(el.clientWidth&&el.scrollWidth-pr<=el.clientWidth+2)unbar(el);
+        });
+        wrap.querySelectorAll('.steps > .tstep,.steps > .step,.qpart').forEach(function(step){
+          var bars=step.querySelectorAll(':scope > .v90-bar');
+          var hasScroll=step.classList.contains('v90-scroll')||
+            step.classList.contains('kx-scroll')||
+            !!step.querySelector('.v90-scroll,.kx-scroll');
+          bars.forEach(function(bar,i){
+            if(!hasScroll||i>0){bar.remove();stats.doubleRemoved++;}
+          });
+        });
+      });
+    }catch(e){stats.errors++;stats.error=String(e&&e.message||e);}
+  }
+  window.__v92Run=fix;
+  if(window.__v90Run&&!window.__v90Run.__v92Wrapped){
+    var orig=window.__v90Run;
+    var wrapped=function(){orig();fix();};
+    wrapped.__v92Wrapped=true;
+    window.__v90Run=wrapped;
+  }
+  var queued=false;
+  function queue(){
+    if(queued)return;queued=true;
+    queueMicrotask(function(){queued=false;fix();});
+  }
+  new MutationObserver(queue)
+    .observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('resize',function(){cache=new WeakMap();queue();});
+  fix();
+})();
+</script>
+
 </body></html>
