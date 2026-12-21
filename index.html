@@ -18911,4 +18911,153 @@ body.ms-sheet-c10u1 .solnav .fab-menu{
 </script>
 <!-- PATCH v81 UNIFIED END -->
 
+<!-- PATCH v84 ONLINE CHECK FIX (2026-12-21)
+     Owner ke phone browser par live check (15:18-15:22 PKT) mein 3 kharabiyan:
+     1) "Expired / App is expired" popup box aaya halanke expiry lagi hi nahi
+        (server popup enabled tha, expiry_at null). Server popup band karne ke
+        saath ye parat bhi aisa jhoota expired popup rok ti hai jab expiry
+        waqt guzra hi na ho. Asal expiry par gate screen waisi hi aayegi.
+     2) ALP filter ON par oopar wali kul gintee nahi badalti thi
+        (Unit 1 header 27 raha, andar 22 thay). Ab unit header, seg gintee,
+        home unit gintee, book kul aur oopar solved gintee filter ke saath
+        badalti hai: ON 244 / OFF 391, Unit 1 ON 22 / OFF 27.
+     3) Sawal par click par dair lagti thi aur loading ka nishan nahi tha.
+        Ab click par foran loading nishan dikhta hai, phir sawal khulta hai.
+     Kuch remove nahi, ALP/formatting/wrapping barqarar, swipe nahi,
+     arrow barqarar, data nahi badla. -->
+<style id="ms-v84-style">
+.qcard.ms-v84-loading,.ex-tile.ms-v84-loading{position:relative;opacity:.75;pointer-events:none}
+.ms-v84-spin{position:absolute;top:50%;inset-inline-end:14px;transform:translateY(-50%);
+ display:inline-flex;align-items:center;gap:7px;background:var(--card,#fff);color:var(--green2,#0b6e4f);
+ border:1.5px solid var(--mint2,#bfe3d2);border-radius:999px;padding:5px 11px;
+ font-size:12.5px;font-weight:800;line-height:1.3;z-index:5;white-space:nowrap}
+.ms-v84-spin::before{content:"";width:14px;height:14px;flex:0 0 auto;border-radius:50%;
+ border:2.5px solid var(--mint2,#bfe3d2);border-top-color:var(--green,#0e9f6e);
+ animation:ms-v84-rot .7s linear infinite}
+@keyframes ms-v84-rot{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ms-v84-spin::before{animation:none}}
+</style>
+<script id="ms-v84-online-check">
+(function(){
+"use strict";
+/* ---------- 1) jhoota expired popup rok ---------- */
+function expiryPassed(){
+ try{
+  var iso=localStorage.getItem('ms_web_expiry_at');
+  if(iso&&Date.now()>=Date.parse(iso))return true;
+ }catch(e){}
+ return false;
+}
+function wrapPopup(){
+ if(typeof window.__showPopup!=='function'||window.__showPopup.__msV84)return false;
+ var prev=window.__showPopup;
+ var wrapped=function(title,message,version){
+  var t=String(title==null?'':title).trim().toLowerCase();
+  var m=String(message==null?'':message).trim().toLowerCase();
+  var falseExpired=(t==='expired'&&m.indexOf('app is expired')===0);
+  if(falseExpired&&!expiryPassed()){
+   window.__msV84ExpiredPopupBlocked=(window.__msV84ExpiredPopupBlocked||0)+1;
+   return;
+  }
+  return prev.apply(this,arguments);
+ };
+ wrapped.__msV84=true;
+ window.__showPopup=wrapped;
+ return true;
+}
+wrapPopup();
+var popupTries=0;
+var popupTimer=setInterval(function(){
+ if(wrapPopup()||++popupTries>100)clearInterval(popupTimer);
+},100);
+
+/* ---------- 2) ALP header gintee ---------- */
+var UNIT_OFF=[27,45,49,32,21,38,32,25,32,21,31,38];
+var UNIT_ON=[22,33,38,21,9,22,14,13,20,13,18,21];
+function alpOn(){try{return localStorage.getItem('ms_alp10_filter')==='1'}catch(e){return false}}
+function isC10(){return String(window.CLS||'')==='10'}
+function setText(el,txt){if(el&&el.textContent!==String(txt))el.textContent=String(txt)}
+function updateCounts(){
+ if(!isC10())return;
+ var on=alpOn();
+ var bs=document.getElementById('brandSub');
+ if(bs&&/solved/.test(bs.textContent)){
+  var want='<b>'+(on?244:391)+'</b> solved';
+  if(bs.innerHTML!==want)bs.innerHTML=want;
+ }
+ var bk=document.querySelector('.bk-head p');
+ if(bk&&/·\s*\d+/.test(bk.textContent)){
+  setText(bk,bk.textContent.replace(/·\s*\d+/,'· '+(on?244:391)));
+  var bo=bk.getAttribute('data-ms-bt-orig');
+  if(bo)bk.setAttribute('data-ms-bt-orig',bo.replace(/·\s*\d+/,'· '+(on?244:391)));
+ }
+ document.querySelectorAll('.bk-unit').forEach(function(card){
+  var i=+card.getAttribute('data-unit');
+  var p=card.querySelector('.bk-utxt p');if(!p||!(i>=0&&i<12))return;
+  if(!card.dataset.msV84Meta)card.dataset.msV84Meta=p.textContent;
+  var orig=card.dataset.msV84Meta;
+  var txt=orig.replace(/^\d+/,String(on?UNIT_ON[i]:UNIT_OFF[i]));
+  setText(p,txt);
+ });
+ var head=document.querySelector('.unit-head');
+ if(head){
+  var rows=document.querySelectorAll('.ex-row .ex-count .num');
+  if(rows.length){
+   var shown=0,orig=0;
+   rows.forEach(function(num){
+    shown+=+num.textContent||0;
+    var row=num.closest('.ex-row');
+    orig+=(row&&row.dataset.alpTotal)?+row.dataset.alpTotal:(+num.textContent||0);
+   });
+   var val=on?shown:orig;
+   var nums=head.querySelectorAll('.u-meta .num');
+   if(nums.length)setText(nums[0],val);
+   if(nums.length>1)setText(nums[nums.length-1],val);
+   setText(head.querySelector('.unit-seg button[data-kind="exercises"] .seg-count'),val);
+  }
+ }
+}
+var queued=false;
+function queue(){
+ if(queued)return;queued=true;
+ setTimeout(function(){queued=false;try{updateCounts()}catch(e){}},70);
+}
+new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('click',function(e){
+ if(e.target.closest&&e.target.closest('#alpToggle'))queue();
+},true);
+queue();
+setInterval(function(){try{updateCounts()}catch(e){}},600);
+
+/* ---------- 3) sawal click par loading nishan ---------- */
+/* Asal click roka nahi jata (rok kar dobara chalane se navigation
+   bigadti thi). Nishan tap dabate hi (pointerdown) lag jata hai,
+   paint ho jata hai, phir click par sawal khulta hai. */
+function showLoading(card){
+ if(!card||card.disabled||card.classList.contains('ms-v84-loading'))return;
+ card.classList.add('ms-v84-loading');
+ card.setAttribute('aria-busy','true');
+ var spin=document.createElement('span');
+ spin.className='ms-v84-spin';
+ spin.textContent=document.body.classList.contains('urdu')?'کھل رہا ہے…':'Loading…';
+ card.appendChild(spin);
+ window.__msV84LoadingShown=(window.__msV84LoadingShown||0)+1;
+ setTimeout(function(){
+  card.classList.remove('ms-v84-loading');
+  card.removeAttribute('aria-busy');
+  if(spin.parentNode)spin.parentNode.removeChild(spin);
+ },2500);
+}
+document.addEventListener('pointerdown',function(e){
+ var card=e.target.closest?e.target.closest('.qcard,.ex-tile'):null;
+ if(card)showLoading(card);
+},true);
+document.addEventListener('click',function(e){
+ var card=e.target.closest?e.target.closest('.qcard,.ex-tile'):null;
+ if(card)showLoading(card);
+},true);
+})();
+</script>
+<!-- PATCH v84 ONLINE CHECK FIX END -->
+
 </body></html>
