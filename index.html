@@ -18098,5 +18098,181 @@ body.urdu.ms-sheet-c10u1 .solwrap .step.sheet-theory-ur{
   window.__rootFontFastRun=function(){enqueue(document.body);flush();};
 })();
 </script>
-<!-- PATCH ROOT-FONT-FAST END -->
+<!-- PATCH ROOT-FONT-FAST END --><!-- PATCH v82 ALP FILTER CLASS 10 (2026-12-21)
+     Owner: "ALP filter laga do" (Examly app mein ALP filter hai).
+     Registry: Ember ALP-MATH10-DELETED-REGISTRY (PECTAA 1266 via cti,
+     official PDF confirm baqi). Kul 391: poora deleted 147 filter on par
+     chhupte hain, aadhe deleted 8 aur Ex1.4 Q1/Q2 tay-nahi 2 dikhte hain,
+     filter on par 244 dikhte hain. Koi sawal remove nahi, data nahi badla,
+     sirf Class 10 exercises, English+Urdu, arrow deleted skip karta hai.
+     Core band dairay (IIFE) mein hai is liye ye parat screen dekh kar
+     (DOM) chalti hai, pehle patches ki tarah. -->
+<style id="ms-v82-alp-style">
+.alp-bar{display:flex;align-items:center;gap:10px;margin:12px 0 4px;flex-wrap:wrap}
+.alp-toggle{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);
+ background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;
+ font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:40px}
+.alp-toggle .alp-dot{width:34px;height:20px;border-radius:999px;background:var(--line);
+ position:relative;flex:0 0 auto}
+.alp-toggle .alp-dot::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;
+ border-radius:50%;background:#fff}
+.alp-toggle.on{border-color:var(--green);color:var(--green2)}
+.alp-toggle.on .alp-dot{background:var(--green)}
+.alp-toggle.on .alp-dot::after{left:16px}
+.alp-note{font-size:12.5px;color:var(--muted)}
+.ex-row.alp-empty{opacity:.45}
+.alp-none{padding:22px 14px;text-align:center;color:var(--muted);font-size:15px}
+</style>
+<script id="ms-v82-alp">
+(function(){
+"use strict";
+var DELETED={},DEL_BY_GROUP={};
+["Exercise 1.3|Q2", "Exercise 1.3|Q3", "Exercise 1.3|Q4", "Review Exercise 1|Q5", "Review Exercise 1|Q8", "Exercise 2.1|Q5", "Exercise 2.2|Q3", "Exercise 2.3|Q4", "Exercise 2.3|Q8", "Exercise 2.3|Q9", "Exercise 2.5|Q1", "Exercise 2.7|Q1", "Exercise 2.7|Q2", "Exercise 2.7|Q3", "Exercise 2.7|Q4", "Exercise 2.7|Q5", "Exercise 2.7|Q6", "Exercise 3.5|Q8", "Exercise 3.6|Q3", "Exercise 3.6|Q4", "Exercise 3.6|Q5", "Exercise 3.6|Q6", "Exercise 3.6|Q7", "Exercise 3.6|Q8", "Exercise 3.6|Q9", "Review Exercise 3|Q6", "Review Exercise 3|Q7", "Review Exercise 3|Q8", "Exercise 4.3|Q1", "Exercise 4.3|Q2", "Exercise 4.3|Q3", "Exercise 4.3|Q4", "Exercise 4.3|Q5", "Exercise 4.3|Q6", "Exercise 4.3|Q7", "Exercise 4.3|Q8", "Review Exercise 4|Q9", "Review Exercise 4|Q10", "Review Exercise 4|Q11", "Exercise 5.5|Q1", "Exercise 5.5|Q2", "Exercise 5.5|Q3", "Exercise 5.5|Q4", "Exercise 5.5|Q5", "Exercise 5.5|Q6", "Exercise 5.5|Q7", "Exercise 5.5|Q8", "Exercise 5.5|Q9", "Review Exercise 5|Q5", "Review Exercise 5|Q6", "Review Exercise 5|Q7", "Exercise 6.3|Q1", "Exercise 6.3|Q2", "Exercise 6.3|Q3", "Exercise 6.3|Q4", "Exercise 6.3|Q5", "Exercise 6.3|Q6", "Exercise 6.3|Q7", "Exercise 6.3|Q8", "Exercise 6.3|Q9", "Exercise 6.3|Q10", "Exercise 6.3|Q11", "Review Exercise 6|Q6", "Review Exercise 6|Q7", "Review Exercise 6|Q8", "Review Exercise 6|Q9", "Review Exercise 6|Q10", "Exercise 7.3|Q1", "Exercise 7.3|Q2", "Exercise 7.3|Q3", "Exercise 7.3|Q4", "Exercise 7.3|Q5", "Exercise 7.4|Q1", "Exercise 7.4|Q2", "Exercise 7.4|Q3", "Exercise 7.4|Q4", "Exercise 7.4|Q5", "Exercise 7.4|Q6", "Exercise 7.4|Q7", "Exercise 7.4|Q8", "Exercise 7.4|Q9", "Review Exercise 7|Q4", "Review Exercise 7|Q5", "Review Exercise 7|Q6", "Review Exercise 7|Q7", "Exercise 8.2|Q1", "Exercise 8.2|Q2", "Exercise 8.2|Q3", "Exercise 8.2|Q4", "Exercise 8.2|Q5", "Exercise 8.2|Q6", "Exercise 8.2|Q7", "Review Exercise 8|Q4", "Review Exercise 8|Q5", "Review Exercise 8|Q6", "Review Exercise 8|Q7", "Review Exercise 8|Q8", "Exercise 9.1|Q4", "Exercise 9.1|Q5", "Exercise 9.1|Q9", "Exercise 9.1|Q10", "Exercise 9.2|Q4", "Exercise 9.2|Q5", "Exercise 9.2|Q6", "Exercise 9.2|Q7", "Review Exercise 9|Q4", "Review Exercise 9|Q5", "Review Exercise 9|Q6", "Review Exercise 9|Q7", "Exercise 10.1|Q4", "Exercise 10.1|Q7", "Exercise 10.2|Q1", "Exercise 10.2|Q2", "Exercise 10.2|Q3", "Exercise 10.2|Q4", "Review Exercise 10|Q5", "Review Exercise 10|Q6", "Exercise 11.1|Q1", "Exercise 11.1|Q2", "Exercise 11.1|Q3", "Exercise 11.1|Q5", "Exercise 11.1|Q8", "Exercise 11.1|Q9", "Exercise 11.2|Q6", "Exercise 11.2|Q7", "Exercise 11.2|Q10", "Review Exercise 11|Q2", "Review Exercise 11|Q4", "Review Exercise 11|Q6", "Review Exercise 11|Q9", "Exercise 12.2|Q1", "Exercise 12.2|Q2", "Exercise 12.2|Q7", "Exercise 12.2|Q9", "Exercise 12.2|Q13", "Exercise 12.2|Q14", "Exercise 12.3|Q1", "Exercise 12.3|Q2", "Exercise 12.3|Q3", "Exercise 12.3|Q4", "Exercise 12.3|Q5", "Exercise 12.3|Q6", "Exercise 12.3|Q7", "Review Exercise 12|Q3", "Review Exercise 12|Q4", "Review Exercise 12|Q5", "Review Exercise 12|Q6"].forEach(function(k){DELETED[k]=1;var g=k.split('|')[0];DEL_BY_GROUP[g]=(DEL_BY_GROUP[g]||0)+1});
+function alpOn(){try{return localStorage.getItem('ms_alp10_filter')==='1'}catch(e){return false}}
+function setAlp(v){try{localStorage.setItem('ms_alp10_filter',v?'1':'0')}catch(e){}}
+function isC10(){return String(window.CLS||'')==='10'}
+function ur(){return document.body.classList.contains('urdu')}
+function groupKey(label){
+ var s=String(label||'').trim();
+ var m=s.match(/^(?:Review Exercise|جائزہ مشق)\s+(\d+)/);
+ if(m)return 'Review Exercise '+m[1];
+ m=s.match(/^(?:Exercise|مشق)\s+(\d+\.\d+)/);
+ if(m)return 'Exercise '+m[1];
+ m=s.match(/^(?:Ex\s*)?(\d+\.\d+)$/);
+ if(m)return 'Exercise '+m[1];
+ return s;
+}
+function isDel(group,qtitle){return !!DELETED[groupKey(group)+'|'+String(qtitle||'').trim()]}
+function toggleHtml(){
+ var on=alpOn();
+ return '<div class="alp-bar"><button type="button" class="alp-toggle'+(on?' on':'')+
+  '" id="alpToggle" role="switch" aria-checked="'+on+'" aria-label="ALP Filter">'+
+  '<span class="alp-dot" aria-hidden="true"></span><span>ALP '+(ur()?'فلٹر':'Filter')+
+  ' '+(on?(ur()?'آن':'On'):(ur()?'آف':'Off'))+'</span></button>'+
+  (on?'<span class="alp-note">'+(ur()?'صرف ALP سوالات':'ALP questions only')+'</span>':'')+'</div>';
+}
+function refreshToggle(){
+ var bar=document.querySelector('.alp-bar');
+ if(bar){var t=document.createElement('div');t.innerHTML=toggleHtml();bar.replaceWith(t.firstChild);bindToggle()}
+}
+function bindToggle(){
+ var b=document.getElementById('alpToggle');if(!b||b.dataset.alpBound)return;
+ b.dataset.alpBound='1';
+ b.addEventListener('click',function(){setAlp(!alpOn());refreshToggle();decorate(true)});
+}
+function decorateUnit(){
+ var head=document.querySelector('.unit-head');if(!head)return false;
+ var seg=head.querySelector('.unit-seg button[data-kind="exercises"]');
+ if(!seg||!seg.classList.contains('on'))return false;
+ if(!document.getElementById('alpToggle')){
+  var segBox=head.querySelector('.unit-seg');
+  if(segBox)segBox.insertAdjacentHTML('afterend',toggleHtml());
+ }
+ bindToggle();
+ document.querySelectorAll('.ex-row').forEach(function(row){
+  var num=row.querySelector('.ex-count .num');if(!num)return;
+  if(!row.dataset.alpTotal)row.dataset.alpTotal=num.textContent.trim();
+  var total=+row.dataset.alpTotal;
+  var g=groupKey(row.getAttribute('title')||'');
+  var shown=alpOn()?Math.max(0,total-(DEL_BY_GROUP[g]||0)):total;
+  if(num.textContent!==String(shown))num.textContent=shown;
+  row.classList.toggle('alp-empty',alpOn()&&shown===0);
+ });
+ return true;
+}
+function decorateQuestions(){
+ var head=document.querySelector('.qpage-head'),grid=document.querySelector('.qgrid');
+ if(!head||!grid)return false;
+ if(!document.getElementById('alpToggle'))head.insertAdjacentHTML('beforeend',toggleHtml());
+ bindToggle();
+ var h2=head.querySelector('h2'),group=h2?h2.textContent:'';
+ var shown=0;
+ // doosri parat qcard par inline display:flex !important lagati hai,
+ // is liye deleted card DOM se hata kar mehfooz rakhte hain, off par wapas.
+ Object.keys(removedCards).forEach(function(k){
+  if(alpOn())return;
+  var rec=removedCards[k];
+  if(rec.grid===grid&&rec.card){grid.appendChild(rec.card);delete removedCards[k]}
+ });
+ grid.querySelectorAll('.qcard').forEach(function(card){
+  var hide=alpOn()&&isDel(group,'Q'+((+card.getAttribute('data-q'))+1));
+  if(hide){removedCards[group+'|'+card.getAttribute('data-q')]={grid:grid,card:card};card.remove()}
+  else shown++;
+ });
+ if(!alpOn()){
+  Array.prototype.slice.call(grid.querySelectorAll('.qcard'))
+   .sort(function(a,b){return (+a.getAttribute('data-q'))-(+b.getAttribute('data-q'))})
+   .forEach(function(c){grid.appendChild(c)});
+ }
+ var num=head.querySelector('.qpage-title .num');
+ if(num&&num.textContent!==String(shown))num.textContent=shown;
+ var none=document.querySelector('.alp-none');
+ if(alpOn()&&shown===0&&!none){
+  grid.insertAdjacentHTML('afterend','<div class="alp-none">'+
+   (ur()?'اس مشق کے تمام سوالات ALP سے باہر ہیں۔':'All questions in this exercise are outside ALP.')+'</div>');
+ }else if((!alpOn()||shown>0)&&none)none.remove();
+ return true;
+}
+function currentSol(){
+ var strip=document.getElementById('qStrip');if(!strip)return null;
+ var lab=strip.querySelector('.qstrip-lab');
+ var on=strip.querySelector('button.on');
+ return {strip:strip,group:lab?lab.textContent:'',
+  q:on?('Q'+String(on.getAttribute('aria-label')||on.textContent).replace(/\D/g,'')):''};
+}
+function decorateSolution(){
+ var cur=currentSol();if(!cur)return false;
+ var card=document.querySelector('.solcard');
+ if(card)card.style.visibility=(alpOn()&&cur.q&&isDel(cur.group,cur.q))?'hidden':'';
+ Object.keys(removedStrip).forEach(function(k){
+  if(alpOn())return;
+  var rec=removedStrip[k];
+  if(rec.strip===cur.strip&&rec.btn){cur.strip.appendChild(rec.btn);delete removedStrip[k]}
+ });
+ Array.prototype.forEach.call(cur.strip.querySelectorAll('button'),function(btn){
+  var q='Q'+String(btn.getAttribute('aria-label')||btn.textContent).replace(/\D/g,'');
+  var hide=alpOn()&&!btn.classList.contains('on')&&isDel(cur.group,q);
+  if(hide){removedStrip[cur.group+'|'+q]={strip:cur.strip,btn:btn};btn.remove()}
+ });
+ if(!alpOn()){
+  Array.prototype.slice.call(cur.strip.querySelectorAll('button'))
+   .sort(function(a,b){return (+a.getAttribute('data-strip-q'))-(+b.getAttribute('data-strip-q'))})
+   .forEach(function(b){cur.strip.appendChild(b)});
+ }
+ return true;
+}
+var removedCards={},removedStrip={};
+var pendingDir=0,skipGuard=0;
+document.addEventListener('click',function(e){
+ var b=e.target.closest?e.target.closest('#nextBtn,#prevBtn'):null;
+ if(b&&isC10()&&alpOn()&&!b.disabled){pendingDir=(b.id==='nextBtn')?1:-1;skipGuard=0}
+},true);
+function maybeSkip(){
+ if(!pendingDir||!alpOn())return;
+ var cur=currentSol();if(!cur||!cur.q)return;
+ if(!isDel(cur.group,cur.q)){pendingDir=0;return}
+ if(++skipGuard>400){pendingDir=0;return}
+ var btn=document.getElementById(pendingDir>0?'nextBtn':'prevBtn');
+ if(btn&&!btn.disabled)setTimeout(function(){btn.click()},30);
+ else pendingDir=0;
+}
+var busy=false;
+function decorate(force){
+ if(busy||!isC10())return;
+ busy=true;
+ try{decorateUnit();decorateQuestions();decorateSolution();maybeSkip()}catch(e){}
+ busy=false;
+}
+var queued=false;
+function queue(){
+ if(queued)return;queued=true;
+ setTimeout(function(){queued=false;decorate()},40);
+}
+new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
+queue();
+window.__alpDeletedCount=function(){return Object.keys(DELETED).length};
+})();
+</script>
+<!-- PATCH v82 ALP FILTER END -->
+
 </body></html>
