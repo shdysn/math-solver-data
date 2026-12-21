@@ -4223,7 +4223,7 @@ function fixQuestionMath(root){
  /* Duplicate sawal/part number har jagah se: qbar ka direct text,
     qstem, qpart, qsub preview, solution ke qhead/parthead.
     Options (.qopts/.opt) aur navigation/strip is list mein nahi. */
- __qsa(root,'.qbar,.qstem,.qpart,.qsub,.qhead,.parthead').forEach(function(el){__stripQuestionLabels(el)});
+ __qsa(root,'.qstem,.qsub').forEach(function(el){__stripQuestionLabels(el)}); /* v83: qpart/parthead label wapas */
  /* Jzr har jagah: sawal, steps, jawab, options — poora page root.
     Pehle sirf .qbar/.qsub/.qopts tha, is liye steps/ans ke plain
     root par font/bar nahi lagta tha. */
@@ -18098,7 +18098,8 @@ body.urdu.ms-sheet-c10u1 .solwrap .step.sheet-theory-ur{
   window.__rootFontFastRun=function(){enqueue(document.body);flush();};
 })();
 </script>
-<!-- PATCH ROOT-FONT-FAST END --><!-- PATCH v82 ALP FILTER CLASS 10 (2026-12-21)
+<!-- PATCH ROOT-FONT-FAST END -->
+<!-- PATCH v82 ALP FILTER CLASS 10 (2026-12-21)
      Owner: "ALP filter laga do" (Examly app mein ALP filter hai).
      Registry: Ember ALP-MATH10-DELETED-REGISTRY (PECTAA 1266 via cti,
      official PDF confirm baqi). Kul 391: poora deleted 147 filter on par
@@ -18274,5 +18275,640 @@ window.__alpDeletedCount=function(){return Object.keys(DELETED).length};
 })();
 </script>
 <!-- PATCH v82 ALP FILTER END -->
+
+<!-- PATCH v81 FORMATTING — chaaron classes aik patch (2026-12-21)
+     Owner: "Formating to kafi ki khrab h" + math rakmon ki wrapping na ho
+     (poori rakam/equation aik saath, beech se na tootay).
+     Chaar audit tajweezein aik mein jodi, takrao door:
+     - Arrow/hamburger BOTTOM BAR mein (Class10 shakl): text ke oopar nahi,
+       sheet chauraai poori is liye wrapping sab se kam. Gutter (C9/C12-A)
+       chauraai kha kar wrapping barhata tha, strip/flow-bar (C12-B/C11)
+       bhi theek thay lekin bottom bar pehle se naapa hua hai.
+     - Wrapping usool pakka: number/kasr/power/jizr/matrix atomic nowrap,
+       overflow-wrap:anywhere khatam; equation pehle font chhota karke
+       aik line (18->13.5), phir bhi na aye to break sirf operator par.
+     - Chained/or split sheet se pehle (C10), har step apni line, LHS
+       dobara (C11), equals seedh, equals space (C9).
+     - Figure kinara (C9/C10), Urdu theory RTL (C10), theory/math alag
+       (C10/C11/C12), kasr power chhoti (C10), juz label wapas (C11+C9),
+       MCQ grid (C9), table number nowrap+scroll (C12), lim (C11).
+     Kuch remove nahi, jawab nahi badla, swipe band barqarar, arrow
+     barqarar, Examples nahi, animation nahi. -->
+<style id="ms-v81-unified-style">
+/* figure kinare ke andar, kinare se kinare */
+body.ms-sheet-c10u1 .solwrap .figbox,.solwrap .figbox{
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+  margin-left:0!important;margin-right:0!important}
+body.ms-sheet-c10u1 .solwrap .figbox svg{
+  width:100%!important;max-width:100%!important;height:auto!important}
+/* sheet/step spacing, khaali unchai khatam */
+body.ms-sheet-c10u1 .solcard .solwrap{padding:12px 10px 16px 12px!important}
+body.ms-sheet-c10u1 .solwrap .tstep{
+  min-height:0!important;padding:5px 2px 5px 10px!important;line-height:1.5!important}
+body.ms-sheet-c10u1 .solwrap .qbar{padding:10px 12px!important}
+body.ms-sheet-c10u1 .solwrap .qstem{margin-bottom:4px!important}
+body.urdu .solwrap .qbar{direction:rtl!important;text-align:right!important}
+@media(max-width:380px){body.ms-sheet-c10u1 .solwrap .tstep{font-size:17px!important}}
+/* Urdu theory RTL pakka (oonchi specificity), math LTR isolate */
+body.urdu.ms-sheet-c10u1 .solwrap .steps > .tstep.sheet-theory-ur:not(.qhead):not(.parthead),
+body.urdu.ms-sheet-c10u1 .solwrap .steps > .tstep.ur-theory:not(.qhead):not(.parthead),
+body.urdu.ms-sheet-c10u1 .solwrap .steps > .tstep.ms-seedh-rtl:not(.qhead):not(.parthead),
+body.urdu.ms-sheet-c10u1 .solwrap .tnote{
+  direction:rtl!important;text-align:right!important;
+  margin-right:0!important;margin-left:0!important;
+  border-left:0!important;border-right:4px solid #3b82f6!important;
+  border-radius:10px!important;padding-right:16px!important;padding-left:10px!important;overflow:visible!important}
+body.urdu.ms-sheet-c10u1 .solwrap .steps > .tstep.sheet-theory-ur .m,
+body.urdu.ms-sheet-c10u1 .solwrap .steps > .tstep.ms-seedh-rtl .m,
+body.urdu.ms-sheet-c10u1 .solwrap .tnote .m{
+  direction:ltr!important;unicode-bidi:isolate!important}
+body.urdu.ms-sheet-c10u1 .solwrap .tstep.sheet-theory-ur,
+body.urdu.ms-sheet-c10u1 .solwrap .tnote{line-height:2.05!important}
+/* theory patti: tight, italic nahi */
+body.ms-sheet-c10u1 .solwrap .steps > .tstep.en-theory:not(.qhead):not(.parthead),
+body.ms-sheet-c10u1 .solwrap .steps > .tstep.ur-theory:not(.qhead):not(.parthead),
+body.ms-sheet-c10u1 .solwrap .tnote,
+body.ms-sheet-c10u1 .solwrap .tstep.sheet-theory{
+  background:#eff6ff!important;border-left:4px solid #3b82f6!important;
+  border-radius:10px!important;padding:8px 10px!important;margin:8px 0!important;
+  font-size:16px!important;line-height:1.6!important;min-height:0!important;
+  font-style:normal!important;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important}
+body.urdu.ms-sheet-c10u1 .solwrap .steps > .tstep.ur-theory:not(.qhead):not(.parthead){
+  border-left:0!important;border-right:4px solid #3b82f6!important;line-height:2.05!important}
+body.ms-sheet-c10u1 .solwrap .tstep.sheet-theory .frac{font-family:Georgia,serif!important}
+/* WRAPPING ROK: rakam/kasr/power/equation beech se na tootay */
+body.ms-sheet-c10u1 .solwrap .tstep,
+body.ms-sheet-c10u1 .solwrap .qbar,
+body.ms-sheet-c10u1 .solwrap .qstem,
+body.ms-sheet-c10u1 .solwrap .qpart,
+body.ms-sheet-c10u1 .solwrap .qopts,
+body.ms-sheet-c10u1 .solwrap .opt,
+body.ms-sheet-c10u1 .solwrap .ans{
+  overflow-wrap:normal!important;word-break:keep-all!important;hyphens:none!important}
+body.ms-sheet-c10u1 .solwrap .tstep.sheet-theory,
+body.ms-sheet-c10u1 .solwrap .tstep.en-theory,
+body.ms-sheet-c10u1 .solwrap .tstep.ur-theory,
+body.ms-sheet-c10u1 .solwrap .tnote{
+  overflow-wrap:break-word!important;word-break:normal!important}
+body.ms-sheet-c10u1 .solwrap .frac,
+body.ms-sheet-c10u1 .solwrap .sqrt,
+body.ms-sheet-c10u1 .solwrap .mat,
+body.ms-sheet-c10u1 .solwrap .detmat,
+body.ms-sheet-c10u1 .solwrap .over,
+body.ms-sheet-c10u1 .solwrap .m,
+body.ms-sheet-c10u1 .solwrap .mathunit,
+body.ms-sheet-c10u1 .solwrap .nw,
+body.ms-sheet-c10u1 .solwrap sup,
+body.ms-sheet-c10u1 .solwrap sub{white-space:nowrap!important}
+.tstep.v81-math,.qpart.v81-math{white-space:nowrap!important;overflow-wrap:normal!important}
+/* hanging indent nahi: Urdu RTL mein pehli line bayein kinare se bahar jati thi */
+.tstep.v81-wrapok{white-space:normal!important;text-indent:0!important}
+/* wrapok mein math unit operator par toot sakta hai; kasr/jizr/number atomic */
+body.ms-sheet-c10u1 .solwrap .tstep.v81-wrapok .m,
+body.ms-sheet-c10u1 .solwrap .tstep.v81-wrapok .mathunit,
+body.ms-sheet-c10u1 .solwrap .qpart.v81-wide .m,
+body.ms-sheet-c10u1 .solwrap .qpart.v81-wide .mathunit{white-space:normal!important}
+/* sawal patti / jawab box mein lambi list comma/operator par tootay, rakam nahi */
+body.ms-sheet-c10u1 .solwrap .qstem .m,
+body.ms-sheet-c10u1 .solwrap .qstem .mathunit,
+body.ms-sheet-c10u1 .solwrap .ans .m,
+body.ms-sheet-c10u1 .solwrap .ans .mathunit{white-space:normal!important}
+body.ms-sheet-c10u1 .solwrap .qstem,body.ms-sheet-c10u1 .solwrap .ans{overflow-wrap:anywhere!important}
+.eq-lhs{display:inline-block;text-align:left;vertical-align:baseline;margin-right:.35em}
+body.ms-sheet-c10u1 .solwrap .ans{max-width:100%!important;box-sizing:border-box!important;font-size:16.5px!important}
+body.ms-sheet-c10u1 .solwrap .ans.ans-short{white-space:nowrap!important}
+/* power/sub chhoti chipki; kasr ke andar power base jitni nahi */
+.solwrap sup{font-size:68%!important;line-height:0!important;vertical-align:super!important}
+.solwrap sub{font-size:68%!important;line-height:0!important;vertical-align:sub!important}
+body.ms-sheet-c10u1 .solwrap .frac .num sup,
+body.ms-sheet-c10u1 .solwrap .frac .den sup,
+body.ms-sheet-c10u1 .solwrap .frac .num sub,
+body.ms-sheet-c10u1 .solwrap .frac .den sub,
+body.ms-sheet-c10u1 .solwrap .tstep .frac sup,
+body.ms-sheet-c10u1 .solwrap .tstep .frac sub{font-size:72%!important;line-height:0!important}
+body.ms-sheet-c10u1 .solwrap sup:has(> .frac){font-size:100%!important}
+/* table kinare se kinare: khana ibarat wrap kare (lafz beech se nahi),
+   number .nw atomic, bohat chaudi table scroll dabbe mein (kati nahi).
+   Pehle tamam khano par nowrap tha: ibarat table 1165px ho kar kat-ti thi. */
+body.ms-sheet-c10u1 .solwrap table{width:100%!important;max-width:100%!important;direction:ltr!important;
+  table-layout:fixed!important}
+body.ms-sheet-c10u1 .solwrap td,body.ms-sheet-c10u1 .solwrap th{
+  overflow-wrap:normal!important;word-break:normal!important;white-space:normal!important;hyphens:none!important}
+body.ms-sheet-c10u1 .solwrap .mat table,body.ms-sheet-c10u1 .solwrap .detmat table{table-layout:auto!important}
+body.ms-sheet-c10u1 .solwrap .tblwrap,
+body.ms-sheet-c10u1 .solwrap .lf-tblwrap{overflow-x:auto!important;max-width:100%!important}
+body.ms-sheet-c10u1 .solwrap .mat table,
+body.ms-sheet-c10u1 .solwrap .detmat table{width:auto!important}
+/* MCQ options grid */
+.solwrap .mcq-opts{direction:ltr;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:8px}
+.solwrap .mcq-opts .opt{direction:ltr;text-align:left;display:block;padding:6px 8px;
+  border:1px solid #e5d9c8;border-radius:10px;background:#fffdf7}
+@media(max-width:370px){.solwrap .mcq-opts{grid-template-columns:1fr}}
+/* qpart compact, juz label wapas; parthead pill */
+body.ms-sheet-c10u1 .solwrap .qpart{display:inline-block!important;vertical-align:top!important;
+  border-top:0!important;padding:3px 16px 3px 0!important;max-width:100%!important;white-space:normal!important}
+body.ms-sheet-c10u1 .solwrap .qpart.v81-wide{display:block!important;padding-right:0!important}
+body.ms-sheet-c10u1 .solwrap .parthead{display:inline-flex!important}
+.qbar .frac{margin:0 1px!important}
+/* lim upright, subscript neeche */
+.limbox{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;
+  line-height:1.05;margin:0 2px;font-style:normal}
+.limbox .limword{font-style:normal}
+.limbox .limsub{font-size:.62em;line-height:1.1}
+/* arrows + hamburger bottom bar mein, text ke oopar nahi */
+body.ms-sheet-c10u1 .solnav{gap:6px!important;padding:0 6px!important;box-sizing:border-box!important;
+  position:relative!important;align-items:stretch!important}
+body.ms-sheet-c10u1 .solnav .arrowbtn{
+  position:static!important;transform:none!important;flex:0 0 38px!important;
+  width:38px!important;height:auto!important;min-height:46px!important;
+  border-radius:14px!important;font-size:20px!important;padding:0!important}
+body.ms-sheet-c10u1 .solnav #allBtn{flex:1 1 auto!important;min-width:0!important;
+  padding:0 6px!important;font-size:13.5px!important;white-space:nowrap!important}
+body.ms-sheet-c10u1 .solnav button{padding:0 8px!important;font-size:13.5px!important;white-space:nowrap!important}
+body.ms-sheet-c10u1 .solnav .fab-wrap{
+  position:static!important;flex:0 0 42px!important;display:flex!important}
+body.ms-sheet-c10u1 .solnav .fab-btn{
+  width:42px!important;height:46px!important;min-height:46px!important;border-radius:14px!important}
+body.ms-sheet-c10u1 .solnav .fab-menu{
+  position:absolute!important;right:0!important;bottom:56px!important}
+</style>
+<script>
+(function(){
+  "use strict";
+  var stats=window.__v81={numWrap:0,shrunk:0,opBreak:0,chainSplit:0,orSplit:0,
+    theoryFixed:0,eqAligned:0,controlsMoved:0,lhsRepeated:0,eqSpace:0,labelBack:0,stripFix:0,lim:0};
+  function txt(e){return (e.textContent||"").replace(/\s+/g," ").trim();}
+  function words(t){return (t.match(/[A-Za-z]{3,}|[\u0600-\u06FF]{2,}/g)||[]).length;}
+  function isTheory(s){return s.classList.contains("sheet-theory")||s.classList.contains("en-theory")||s.classList.contains("ur-theory")||s.classList.contains("tnote");}
+  /* equals ke gird space (C9) */
+  function eqSpacing(root){
+    var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[],n;
+    while(n=walker.nextNode()){
+      if(n.parentElement.closest("svg,table,script,style,.nw"))continue;
+      nodes.push(n);
+    }
+    nodes.forEach(function(node){
+      var v=node.nodeValue,orig=v;
+      v=v.replace(/([A-Za-z0-9\)\]])=/g,"$1 =");
+      v=v.replace(/=(?=[A-Za-z0-9(\-\u221a])/g,"= ");
+      v=v.replace(/([0-9\)])([\u00d7\u00f7])(?=[0-9(])/g,"$1 $2 ");
+      v=v.replace(/([A-Za-z0-9\)\]])\s*([\u2264\u2265\u2260])\s*(?=[A-Za-z0-9(\-])/g,"$1 $2 ");
+      if(v!==orig){node.nodeValue=v;stats.eqSpace++;}
+    });
+  }
+  /* rakam atomic band (C10) */
+  /* sirf asal hazar-wali rakam (1,620,000) atomic; comma-list (145, 152, ...)
+     aik number nahi, comma ke baad toot sakti hai */
+  var NUMRE=/(?<![\d,])\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g;
+  function wrapNumbers(root){
+    var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    var nodes=[];var n;
+    while(n=walker.nextNode()){
+      var p=n.parentElement;if(!p)continue;
+      if(p.closest("svg,.frac,.sqrt,.mat,.detmat,sup,sub,.nw,script,style"))continue;
+      if(/\d/.test(n.nodeValue))nodes.push(n);
+    }
+    nodes.forEach(function(node){
+      var v=node.nodeValue;NUMRE.lastIndex=0;
+      if(!NUMRE.test(v))return;NUMRE.lastIndex=0;
+      var frag=document.createDocumentFragment(),last=0,m;
+      while((m=NUMRE.exec(v))!==null){
+        if(m.index>last)frag.appendChild(document.createTextNode(v.slice(last,m.index)));
+        var sp=document.createElement("span");sp.className="nw";sp.textContent=m[0];
+        frag.appendChild(sp);last=m.index+m[0].length;stats.numWrap++;
+      }
+      if(last<v.length)frag.appendChild(document.createTextNode(v.slice(last)));
+      node.parentNode.replaceChild(frag,node);
+    });
+  }
+  function lineClusters(block){
+    var tops=[];
+    var w=document.createTreeWalker(block,NodeFilter.SHOW_TEXT);var n;
+    while(n=w.nextNode()){
+      if(!n.nodeValue.trim())continue;
+      if(n.parentElement.closest(".frac,.sqrt,.mat,.detmat,sup,sub,svg"))continue;
+      var rg=document.createRange();rg.selectNodeContents(n);
+      Array.prototype.forEach.call(rg.getClientRects(),function(r){
+        if(r.height)tops.push(r.top+r.height/2);});
+    }
+    tops.sort(function(a,b){return a-b;});
+    var lines=0,last=-99;
+    tops.forEach(function(t){if(t-last>9){lines++;last=t;}});
+    return lines;
+  }
+  function addOperatorBreaks(s){
+    var walker=document.createTreeWalker(s,NodeFilter.SHOW_TEXT);var nodes=[];var n;
+    while(n=walker.nextNode()){
+      if(n.parentElement.closest(".frac,.sqrt,.mat,.detmat,sup,sub,.nw"))continue;
+      if(/[=+\u2212\-×÷,;]/.test(n.nodeValue))nodes.push(n);
+    }
+    nodes.forEach(function(node){
+      var parts=node.nodeValue.split(/(?<=[=+\u2212\-×÷,;])\s*/);
+      if(parts.length<2)return;
+      var frag=document.createDocumentFragment();
+      parts.forEach(function(part,i){
+        if(i>0){frag.appendChild(document.createElement("wbr"));
+          if(part&&part.charAt(0)!==" ")frag.appendChild(document.createTextNode(" "));}
+        if(part)frag.appendChild(document.createTextNode(part));
+      });
+      node.parentNode.replaceChild(frag,node);stats.opBreak++;
+    });
+  }
+  /* equation fit: math step nowrap + font chhota (C11), label+math
+     line naap kar chhota (C10); aakhir break sirf operator par. */
+  function fitStep(s){
+    /* matrix/determinant toot nahi sakta: font chhota karke kinare mein */
+    if(s.querySelector(".mat,.detmat")){
+      if(s.scrollWidth<=s.clientWidth+2)return;
+      var mfs=18;
+      while(s.scrollWidth>s.clientWidth+2&&mfs>10.5){
+        mfs-=0.5;s.style.setProperty("font-size",mfs+"px","important");}
+      if(mfs<18)stats.shrunk++;
+      return;
+    }
+    if(s.querySelector("table,svg"))return;
+    if(isTheory(s)&&s.scrollWidth<=s.clientWidth+2)return;
+    /* pehla fit bari chauraai par laga ho to baad mein overflow par dobara fit */
+    if(s.getAttribute("data-v81-fit")&&s.scrollWidth<=s.clientWidth+2)return;
+    s.setAttribute("data-v81-fit","1");
+    var t=txt(s),isMath=t.indexOf("=")>-1&&words(t)<5&&!s.querySelector(".ans");
+    if(isMath){
+      s.classList.remove("v81-wrapok");s.classList.add("v81-math");
+      var cs=getComputedStyle(s);
+      var avail=s.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
+      if(!avail)return;
+      var fs=18;
+      s.style.setProperty("font-size",fs+"px","important");
+      while(s.scrollWidth>avail+1&&fs>13.5){
+        fs-=0.5;s.style.setProperty("font-size",fs+"px","important");
+      }
+      if(s.scrollWidth>avail+1){
+        s.classList.remove("v81-math");s.classList.add("v81-wrapok");
+        s.style.setProperty("font-size","15px","important");
+        addOperatorBreaks(s);
+      }else if(fs<18)stats.shrunk++;
+      return;
+    }
+    if(lineClusters(s)<2&&s.scrollWidth<=s.clientWidth+2)return;
+    var sizes=[17,16,15.5,15,14.5,14,13.5];
+    for(var i=0;i<sizes.length;i++){
+      s.style.setProperty("font-size",sizes[i]+"px","important");
+      if(lineClusters(s)<2&&s.scrollWidth<=s.clientWidth+2){stats.shrunk++;return;}
+    }
+    /* ans-short nowrap kinare se bahar jaye to wrap ki ijazat, rakam phir bhi nahi tootegi */
+    s.querySelectorAll(".ans-short").forEach(function(a){a.classList.remove("ans-short");});
+    if(s.scrollWidth>s.clientWidth+2)s.classList.add("v81-wrapok");
+    addOperatorBreaks(s);
+  }
+  function fitQpart(el){
+    var t=txt(el);
+    if(t.length>42||words(t)>=6){el.classList.add("v81-wide");return;}
+    if(t.indexOf("=")<0&&!el.querySelector(".frac,.sqrt"))return;
+    el.classList.add("v81-math");
+    var avail=el.parentElement?el.parentElement.clientWidth:0;
+    if(!avail)return;
+    var fs=18;el.style.setProperty("font-size",fs+"px","important");
+    while(el.scrollWidth>avail+1&&fs>13.5){
+      fs-=0.5;el.style.setProperty("font-size",fs+"px","important");
+    }
+    if(el.scrollWidth>avail+1){el.classList.remove("v81-math");el.classList.add("v81-wide");
+      el.style.setProperty("font-size","15px","important");addOperatorBreaks(el);}
+  }
+  /* chained a=b=c aur or/ya alag line, sheet split se pehle (C10) */
+  function splitStep(s){
+    if(s.querySelector(".ans,table,svg"))return 0;
+    var t=txt(s);
+    var orMatch=t.match(/\s+(or|یا)\s+/);
+    var eq=(t.match(/=/g)||[]).length;
+    if(eq<2)return 0;
+    if(/[,;:]/.test(t)&&!orMatch)return 0;
+    if(words(t)>=7&&!orMatch)return 0;
+    var walker=document.createTreeWalker(s,NodeFilter.SHOW_TEXT);
+    var seenEq=0,node=null,idx=-1,kind=null,n;
+    while(n=walker.nextNode()){
+      if(n.parentElement.closest(".frac,.sqrt,.mat,.detmat,sup,sub"))continue;
+      var v=n.nodeValue;
+      if(orMatch){
+        var oi=v.search(/\s+(or|یا)\s+/);
+        if(oi>=0){node=n;idx=oi;kind="or";break;}
+      }else{
+        for(var j=0;j<v.length;j++){
+          if(v[j]==="="){seenEq++;if(seenEq===2){node=n;idx=j;kind="chain";break;}}
+        }
+        if(node)break;
+      }
+    }
+    if(!node)return 0;
+    var range=document.createRange();
+    range.setStart(node,idx);
+    range.setEndAfter(s.lastChild);
+    var frag=range.extractContents();
+    var d=document.createElement("div");
+    d.className="tstep cont sheet-split v81-split";
+    d.appendChild(frag);
+    d.innerHTML=d.innerHTML.replace(/^\s+/,"");
+    s.parentNode.insertBefore(d,s.nextSibling);
+    if(kind==="or")stats.orSplit++;else stats.chainSplit++;
+    return 1;
+  }
+  /* theory/math alag (C10+C11+C12 joda) */
+  function fixTheory(s){
+    var t=txt(s),w=words(t),urdu=/[\u0600-\u06FF]/.test(t);
+    if(isTheory(s)){
+      var bad=s.querySelector(".ans,table,svg,.mat,.detmat")||
+        (!urdu&&(t.indexOf("=")>=0||s.querySelector(".frac")))||
+        (urdu&&t.indexOf("=")>=0&&w<7);
+      if(bad){
+        s.classList.remove("sheet-theory","en-theory","ur-theory");
+        if(s.classList.contains("sheet-theory-ur")||urdu)s.classList.add("ms-seedh-rtl");
+        stats.theoryFixed++;
+      }
+      s.style.removeProperty("background-color");
+      s.style.removeProperty("background-image");
+    }else if(!urdu&&w>=7&&/[.!?:]$/.test(t)&&t.indexOf("=")<0&&!s.querySelector("table,svg,.ans,.frac")){
+      s.classList.add("sheet-theory");stats.theoryFixed++;
+    }
+  }
+  /* continuation "= ..." par asal LHS dobara (C11) */
+  function lhsNodes(el){
+    var nodes=Array.prototype.slice.call(el.childNodes),out=[];
+    for(var i=0;i<nodes.length;i++){
+      var n=nodes[i];
+      if(n.nodeType===3){
+        var idx=n.nodeValue.indexOf("=");
+        if(idx>-1){
+          if(n.nodeValue.slice(0,idx).trim())out.push(document.createTextNode(n.nodeValue.slice(0,idx)));
+          return out;
+        }
+        out.push(n.cloneNode(true));
+      }else if(n.nodeType===1){
+        if(n.classList&&(n.classList.contains("ans")||n.classList.contains("eq-lhs"))){
+          if(n.classList.contains("eq-lhs"))return Array.prototype.slice.call(n.childNodes).map(function(x){return x.cloneNode(true);});
+          return null;
+        }
+        out.push(n.cloneNode(true));
+      }
+    }
+    return null;
+  }
+  function repeatLHS(wrap){
+    var lastLHS=null,lastTxt="";
+    wrap.querySelectorAll(".steps > .tstep, .steps > .parthead").forEach(function(el){
+      if(el.classList.contains("parthead")){lastLHS=null;return;}
+      var t=txt(el);
+      if(t.charAt(0)==="="&&lastLHS&&lastTxt.length<=64&&!el.classList.contains("v81-lhs")){
+        var frag=document.createDocumentFragment();
+        lastLHS.forEach(function(n){frag.appendChild(n.cloneNode(true));});
+        frag.appendChild(document.createTextNode(" "));
+        el.insertBefore(frag,el.firstChild);
+        el.classList.add("v81-lhs");stats.lhsRepeated++;
+        return;
+      }
+      if(t.indexOf("=")>-1&&words(t)<5&&!/:$/.test(t)){
+        var lhs=lhsNodes(el);
+        if(lhs&&lhs.length){lastLHS=lhs;lastTxt=lhs.map(function(n){return n.textContent;}).join("");}
+      }
+    });
+  }
+  /* equals seedh: consecutive math steps LHS aik column (C11);
+     jo cont step LHS baghair reh jaye us ka "=" pehle ke neeche (C10) */
+  function alignEquals(wrap){
+    wrap.querySelectorAll(".steps").forEach(function(bl){
+      var steps=Array.prototype.slice.call(bl.querySelectorAll(":scope > .tstep"));
+      var group=[];
+      function flush(){
+        if(group.length>=2){
+          var max=0;
+          group.forEach(function(g){max=Math.max(max,g.lhs.offsetWidth);});
+          var wrapW=group[0].el.clientWidth||340;
+          if(max>0&&max<wrapW*0.42){
+            group.forEach(function(g){g.lhs.style.minWidth=max+"px";});
+            stats.eqAligned+=group.length;
+          }
+        }
+        group=[];
+      }
+      var firstEqX=null;
+      steps.forEach(function(s){
+        var t=txt(s);
+        if(s.querySelector("table,svg,.ans")||isTheory(s)||t.indexOf("=")<0||words(t)>2){flush();}
+        else{
+          var lhs=s.querySelector(":scope > .eq-lhs");
+          if(!lhs){
+            var nodes=Array.prototype.slice.call(s.childNodes),cut=-1,cutNode=null,cutIdx=-1;
+            for(var i=0;i<nodes.length;i++){
+              var nd=nodes[i];
+              if(nd.nodeType===3){
+                var id2=nd.nodeValue.indexOf("=");
+                if(id2>-1){cut=i;cutNode=nd;cutIdx=id2;break;}
+              }
+            }
+            if(cut>=0){
+              lhs=document.createElement("span");lhs.className="eq-lhs";
+              for(var j=0;j<cut;j++)lhs.appendChild(nodes[j]);
+              var before=cutNode.nodeValue.slice(0,cutIdx);
+              if(before)lhs.appendChild(document.createTextNode(before));
+              cutNode.nodeValue=cutNode.nodeValue.slice(cutIdx);
+              s.insertBefore(lhs,s.firstChild);
+            }
+          }
+          if(lhs&&txt(lhs)&&txt(lhs).length<=24)group.push({el:s,lhs:lhs});
+          else flush();
+        }
+        if(s.querySelector("table,svg,.ans"))return;
+        var w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT);var nn;
+        while(nn=w.nextNode()){
+          var ii=(nn.nodeValue||"").indexOf("=");
+          if(ii>=0){
+            var rg=document.createRange();rg.setStart(nn,ii);rg.setEnd(nn,ii+1);
+            var rr=rg.getBoundingClientRect();
+            if(rr.width){
+              if(firstEqX===null)firstEqX=rr.left;
+              else if(/^\s*=/.test(txt(s))){
+                var pad=firstEqX-bl.getBoundingClientRect().left;
+                if(pad>=12&&pad<=150){
+                  s.style.setProperty("padding-left",Math.round(pad)+"px","important");
+                  stats.eqAligned++;
+                }
+              }
+            }
+            break;
+          }
+        }
+      });
+      flush();
+    });
+  }
+  function fixLim(wrap){
+    wrap.querySelectorAll("sub").forEach(function(sub){
+      var prev=sub.previousSibling;
+      if(!prev||prev.nodeType!==3)return;
+      var m=prev.nodeValue.match(/^(.*?)(lim)\s*$/);
+      if(!m||sub.parentElement.classList.contains("limbox"))return;
+      prev.nodeValue=m[1];
+      var box=document.createElement("span");box.className="limbox";
+      var w=document.createElement("span");w.className="limword";w.textContent="lim";
+      var s=document.createElement("span");s.className="limsub";s.textContent=sub.textContent;
+      box.appendChild(w);box.appendChild(s);
+      sub.parentNode.replaceChild(box,sub);
+      stats.lim++;
+    });
+  }
+  function labelsBack(root){
+    var ph=root.querySelector(".parthead");
+    var qp=root.querySelectorAll(".qbar .qpart");
+    if(ph&&qp.length===1){
+      var m=txt(ph).match(/^\(.*?\)/);
+      if(m&&!/^\(/.test(txt(qp[0]))){
+        qp[0].insertBefore(document.createTextNode(m[0]+" "),qp[0].firstChild);
+        stats.labelBack++;
+      }
+    }
+    var where=document.querySelector("#stripThin .where");
+    if(where&&where.dataset.msStrip!==where.textContent){
+      var w=where.textContent;
+      var fixed=w.replace(/·\s*(\d+)\s*(\(|$)/,"· Q$1 $2");
+      if(fixed!==w){where.textContent=fixed;stats.stripFix++;}
+      where.dataset.msStrip=where.textContent;
+    }
+  }
+  function tableFit(root){
+    root.querySelectorAll("table").forEach(function(tb){
+      if(tb.closest(".mat,.detmat"))return;
+      var cols=0;
+      tb.querySelectorAll("tr").forEach(function(tr){
+        var n=0;tr.querySelectorAll("th,td").forEach(function(c){n+=c.colSpan||1;});
+        if(n>cols)cols=n;});
+      if(cols>=5)tb.querySelectorAll("th,td").forEach(function(c){
+        c.style.setProperty("font-size",cols>=7?"10.5px":"11.5px","important");
+        c.style.setProperty("padding",cols>=7?"2px 1px":"3px 2px","important");
+      });
+      /* khane ke number atomic: 1,620,000 beech se na tootay */
+      var walker=document.createTreeWalker(tb,NodeFilter.SHOW_TEXT),nodes=[],n;
+      while(n=walker.nextNode()){
+        if(!/\d/.test(n.nodeValue))continue;
+        if(n.parentElement.closest("svg,.frac,.sqrt,.nw,script,style"))continue;
+        nodes.push(n);}
+      nodes.forEach(function(node){
+        var parts=node.nodeValue.split(/((?<![\d,])\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)/g);
+        if(parts.length<2)return;
+        var frag=document.createDocumentFragment();
+        parts.forEach(function(p){
+          if(/^(\d{1,3}(,\d{3})+(\.\d+)?|\d+(\.\d+)?)$/.test(p)){
+            var sp=document.createElement("span");sp.className="nw";sp.textContent=p;frag.appendChild(sp);
+          }else if(p)frag.appendChild(document.createTextNode(p));});
+        node.parentNode.replaceChild(frag,node);});
+      /* phir bhi chaudi ho to scroll dabba: kinara kata nahi, scroll se poori */
+      if(tb.scrollWidth>tb.clientWidth+2&&tb.parentElement&&
+         !tb.parentElement.classList.contains("tblwrap")&&
+         !tb.parentElement.classList.contains("lf-tblwrap")){
+        var d=document.createElement("div");d.className="tblwrap";
+        tb.parentNode.insertBefore(d,tb);d.appendChild(tb);
+        tb.style.setProperty("width","max-content","important");
+        tb.style.setProperty("max-width","none","important");
+        tb.style.setProperty("table-layout","auto","important");
+      }
+    });
+  }
+  function fracSupFix(wrap){
+    wrap.querySelectorAll(".frac sup,.frac sub").forEach(function(e){
+      var pf=parseFloat(getComputedStyle(e.parentElement).fontSize)||16;
+      e.style.setProperty("font-size",(pf*0.72).toFixed(2)+"px","important");
+    });
+  }
+  /* arrows + hamburger bottom bar mein (C10) */
+  function moveControls(){
+    var nav=document.querySelector(".solnav");
+    if(!nav||!document.getElementById("solWrap"))return;
+    var prev=document.getElementById("prevBtn"),next=document.getElementById("nextBtn");
+    var fab=document.getElementById("fabWrap");
+    if(prev&&prev.parentNode!==nav){nav.insertBefore(prev,nav.firstChild);stats.controlsMoved++;}
+    if(next&&next.parentNode!==nav){nav.appendChild(next);stats.controlsMoved++;}
+    if(fab&&fab.parentNode!==nav){nav.appendChild(fab);stats.controlsMoved++;}
+  }
+  var busy=false;
+  function run(){
+    if(busy)return;busy=true;
+    try{
+      var wrap=document.getElementById("solWrap");
+      /* sig mein structure bhi: sheet classify/split text badlay baghair
+         class/step badal deta hai, woh bhi dobara run karwana hai */
+      function sigOf(w){return w.textContent.length+"|"+w.querySelectorAll(".tstep").length+
+        "|"+w.querySelectorAll(".sheet-theory,.en-theory,.ur-theory").length+
+        "|"+w.textContent.slice(0,80);}
+      var sig=wrap?sigOf(wrap):"";
+      if(wrap&&wrap.getAttribute("data-v81-sig")!==sig){
+        eqSpacing(wrap);
+        var guard=0;
+        Array.prototype.slice.call(wrap.querySelectorAll(".tstep"))
+          .forEach(function(s){while(splitStep(s)&&guard++<80){}});
+        if(window.__sheetC10U1Run)window.__sheetC10U1Run();
+        fracSupFix(wrap);
+        wrap.querySelectorAll(".ans").forEach(function(a){
+          if(txt(a).length<30)a.classList.add("ans-short");});
+        Array.prototype.slice.call(wrap.querySelectorAll(".tstep"))
+          .forEach(function(s){fixTheory(s);});
+        fixLim(wrap);
+        repeatLHS(wrap);
+        wrapNumbers(wrap);
+        alignEquals(wrap);
+        wrap.querySelectorAll(".qpart").forEach(fitQpart);
+        wrap.querySelectorAll(".qstem,.ans").forEach(function(el){
+          if(el.scrollWidth>el.clientWidth+2)addOperatorBreaks(el);});
+        Array.prototype.slice.call(wrap.querySelectorAll(".tstep"))
+          .forEach(function(s){fitStep(s);});
+        tableFit(wrap);
+        labelsBack(wrap);
+        wrap.setAttribute("data-v81-sig",sigOf(wrap));
+        [450,950,1400].forEach(function(ms){setTimeout(function(){
+          var w2=document.getElementById("solWrap");if(!w2)return;
+          fracSupFix(w2);
+          /* sheet tang honay ke baad kinare se bahar step dobara fit */
+          w2.querySelectorAll(".tstep").forEach(function(s){
+            if(s.scrollWidth>s.clientWidth+2){s.removeAttribute("data-v81-fit");fitStep(s);}});
+          w2.querySelectorAll(".qstem,.ans").forEach(function(el){
+            if(el.scrollWidth>el.clientWidth+2)addOperatorBreaks(el);});
+          tableFit(w2);
+        },ms);});
+        /* sheet classify/split debounce ke baad halki dobara jaanch */
+        setTimeout(function(){
+          var w3=document.getElementById("solWrap");if(!w3)return;
+          Array.prototype.slice.call(w3.querySelectorAll(".tstep"))
+            .forEach(function(s){fixTheory(s);});
+          repeatLHS(w3);
+          Array.prototype.slice.call(w3.querySelectorAll(".tstep"))
+            .forEach(function(s){fitStep(s);});
+          fracSupFix(w3);
+        },550);
+      }
+      moveControls();
+    }catch(e){stats.error=String(e&&e.message||e);}
+    busy=false;
+  }
+  var timer=null;
+  function queue(){clearTimeout(timer);timer=setTimeout(run,160);}
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      Array.prototype.forEach.call(m.removedNodes,function(nd){
+        if(nd.nodeType!==1)return;
+        var fab=nd.id==="fabWrap"?nd:(nd.querySelector?nd.querySelector("#fabWrap"):null);
+        if(fab&&!document.getElementById("fabWrap"))document.body.appendChild(fab);
+      });
+    });
+    run();
+  }).observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener("resize",function(){
+    var wrap=document.getElementById("solWrap");
+    if(wrap){wrap.removeAttribute("data-v81-sig");
+      wrap.querySelectorAll("[data-v81-fit]").forEach(function(s){
+        s.removeAttribute("data-v81-fit");s.style.removeProperty("font-size");
+        s.classList.remove("v81-math","v81-wrapok");});
+      queue();}
+  });
+  queue();
+})();
+</script>
+<!-- PATCH v81 UNIFIED END -->
 
 </body></html>
