@@ -1,0 +1,14 @@
+{
+  "format": "MSDB",
+  "formatVersion": 1,
+  "kind": "data",
+  "classId": 12,
+  "version": 9,
+  "path": "data/class-12/v9.bin",
+  "plainSize": 4176204,
+  "gzipSize": 274080,
+  "bandSize": 274120,
+  "plainSha256": "25678e7a8841471f5685807f02b0dde2c86c0a5fc2ad656f03bdb84a363756a6",
+  "gzipSha256": "7227f2a118763f46ccdd30a1bef3038e3209d0fee23326196153724fb09569bf",
+  "bandSha256": "da3ae1feccc21ae839b325d7014b1e0392cf6fe23c889aa08e7fea51202cf7c8"
+}
