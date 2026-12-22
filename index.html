@@ -21147,4 +21147,336 @@ body #solWrap.solwrap{background:#fdfdfc!important;border-top:3px solid #e07a1a!
 })();
 </script>
 
+<!-- ms-v96-scroll-deep: owner order 2026-12-22 10:28 PKT
+     "Deeply analuse kro aur scrolling ko hr question dekh
+     kr thk kro". Deep audit tamam 1,771 sawal 390/360
+     EN/UR mein wajah mili: (1) kinare-qareeb equation jo
+     screen par poori aa sakti hai us par bhi patti thi,
+     khaali LHS column 34px aur padding 52px kha rahe thay;
+     (2) kuch lambi lines par content kata tha, scroll/patti
+     nahi thi, purani naap cache (v87/v92) font/KaTeX ke
+     baad stale reh jati thi; (3) theory step scroll ho
+     raha tha lekin patti nahi thi; (4) fit equation par
+     scroll class reh jati thi. Hal: har dafa taza naap,
+     fit equation padding/column ghata kar poori screen par
+     baghair scroll, lambi par aik scroll aik patti, theory/
+     table/ans/qpart par bhi patti, double/bar-baghair-scroll
+     saaf, scroll jagah barqarar. Font 16, KaTeX flash 0,
+     ALP/loading/arrows barqarar, data nahi badla. -->
+<style id="ms-v96-scroll-deep-css">
+#solWrap .steps > .v87-eq.v96-fit{
+  padding-left:34px!important;padding-right:8px!important;
+  grid-template-columns:var(--v96col,34px) 20px minmax(0,1fr)!important;
+  overflow:visible!important}
+#solWrap .steps > .v87-eq.v96-fit > .v87-lhs,
+#solWrap .steps > .v87-eq.v96-fit > .v87-rhs{
+  overflow:visible!important;white-space:nowrap!important}
+#solWrap .steps > .v87-eq.v96-fit > .v87-lhs{padding-right:1px!important}
+#solWrap .steps > .v87-eq.v96-fit > .v87-rhs{
+  padding-left:1px!important;padding-right:0!important}
+#solWrap .steps > .v87-eq.v96-fit > .v87-lhs{grid-column:1!important}
+#solWrap .steps > .v87-eq.v96-fit > .v87-eqs{grid-column:2!important}
+#solWrap .steps > .v87-eq.v96-fit > .v87-rhs{grid-column:3!important}
+#solWrap .steps > .tstep > .v90-bar,#solWrap .steps > .step > .v90-bar{
+  flex:1 1 100%}
+/* do-satar shakl CSS se pakki: purana v92 interval inline
+   grid hata de to bhi ye na toote */
+#solWrap .steps > .v87-eq.v96-long{
+  grid-template-columns:22px minmax(0,1fr)!important}
+#solWrap .steps > .v87-eq.v96-long > .v87-lhs{
+  grid-column:1/-1!important;text-align:left!important;padding-right:0!important}
+#solWrap .steps > .v87-eq.v96-long > .v87-rhs{
+  grid-column:2!important;padding-left:34px!important}
+</style>
+<script>
+(function(){
+  "use strict";
+  if(window.__v96ScrollDeep)return; window.__v96ScrollDeep=true;
+  var stats=window.__v96={runs:0,fit:0,unbarred:0,barsAdded:0,
+    doubleRemoved:0,longFixed:0,errors:0};
+  var busy=false;
+  var cache=new WeakMap();
+  function natural(el){
+    if(!el||!el.textContent.trim())return 0;
+    var step=el.closest('.tstep,.step');
+    var sig=el.innerHTML.length+'|'+el.textContent.length+'|'+
+      getComputedStyle(el).fontSize+'|'+innerWidth+'|'+
+      (document.fonts?document.fonts.status:'')+'|'+
+      (step?(step.dataset.kxDone||'')+(step.dataset.v94||''):'');
+    var hit=cache.get(el);
+    if(hit&&hit.sig===sig)return hit.w;
+    var clone=el.cloneNode(true);
+    clone.querySelectorAll('.v90-bar,.v93-fade').forEach(function(b){b.remove();});
+    clone.classList.remove('v90-scroll','kx-scroll','v90-more-r','v90-more-l','v93-on');
+    clone.style.cssText='position:absolute!important;visibility:hidden!important;'+
+      'white-space:nowrap!important;width:max-content!important;max-width:none!important;'+
+      'overflow:visible!important;padding:0!important;margin:0!important;'+
+      'grid-column:auto!important;flex:none!important;transform:none!important;';
+    (el.parentElement||document.body).appendChild(clone);
+    var w=clone.getBoundingClientRect().width;
+    clone.remove();
+    cache.set(el,{sig:sig,w:w});
+    return w;
+  }
+  function barsOf(step){
+    var bars=[].slice.call(step.querySelectorAll(':scope > .v90-bar'));
+    if(step.nextElementSibling&&
+       step.nextElementSibling.classList.contains('v90-bar'))
+      bars.push(step.nextElementSibling);
+    return bars;
+  }
+  function unbarEl(el){
+    if(!el)return;
+    if(el._v90bar){el._v90bar.remove();delete el._v90bar;stats.unbarred++;}
+    el.classList.remove('v90-scroll','kx-scroll','v90-more-r','v90-more-l','v93-on');
+    delete el.dataset.v93;
+    if(el._v93fl){el._v93fl.remove();delete el._v93fl;}
+    if(el._v93fr){el._v93fr.remove();delete el._v93fr;}
+  }
+  function ensureBar(el,step){
+    if(el._v90bar&&el._v90bar.isConnected)return;
+    var existing=barsOf(step);
+    if(existing.length){el._v90bar=existing[0];return;}
+    var bar=document.createElement('div');
+    bar.className='v90-bar';bar.setAttribute('aria-hidden','true');
+    var thumb=document.createElement('div');thumb.className='v90-thumb';
+    bar.appendChild(thumb);
+    if(el===step&&step.parentElement)
+      step.parentElement.insertBefore(bar,step.nextSibling);
+    else step.appendChild(bar);
+    el._v90bar=bar;stats.barsAdded++;
+  }
+  function overflowing(el){
+    if(!el||!el.clientWidth)return false;
+    /* padding-right ghatao nahi: scroll wali line par kinara
+       jagah pehle se hoti hai, chhota overflow bhi asal hai */
+    return el.scrollWidth>el.clientWidth+2;
+  }
+  function fix(){
+    if(busy)return;
+    busy=true;stats.runs++;
+    if(typeof observer!=='undefined')observer.disconnect();
+    try{
+      var seen=new Set();
+      document.querySelectorAll('.solwrap,#solWrap').forEach(function(wrap){
+        var eqSteps=[].slice.call(wrap.querySelectorAll('.steps > .v87-eq'))
+          .filter(function(s){if(seen.has(s))return false;seen.add(s);return true;});
+        var cap=innerWidth<=370?100:112;
+        var info=eqSteps.map(function(s){
+          var lhs=s.querySelector(':scope > .v87-lhs');
+          var rhs=s.querySelector(':scope > .v87-rhs');
+          var lw=natural(lhs),rw=natural(rhs);
+          var avail96=s.clientWidth-34-8;
+          return {s:s,lhs:lhs,rhs:rhs,lw:lw,rw:rw,avail96:avail96,
+            fit:!!rhs&&lw<=cap+64&&lw+1+20+rw+1<=avail96-8};
+        });
+        var aligned=34;
+        info.forEach(function(x){if(x.fit&&x.lw>aligned)aligned=x.lw;});
+        aligned=Math.min(aligned,cap);
+        info.forEach(function(x){
+          if(x.fit){
+            var col=Math.max(x.lw+1,
+              Math.min(aligned+1,x.avail96-20-(x.rw+1)));
+            col=Math.max(2,Math.ceil(col));
+            var want=col+'px';
+            if(x.s.style.getPropertyValue('--v96col')!==want)
+              x.s.style.setProperty('--v96col',want);
+            if(!x.s.classList.contains('v96-fit')){
+              x.s.classList.add('v96-fit');stats.fit++;
+            }
+            x.s.classList.remove('v87-long');
+            x.s.classList.remove('v96-long');
+            /* inline pakka: purana align interval class hata
+               de to bhi fit shakl na toote */
+            x.s.style.setProperty('padding-left','34px','important');
+            x.s.style.setProperty('padding-right','8px','important');
+            x.s.style.setProperty('grid-template-columns',
+              col+'px 20px minmax(0,1fr)','important');
+            [x.lhs,x.rhs].forEach(function(el){
+              if(!el)return;
+              el.style.removeProperty('padding-left');
+              el.style.setProperty('overflow','visible','important');
+              el.style.setProperty('white-space','nowrap','important');
+            });
+            var eqsF=x.s.querySelector(':scope > .v87-eqs');
+            if(eqsF)eqsF.style.removeProperty('display');
+            unbarEl(x.lhs);unbarEl(x.rhs);unbarEl(x.s);
+            barsOf(x.s).forEach(function(b){b.remove();});
+            x.s.querySelectorAll(':scope > .v93-fade')
+              .forEach(function(f){f.remove();});
+            /* fit shakl mein bhi kata hai to fit wapas lo,
+               do-satar ya scroll lagao */
+            var cutL=x.lhs&&x.lhs.scrollWidth>x.lhs.clientWidth+2;
+            var cutR=x.rhs&&x.rhs.scrollWidth>x.rhs.clientWidth+2;
+            if(cutL||cutR){
+              x.s.classList.remove('v96-fit');
+              x.s.style.removeProperty('padding-left');
+              x.s.style.removeProperty('padding-right');
+              x.s.style.removeProperty('grid-template-columns');
+              [x.lhs,x.rhs].forEach(function(el){
+                if(!el)return;
+                el.style.removeProperty('overflow');
+                el.style.removeProperty('white-space');
+                el.style.removeProperty('grid-column');
+              });
+              if(x.lw>cap-16){
+                x.s.classList.add('v87-long');x.s.classList.add('v96-long');
+                x.s.style.setProperty('grid-template-columns',
+                  '22px minmax(0,1fr)','important');
+              }
+              [x.lhs,x.rhs].forEach(function(el){
+                if(el&&el.scrollWidth>el.clientWidth+2)
+                  el.classList.add('v90-scroll');
+              });
+              stats.longFixed++;
+            }
+          }else{
+            if(x.s.classList.contains('v96-fit'))
+              x.s.classList.remove('v96-fit');
+            if(!(x.lw>cap-16))x.s.classList.remove('v96-long');
+            x.s.style.removeProperty('padding-left');
+            x.s.style.removeProperty('padding-right');
+            x.s.style.removeProperty('grid-template-columns');
+            [x.lhs,x.rhs].forEach(function(el){
+              if(!el)return;
+              el.style.removeProperty('overflow');
+              el.style.removeProperty('white-space');
+              el.style.removeProperty('grid-column');
+              el.style.removeProperty('padding-left');
+            });
+            /* lamba LHS: do satar wali shakl, RHS poori
+               chauraai mein; stale cache ki wajah se ye
+               kabhi lagta hi nahi tha aur content kat-ta tha */
+            if(x.lw>cap-16){
+              if(!x.s.classList.contains('v87-long')){
+                x.s.classList.add('v87-long');x.s.classList.add('v96-long');stats.longFixed++;
+              }
+              x.s.style.setProperty('grid-template-columns',
+                '22px minmax(0,1fr)','important');
+            }
+            [x.lhs,x.rhs].forEach(function(el){
+              if(el&&overflowing(el)&&
+                 !el.classList.contains('v90-scroll')){
+                el.classList.add('v90-scroll');stats.longFixed++;
+              }
+            });
+          }
+        });
+      });
+      /* har step/qpart: aik scroll, aik patti; theory/table/
+         ans/qpart bhi; bar baghair scroll aur double saaf */
+      var seen2=new Set();
+      document.querySelectorAll(
+        '#solWrap .steps > .tstep,#solWrap .steps > .step,.solwrap .qpart'
+      ).forEach(function(step){
+        if(seen2.has(step))return;seen2.add(step);
+        if(step.classList.contains('v96-fit'))return;
+        var scrollEls=[];
+        if(step.classList.contains('v90-scroll')||
+           step.classList.contains('kx-scroll'))scrollEls.push(step);
+        step.querySelectorAll('.v90-scroll,.kx-scroll').forEach(function(e){
+          if(scrollEls.indexOf(e)<0)scrollEls.push(e);
+        });
+        /* table host jo side par khisakta hai, patti us par bhi */
+        step.querySelectorAll('.v90-tblscroll,.tblwrap,.lf-tblwrap')
+          .forEach(function(host){
+            if(host.querySelector('table')&&overflowing(host)&&
+               scrollEls.indexOf(host)<0){
+              host.classList.add('v90-scroll');scrollEls.push(host);
+            }
+          });
+        /* kata content baghair scroll: scroll lagao */
+        if(!scrollEls.length&&!step.classList.contains('v87-eq')&&
+           step.scrollWidth>step.clientWidth+2){
+          var cs=getComputedStyle(step);
+          if(cs.overflowX==='hidden'||cs.overflowX==='clip'){
+            step.classList.add('v90-scroll');scrollEls.push(step);
+            stats.longFixed++;
+          }
+        }
+        var live=scrollEls.filter(overflowing);
+        var dead=scrollEls.filter(function(e){return !overflowing(e);});
+        dead.forEach(unbarEl);
+        /* nested scroll: andar wala hatao, bahar wala rakho */
+        live=live.filter(function(e){
+          var inner=live.some(function(o){return o!==e&&o.contains(e);});
+          if(inner)unbarEl(e);
+          return !inner;
+        });
+        var bars=barsOf(step);
+        if(!live.length){
+          bars.forEach(function(b){b.remove();stats.doubleRemoved++;});
+          step.querySelectorAll(':scope > .v93-fade')
+            .forEach(function(f){f.remove();});
+          return;
+        }
+        if(bars.length>1){
+          bars.slice(1).forEach(function(b){
+            b.remove();stats.doubleRemoved++;});
+          bars=bars.slice(0,1);
+        }
+        /* patti sab se baray scroll hisse ke saath bandho */
+        var main=live.slice().sort(function(a,b){
+          return (b.scrollWidth-b.clientWidth)-
+                 (a.scrollWidth-a.clientWidth);})[0];
+        if(bars.length){
+          if(main._v90bar!==bars[0])main._v90bar=bars[0];
+        }else ensureBar(main,step);
+      });
+      if(window.__v93Run)window.__v93Run();
+    }catch(e){stats.errors++;stats.error=String(e&&e.message||e);}
+    busy=false;
+    if(typeof observer!=='undefined')
+      observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
+  }
+  window.__v96Run=fix;
+  /* puranay align/fit interval inline grid badal dete hain,
+     is liye un ke baad hamesha v96 chale */
+  ['__v87Run','__v90Run','__v92Run','__v94Run'].forEach(function(name){
+    if(window[name]&&!window[name].__v96Wrapped){
+      var orig=window[name];
+      var wrapped=function(){orig();fix();};
+      wrapped.__v96Wrapped=true;
+      window[name]=wrapped;
+    }
+  });
+  var queued=false;
+  var observer=new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      if(muts[i].type==='attributes'){
+        var t=muts[i].target;
+        if(t.classList&&(t.classList.contains('v96-long')||
+           t.classList.contains('v96-fit'))){queue();return;}
+      }
+    }
+    /* sirf naya sawal/steps aaye to fix; bar/fade/clone ki
+       tabdeeli par nahi, warna fix apne hi kaam se phir
+       phir chalta rahega aur page phans jayega */
+    for(var i=0;i<muts.length;i++){
+      var added=muts[i].addedNodes;
+      for(var j=0;j<added.length;j++){
+        var n=added[j];
+        if(n.nodeType!==1)continue;
+        if(n.classList&&(n.classList.contains('solwrap')||
+           n.classList.contains('qblock')||
+           n.classList.contains('steps'))){queue();return;}
+        if(n.querySelector&&n.querySelector('.solwrap .steps,.qblock .steps')){
+          queue();return;}
+      }
+    }
+  });
+  function queue(){
+    if(queued||busy)return;queued=true;
+    setTimeout(function(){queued=false;fix();},200);
+    setTimeout(fix,900);setTimeout(fix,1900);
+  }
+  observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
+  window.addEventListener('resize',queue);
+  if(document.fonts&&document.fonts.ready)
+    document.fonts.ready.then(queue);
+  fix();
+  [600,1500,2800].forEach(function(ms){setTimeout(fix,ms);});
+  setInterval(fix,1600);
+})();
+</script>
 </body></html>
