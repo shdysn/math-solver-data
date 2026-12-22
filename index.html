@@ -14219,6 +14219,71 @@ body #solWrap .steps > .tstep.cont.lhs-label-step,body .solwrap .steps > .tstep.
  [300,900,2000,3500].forEach(function(ms){setTimeout(fix,ms);});
 })();
 </script>
+<!-- ms-v100-box-steps-root: boxes Urdu space, cont chain split, root aik lakeer (owner 2026-12-22 17:00/17:02) -->
+<style id="ms-v100-css">
+body.urdu .ans [data-uq="math"],body.urdu .tstep [data-uq="math"]{margin:0 .22em}
+body.urdu .ans{direction:rtl;text-align:right;line-height:2}
+body.urdu .ans .frac{display:inline-flex!important;flex-direction:column;text-align:center;vertical-align:middle;margin:0 .18em}
+body.urdu .ans .frac>.num{display:block;border-bottom:1.5px solid currentColor;padding:0 .25em;line-height:1.25}
+body.urdu .ans .frac>.den{display:block;padding:0 .25em;line-height:1.25}
+.ans .katex,.tstep .katex,.qbar .katex,.qbar .m{direction:ltr;unicode-bidi:isolate}
+.qbar .m{display:inline-block;vertical-align:middle}
+.over{text-decoration:none!important}
+</style>
+<script>
+(function(){
+ "use strict";
+ var stats={runs:0,contSplit:0,errors:0};
+ window.__v100=stats;
+ function splitCont(step){
+  if(step.dataset.v100)return;
+  if(step.querySelector('.ans,table,svg,.figbox'))return;
+  var eqs=[];
+  var walker=document.createTreeWalker(step,NodeFilter.SHOW_TEXT);
+  var n;
+  while(n=walker.nextNode()){
+   var p=n.parentElement,skip=false;
+   while(p&&p!==step){if(p.classList&&(p.classList.contains('frac')||p.classList.contains('sqrt')||p.classList.contains('over')||p.classList.contains('ans')||p.tagName==='SUP'||p.tagName==='SUB')){skip=true;break;}p=p.parentElement;}
+   if(skip)continue;
+   for(var i=0;i<n.nodeValue.length;i++)if(n.nodeValue[i]==='=')eqs.push({node:n,index:i});
+  }
+  if(eqs.length<2)return;
+  step.dataset.v100='1';
+  var parent=step.parentNode,ref=step.nextSibling;
+  var ranges=[];
+  for(var k=1;k<eqs.length;k++){
+   var r=document.createRange();
+   r.setStart(eqs[k].node,eqs[k].index);
+   if(k+1<eqs.length)r.setEnd(eqs[k+1].node,eqs[k+1].index);
+   else r.setEnd(step,step.childNodes.length);
+   ranges.push(r.extractContents());
+  }
+  ranges.forEach(function(frag){
+   var d=document.createElement('div');
+   d.className=step.className;
+   if(!/\bcont\b/.test(d.className))d.className+=' cont';
+   d.appendChild(frag);
+   parent.insertBefore(d,ref);
+   stats.contSplit++;
+  });
+ }
+ function fix(){
+  stats.runs++;
+  try{
+   document.querySelectorAll('.solwrap .steps > .tstep.cont, #solWrap .steps > .tstep.cont').forEach(splitCont);
+  }catch(e){stats.errors++;}
+ }
+ window.__v100Run=fix;
+ var lastSig='';
+ setInterval(function(){
+  var w=document.getElementById('solWrap');if(!w)return;
+  var sig=w.querySelectorAll('.steps > .tstep').length+'|'+(w.textContent||'').length;
+  if(sig!==lastSig){lastSig=sig;fix();}
+ },50);
+ fix();
+ [200,700,1800].forEach(function(ms){setTimeout(fix,ms);});
+})();
+</script>
 <!-- ms-v89-katex: owner order 2026-12-21 20:28 PKT "Good ye app pr apply kr du".
      KaTeX math engine offline app ke andar, sirf zaroori fonts.
      Renderer maujooda math likhai ko LaTeX mein badalta hai, data
@@ -14408,8 +14473,24 @@ header b{font-size:19px} header span{display:block;font-size:13px;opacity:.9;mar
     // aam span/div: andar ka math
     return kidsTex(n,depth);
   }
+  function v100RootTex(tex){
+    /* v100: root sirf apni rakam par, lakeer aik.
+       sup-index + sqrt-glyph + overline -> asal sqrt[index]{...}
+       sqrt-glyph + overline -> sqrt{...} (dohari lakeer khatam) */
+    function balanced(s,i){var d=0;for(var j=i;j<s.length;j++){if(s[j]==='{')d++;else if(s[j]==='}'){d--;if(d===0)return j;}}return -1;}
+    var out='',i=0;
+    while(i<tex.length){
+      var m=/^\^\{([^{}]+)\}\s*\u221a\s*\\overline\{/.exec(tex.slice(i));
+      if(m){var e=balanced(tex,i+m[0].length-1);if(e>0){out+='\\sqrt['+m[1]+']{'+tex.slice(i+m[0].length,e)+'}';i=e+1;continue;}}
+      var m2=/^\u221a\s*\\overline\{/.exec(tex.slice(i));
+      if(m2){var e2=balanced(tex,i+m2[0].length-1);if(e2>0){out+='\\sqrt{'+tex.slice(i+m2[0].length,e2)+'}';i=e2+1;continue;}}
+      out+=tex[i];i++;
+    }
+    return out;
+  }
   function renderTex(tex,el){
     try{
+      tex=v100RootTex(tex);
       window.katex.render(tex,el,{throwOnError:true,strict:false,trust:false,output:'html'});
       return true;
     }catch(e){stats.errors++;return false;}
