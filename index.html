@@ -15001,6 +15001,529 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
 })();
 </script>
 
+<!-- ms-v94-math-english: owner order 2026-12-22 07:32 PKT
+     "Tamam ghaltiyan theek kar do". Tool gintee English
+     6,329: pakki 6 data v44, darmiyani 1,171 jumla+math,
+     halki 4,793 math line English lafz fallback, maloomat
+     359 figure/table/khaali, Urdu 283. Hal renderer: v89
+     fallback step mein jumla/label theory alag, baqi math
+     KaTeX, jumla alag khana, label alag nishan, math lafz
+     KaTeX text, figure/table waisay, khaali chhupa. Font
+     normal, scroll sirf lambi line, flash 0, ALP barqarar. -->
+<style id="ms-v94-math-english-css">
+#solWrap .v94-theory,.solwrap .v94-theory{
+  white-space:normal!important;overflow:visible!important;
+  background:rgba(238,242,245,.9);border-radius:10px;
+  padding:6px 10px!important;text-align:left!important;line-height:1.85;display:block!important}
+#solWrap .v94-theory[dir="rtl"],.solwrap .v94-theory[dir="rtl"]{text-align:right}
+#solWrap .v94-mixed,.solwrap .v94-mixed{white-space:normal!important;text-align:left!important;display:block!important}
+#solWrap .v94-prose,.solwrap .v94-prose{unicode-bidi:plaintext;white-space:pre-wrap}
+#solWrap .v94-label,.solwrap .v94-label{
+  display:inline-block;background:rgba(238,242,245,.95);
+  border-radius:8px;padding:0 7px;margin-inline-end:6px;font-style:italic}
+#solWrap .v94-kx,.solwrap .v94-kx{direction:ltr;unicode-bidi:isolate;vertical-align:middle}
+#solWrap .v94-theory .kx,#solWrap .v94-mixed .kx{white-space:nowrap}
+#solWrap .steps>.tstep.v94-theory,#solWrap .steps>.tstep.v94-mixed,
+.solwrap .steps>.tstep.v94-theory,.solwrap .steps>.tstep.v94-mixed{
+  display:block!important;justify-content:flex-start!important;text-align:left!important}
+#solWrap .v94-empty,.solwrap .v94-empty{display:none!important}
+</style>
+<script>
+(function(){
+  "use strict";
+  if(window.__v94MathEnglish)return; window.__v94MathEnglish=true;
+  var stats=window.__v94={runs:0,fallbackSeen:0,fixed:0,theory:0,mixed:0,
+    label:0,figureSkip:0,tableSkip:0,emptyHidden:0,fail:0,errors:0};
+  var FUNCS={sin:1,cos:1,tan:1,sec:1,csc:1,cot:1,log:1,ln:1,lim:1,max:1,
+    min:1,det:1,exp:1,arg:1,gcd:1,lcm:1,arcsin:1,arccos:1,arctan:1,
+    sinh:1,cosh:1,tanh:1,cosec:1};
+  var UNITS={cm:1,mm:1,km:1,kg:1,mg:1,ml:1,rad:1,deg:1,unit:1,units:1,
+    rs:1,hour:1,hours:1,hr:1,hrs:1,min:1,mins:1,sec:1,secs:1,
+    glasses:1,litre:1,litres:1,meter:1,metre:1,meters:1,metres:1,
+    rupees:1,students:1,anti:1};
+  var LABELS={write:1,put:1,let:1,hence:1,thus:1,now:1,since:1,
+    therefore:1,given:1,using:1,putting:1,taking:1,substitute:1,
+    simplify:1,solve:1,find:1,prove:1,show:1,here:1,then:1,so:1,
+    also:1,similarly:1,finally:1,first:1,use:1,case:1,multiply:1,
+    divide:1,add:1,subtract:1,apply:1,consider:1,suppose:1};
+  var SHORT={of:1,by:1,to:1,in:1,on:1,at:1,is:1,are:1,the:1,and:1,
+    or:1,if:1,for:1,with:1,from:1,into:1,per:1,as:1,an:1,be:1,
+    we:1,it:1,this:1,that:1,there:1,when:1,where:1,which:1,so:1,do:1,does:1,has:1,have:1,had:1,will:1,would:1,can:1,could:1,may:1,might:1,must:1,shall:1,should:1,am:1,was:1,were:1,been:1,being:1,not:1,no:1,all:1,any:1,each:1,every:1,both:1,either:1,neither:1};
+  var SYM={'−':'-','–':'-','×':'\\times ','÷':'\\div ','·':'\\cdot ',
+    '±':'\\pm ','∓':'\\mp ','≤':'\\le ','≥':'\\ge ','≠':'\\ne ',
+    '≈':'\\approx ','≡':'\\equiv ','∝':'\\propto ','∞':'\\infty ',
+    'π':'\\pi ','θ':'\\theta ','α':'\\alpha ','β':'\\beta ',
+    'γ':'\\gamma ','δ':'\\delta ','λ':'\\lambda ','μ':'\\mu ',
+    'σ':'\\sigma ','φ':'\\phi ','ω':'\\omega ','Δ':'\\Delta ',
+    'Σ':'\\sum ','∫':'\\int ','∂':'\\partial ','∇':'\\nabla ',
+    '∈':'\\in ','∉':'\\notin ','⊂':'\\subset ','⊆':'\\subseteq ',
+    '⊃':'\\supset ','∪':'\\cup ','∩':'\\cap ','∅':'\\varnothing ',
+    '∀':'\\forall ','∃':'\\exists ','∠':'\\angle ','△':'\\triangle ',
+    '⊥':'\\perp ','∥':'\\parallel ','≅':'\\cong ','∼':'\\sim ',
+    '∴':'\\therefore ','∵':'\\because ','⇒':'\\Rightarrow ',
+    '⟹':'\\Longrightarrow ','→':'\\to ','←':'\\leftarrow ',
+    '↔':'\\leftrightarrow ','⇔':'\\Leftrightarrow ','°':'^\\circ ',
+    '′':"'",'″':"''",'ℤ':'\\mathbb{Z}','ℝ':'\\mathbb{R}',
+    'ℚ':'\\mathbb{Q}','ℕ':'\\mathbb{N}','ℂ':'\\mathbb{C}',
+    '…':'\\dots ','∘':'\\circ ','∗':'*','∨':'\\lor ','∧':'\\land ',
+    '¬':'\\neg ','⊕':'\\oplus ','⊗':'\\otimes '};
+  var SUPU={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6',
+    '⁷':'7','⁸':'8','⁹':'9','⁻':'-','ⁿ':'n'};
+  var SUBU={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6',
+    '₇':'7','₈':'8','₉':'9','₋':'-'};
+  function textTex(s){
+    s=String(s).replace(/ /g,' ');
+    s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
+    s=s.replace(/î/g,'\\hat{\\imath}').replace(/ĵ/g,'\\hat{\\jmath}');
+    s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ]+/g,function(m){
+      var o='';for(var i=0;i<m.length;i++)o+=SUPU[m[i]]||'';
+      return '^{'+o+'}';});
+    s=s.replace(/[₀₁₂₃₄₅₆₇₈₉₋]+/g,function(m){
+      var o='';for(var i=0;i<m.length;i++)o+=SUBU[m[i]]||'';
+      return '_{'+o+'}';});
+    s=s.replace(/∛\s*(\d+|[A-Za-z])/g,'\\sqrt[3]{$1}');
+    s=s.replace(/√\s*(\d+|[A-Za-z])/g,'\\sqrt{$1}');
+    s=s.replace(/√/g,'\\sqrt{}');s=s.replace(/∛/g,'\\sqrt[3]{}');
+    var out='';
+    for(var i=0;i<s.length;i++){
+      var ch=s[i];
+      if(SYM[ch]){out+=SYM[ch];continue;}
+      if(ch==='%'){out+='\\%';continue;}
+      if(ch==='#'){out+='\\#';continue;}
+      if(ch==='&'){out+='\\&';continue;}
+      if(ch==='_'){out+='\\_';continue;}
+      if(ch==='{'){out+='\\{';continue;}
+      if(ch==='}'){out+='\\}';continue;}
+      if(ch==='$'){out+='\\$';continue;}
+      if(ch==='\\'){out+='\\';continue;}
+      out+=ch;
+    }
+    out=out.replace(/(?<![A-Za-z\\])[A-Za-z]+(?:-[A-Za-z]+)*/g,function(w){
+      var lw=w.toLowerCase();
+      if(FUNCS[lw])return '\\'+(lw==='cosec'?'csc':lw)+' ';
+      if(lw==='anti')return '\\text{Anti} ';
+      if(UNITS[lw])return '\\text{'+w+'}';
+      if(w.length>=3&&!/^[A-Z]+$/.test(w))return '\\text{'+w+'}';
+      if(w.indexOf('-')>0){
+        var p=w.split('-');
+        if(p[0].length===1)return p[0]+'\\text{-'+p.slice(1).join('-')+'}';
+        return '\\text{'+w+'}';
+      }
+      return w;
+    });
+    return out;
+  }
+  function kidsTex(el,depth){
+    var out='';
+    for(var i=0;i<el.childNodes.length;i++){
+      var cn=el.childNodes[i];
+      if(cn.nodeType===3&&/^[\s\u200b\u00a0]*[√∛][\s\u200b\u00a0]*$/.test(cn.nodeValue)&&
+         i+1<el.childNodes.length){
+        var k2=i+1;
+        while(k2<el.childNodes.length&&el.childNodes[k2].nodeType===3&&
+              !/[^\s\u200b\u00a0]/.test(el.childNodes[k2].nodeValue))k2++;
+        var nx2=el.childNodes[k2];
+        if(nx2&&nx2.nodeType===1&&typeof nx2.className==='string'&&
+           (' '+nx2.className+' ').indexOf(' over ')>=0){
+          var rt2=kidsTex(nx2,depth+1);
+          if(rt2===null)return null;
+          out+=(cn.nodeValue.indexOf('∛')>=0?'\\sqrt[3]{':'\\sqrt{')+
+            rt2.trim()+'}';i=k2;continue;
+        }
+      }
+      if(cn.nodeType===1&&typeof cn.className==='string'&&
+         (' '+cn.className+' ').indexOf(' root-sign ')>=0&&
+         i+1<el.childNodes.length){
+        var k=i+1;
+        while(k<el.childNodes.length&&el.childNodes[k].nodeType===3&&
+              !/[^\s\u200b\u00a0]/.test(el.childNodes[k].nodeValue))k++;
+        var nx=el.childNodes[k];
+        if(nx&&nx.nodeType===1&&typeof nx.className==='string'&&
+           (' '+nx.className+' ').indexOf(' over ')>=0){
+          var rt=kidsTex(nx,depth+1);
+          if(rt===null)return null;
+          out+='\\sqrt{'+rt.trim()+'}';i=k;continue;
+        }
+      }
+      var t=nodeTex(cn,depth);
+      if(t===null)return null;
+      out+=t;
+    }
+    return out;
+  }
+  function tableTex(tb,env){
+    var rows=tb.querySelectorAll('tr'),out=[];
+    for(var i=0;i<rows.length;i++){
+      var cells=rows[i].querySelectorAll('td,th'),cs=[];
+      for(var j=0;j<cells.length;j++){
+        var t=kidsTex(cells[j],1);
+        if(t===null)return null;
+        cs.push(t.trim());
+      }
+      out.push(cs.join(' & '));
+    }
+    return '\\begin{'+env+'}'+out.join(' \\\\ ')+'\\end{'+env+'}';
+  }
+  function nodeTex(n,depth){
+    depth=depth||0;
+    if(n.nodeType===3)return textTex(n.nodeValue);
+    if(n.nodeType!==1)return '';
+    var tag=n.tagName.toLowerCase(),cls=n.className||'';
+    if(typeof cls!=='string')cls='';
+    var has=function(c){return (' '+cls+' ').indexOf(' '+c+' ')>=0;};
+    if(tag==='br')return ' \\\\ ';
+    if(tag==='sup'){var a=kidsTex(n,depth+1);return a===null?null:'^{'+a.trim()+'}';}
+    if(tag==='sub'){var b=kidsTex(n,depth+1);return b===null?null:'_{'+b.trim()+'}';}
+    if(has('frac')){
+      var num=n.querySelector(':scope > .num'),den=n.querySelector(':scope > .den');
+      if(!num||!den)return null;
+      var nt=kidsTex(num,depth+1),dt=kidsTex(den,depth+1);
+      if(nt===null||dt===null)return null;
+      return (depth>1?'\\frac':'\\dfrac')+'{'+nt.trim()+'}{'+dt.trim()+'}';
+    }
+    if(has('sqrt')){
+      var rad=n.querySelector(':scope > .rad');
+      if(rad){var rt=kidsTex(rad,depth+1);return rt===null?null:'\\sqrt{'+rt.trim()+'}';}
+      return kidsTex(n,depth+1);
+    }
+    if(has('over')){var o=kidsTex(n,depth+1);return o===null?null:'\\overline{'+o.trim()+'}';}
+    if(has('mat')){var tb=n.querySelector('table');return tb?tableTex(tb,'bmatrix'):null;}
+    if(has('detmat')){var tb2=n.querySelector('table');return tb2?tableTex(tb2,'vmatrix'):null;}
+    if(has('binom')){
+      var sub=n.querySelector('sub');if(!sub)return null;
+      var top='',seen=false;
+      for(var i=0;i<n.childNodes.length;i++){
+        if(n.childNodes[i]===sub){seen=true;continue;}
+        if(!seen){var tt=nodeTex(n.childNodes[i],depth+1);if(tt===null)return null;top+=tt;}
+      }
+      var bt=kidsTex(sub,depth+1);
+      return bt===null?null:'\\binom{'+top.replace(/[()]/g,'').trim()+'}{'+bt.trim()+'}';
+    }
+    if(has('cases')){
+      var parts=[],cur='';
+      for(var j=0;j<n.childNodes.length;j++){
+        var cn=n.childNodes[j];
+        if(cn.nodeType===1&&cn.tagName==='BR'){parts.push(cur);cur='';continue;}
+        var ct=nodeTex(cn,depth+1);if(ct===null)return null;cur+=ct;
+      }
+      parts.push(cur);
+      return '\\begin{cases}'+parts.map(function(p){return p.trim();}).join(' \\\\ ')+'\\end{cases}';
+    }
+    if(has('lbrace'))return '';
+    if(has('abs')){var ab=kidsTex(n,depth+1);
+      return ab===null?null:'\\left|'+ab.replace(/^\s*\||\|\s*$/g,'').trim()+'\\right|';}
+    if(has('bracket')){var br=kidsTex(n,depth+1);
+      return br===null?null:'\\left['+br.replace(/^\s*\[|\]\s*$/g,'').trim()+'\\right]';}
+    if(has('ans'))return null;
+    if(tag==='table'){
+      if(has('eqsys')||has('subsys'))return tableTex(n,'aligned');
+      return null;
+    }
+    if(tag==='svg'||has('figbox')||has('fig')||has('figcap'))return null;
+    if(tag==='b'||tag==='strong'){var bd=kidsTex(n,depth+1);
+      return bd===null?null:'\\mathbf{'+bd.trim()+'}';}
+    if(tag==='i'||tag==='em'){var it=kidsTex(n,depth+1);
+      return it===null?null:'\\mathit{'+it.trim()+'}';}
+    if(tag==='u'){var un=kidsTex(n,depth+1);
+      return un===null?null:'\\underline{'+un.trim()+'}';}
+    return kidsTex(n,depth);
+  }
+  function renderTex(tex,el){
+    try{
+      window.katex.render(tex,el,{throwOnError:true,strict:false,
+        trust:false,output:'html'});
+      return true;
+    }catch(e){stats.errors++;return false;}
+  }
+  function englishWords(text){
+    return (text.match(/[A-Za-z]{3,}/g)||[]).filter(function(w){
+      var lw=w.toLowerCase();
+      return !FUNCS[lw]&&!UNITS[lw]&&!/^[A-Z]+$/.test(w);
+    });
+  }
+  function isProseWord(w){
+    var lw=w.toLowerCase();
+    if(FUNCS[lw]||lw==='anti')return false;
+    if(UNITS[lw])return false;
+    if(SHORT[lw])return true;
+    if(/^[A-Z]{2,4}$/.test(w))return false;
+    if(/[a-z][A-Z]|[A-Z][a-z]+[A-Z]/.test(w))return false;
+    if(w.length>=3)return true;
+    return false;
+  }
+  function tokenize(text){
+    var toks=[],re=/\s+|[A-Za-z]+(?:-[A-Za-z]+)*|\d+(?:\.\d+)?|./g,m;
+    while((m=re.exec(text))!==null)toks.push(m[0]);
+    var types=toks.map(function(t,i){
+      if(/^\s+$/.test(t))return 'space';
+      if(/^[A-Za-z]/.test(t)){
+        var prev=null;
+        for(var j=i-1;j>=0;j--)if(!/^\s+$/.test(toks[j])){prev=toks[j];break;}
+        if(/^(st|nd|rd|th)$/i.test(t)&&prev&&/^\d/.test(prev))return 'math';
+        if(/^[aA]$/.test(t)){
+          var nxt=null;
+          for(var q=i+1;q<toks.length;q++)
+            if(!/^\s+$/.test(toks[q])){nxt=toks[q];break;}
+          if(nxt&&/^[A-Za-z]{3,}$/.test(nxt)&&isProseWord(nxt))return 'prose';
+        }
+        return isProseWord(t)?'prose':'math';
+      }
+      if(/^\d/.test(t))return 'math';
+      if(/[؀-ۿ]/.test(t))return 'prose';
+      if('=<>≤≥≠≈+-−×÷/·±∝∈∉⊂⊆∪∩⇒⟹→←↔⇔∴∵√πθ αβγδλμσφωΔΣ∫∂∇∠△⊥∥≅∼°′″%^*'.indexOf(t)>=0)return 'math';
+      if('()[]{}|'.indexOf(t)>=0)return 'math';
+      return 'punct';
+    });
+    for(var i=0;i<toks.length;i++){
+      if(types[i]!=='punct')continue;
+      var before=null,after=null;
+      for(var j=i-1;j>=0;j--)if(types[j]!=='space'){before=types[j];break;}
+      for(var k=i+1;k<toks.length;k++)if(types[k]!=='space'){after=types[k];break;}
+      types[i]=(before==='math'&&after==='math'&&',;:'.indexOf(toks[i])>=0)
+        ?'math':'prose';
+    }
+    var segs=[];
+    toks.forEach(function(t,i){
+      var ty=types[i];
+      if(ty==='space'){
+        if(segs.length&&segs[segs.length-1].type==='prose')
+          segs[segs.length-1].text+=t;
+        else segs.push({type:'prose',text:t});
+        return;
+      }
+      if(segs.length&&segs[segs.length-1].type===ty)segs[segs.length-1].text+=t;
+      else segs.push({type:ty,text:t});
+    });
+    segs.forEach(function(s,i){
+      if(s.type==='math'&&!/[\dA-Za-z؀-ۿ]/.test(s.text)&&
+         segs[i-1]&&segs[i-1].type==='prose'&&
+         segs[i+1]&&segs[i+1].type==='prose')s.type='prose';
+    });
+    var merged=[];
+    segs.forEach(function(s){
+      if(merged.length&&merged[merged.length-1].type===s.type)
+        merged[merged.length-1].text+=s.text;
+      else merged.push(s);
+    });
+    return merged;
+  }
+  function segmentize(container){
+    var segs=[];
+    function pushMathTex(tex){
+      if(tex===null)return false;
+      if(!tex.trim())return true;
+      if(segs.length&&segs[segs.length-1].type==='math')
+        segs[segs.length-1].tex+=' '+tex.trim();
+      else segs.push({type:'math',tex:tex.trim()});
+      return true;
+    }
+    function pushProse(text){
+      if(!text)return;
+      if(segs.length&&segs[segs.length-1].type==='prose')
+        segs[segs.length-1].text+=text;
+      else segs.push({type:'prose',text:text});
+    }
+    function walk(node){
+      if(node.nodeType===3){
+        var ok=true;
+        tokenize(node.nodeValue).forEach(function(s){
+          if(s.type==='prose')pushProse(s.text);
+          else if(!pushMathTex(textTex(s.text)))ok=false;
+        });
+        return ok;
+      }
+      if(node.nodeType!==1)return true;
+      var cls=typeof node.className==='string'?node.className:'';
+      var has=function(c){return (' '+cls+' ').indexOf(' '+c+' ')>=0;};
+      if(has('kx')||has('kx-ans')||has('katex')){
+        segs.push({type:'node',node:node.cloneNode(true)});
+        return true;
+      }
+      if(has('ans')){
+        var at=kidsTex(node,0);
+        if(at===null)return false;
+        segs.push({type:'ans',tex:at.trim()});
+        return true;
+      }
+      if(node.tagName==='BR'){pushProse(' ');return true;}
+      var mathCls=['frac','sqrt','mat','detmat','binom','cases','abs',
+        'bracket','over','m'].some(has);
+      if(has('m')&&englishWords(node.textContent).length>=2){
+        for(var q=0;q<node.childNodes.length;q++)
+          if(!walk(node.childNodes[q]))return false;
+        return true;
+      }
+      if(mathCls||node.tagName==='SUP'||node.tagName==='SUB')
+        return pushMathTex(nodeTex(node,0));
+      if(node.tagName==='SVG'||has('figbox')||has('fig')||
+         (node.tagName==='TABLE'&&has('tbl')))return false;
+      for(var i=0;i<node.childNodes.length;i++)
+        if(!walk(node.childNodes[i]))return false;
+      return true;
+    }
+    for(var i=0;i<container.childNodes.length;i++)
+      if(!walk(container.childNodes[i]))return null;
+    return segs.filter(function(s,idx){
+      return s.type!=='prose'||s.text.trim()||
+        (idx>0&&idx<segs.length-1);
+    });
+  }
+  function renderSegments(container,segs){
+    if(!segs||!segs.length)return false;
+    var probe=document.createElement('span');
+    for(var i=0;i<segs.length;i++){
+      if(segs[i].type!=='prose'&&segs[i].tex&&
+         !renderTex(segs[i].tex,probe)){stats.lastFailTex=segs[i].tex;(stats.failTexList=stats.failTexList||[]).length<5&&stats.failTexList.push(segs[i].tex);return false;}
+    }
+    var frag=document.createDocumentFragment();
+    segs.forEach(function(s,idx){
+      if(s.type==='prose'){
+        var sp=document.createElement('span');
+        sp.className='v94-prose';
+        var first=(s.text.trim().match(/^[A-Za-z]+/)||[''])[0].toLowerCase();
+        if(idx===0&&LABELS[first]&&englishWords(s.text).length<=3){
+          sp.classList.add('v94-label');stats.label++;
+        }
+        sp.textContent=s.text;
+        frag.appendChild(sp);
+      }else if(s.type==='node'){
+        frag.appendChild(s.node);
+      }else{
+        var k=document.createElement('span');
+        k.className=s.type==='ans'?'ans kx-ans v94-kx':'kx v94-kx';
+        renderTex(s.tex,k);
+        frag.appendChild(k);
+      }
+    });
+    container.textContent='';
+    container.appendChild(frag);
+    return true;
+  }
+  function processPart(el){
+    return renderSegments(el,segmentize(el));
+  }
+  function processStep(step){
+    if(step.dataset.v94)return;
+    var text=step.textContent||'';
+    if(!text.trim()&&!step.querySelector('svg,table,img')){
+      step.classList.add('v94-empty');
+      step.dataset.kxDone='empty';step.dataset.v94='empty';
+      stats.emptyHidden++;return;
+    }
+    if(step.querySelector('svg,.figbox,.fig')){
+      step.dataset.v94='figure';stats.figureSkip++;return;
+    }
+    if(step.querySelector('table.tbl')){
+      step.dataset.v94='table';stats.tableSkip++;return;
+    }
+    var words=englishWords(text);
+    var urduWords=(text.match(/[؀-ۿ]{2,}/g)||[]).length;
+    var lhs=step.querySelector(':scope > .v87-lhs');
+    var rhs=step.querySelector(':scope > .v87-rhs');
+    var eqs=step.querySelector(':scope > .v87-eqs');
+    var ok=false,theory=false;
+    try{
+      if(lhs&&rhs&&(words.length>=4||urduWords>=4||
+          englishWords(lhs.textContent).length>=2||
+          englishWords(rhs.textContent).length>=3)){
+        var tmp=document.createElement('div');
+        var lhsText=lhs.textContent||'';
+        var dupSentence=englishWords(lhsText).length>=2&&
+          lhsText.indexOf('=')>=0;
+        if(dupSentence){
+          while(lhs.firstChild)tmp.appendChild(lhs.firstChild);
+          var last=tmp.lastChild;
+          if(last&&last.nodeType===3){
+            var lt=last.nodeValue.trim();
+            if(/^[A-Za-z]{1,3}$/.test(lt)&&
+               lhsText.slice(0,lhsText.length-lt.length).indexOf(lt)>=0)
+              tmp.removeChild(last);
+          }
+          ok=renderSegments(step,segmentize(tmp));
+          if(ok){
+            step.classList.remove('v87-eq','v87-long');
+            step.style.removeProperty('grid-template-columns');
+            theory=true;
+          }
+        }else{
+        [lhs,eqs,rhs].forEach(function(part){
+          if(!part)return;
+          if(part===eqs){
+            tmp.appendChild(document.createTextNode(' = '));
+            return;
+          }
+          while(part.firstChild)tmp.appendChild(part.firstChild);
+          tmp.appendChild(document.createTextNode(' '));
+        });
+        ok=renderSegments(step,segmentize(tmp));
+        if(ok){
+          step.classList.remove('v87-eq','v87-long');
+          step.style.removeProperty('grid-template-columns');
+          theory=true;
+        }
+        }
+      }else if(lhs&&rhs){
+        var a=!lhs.textContent.trim()||lhs.querySelector('.kx,.kx-ans')
+          ?true:processPart(lhs);
+        var b=!rhs.textContent.trim()||rhs.querySelector('.kx,.kx-ans')
+          ?true:processPart(rhs);
+        ok=a&&b;
+      }else{
+        var segs=segmentize(step);
+        var proseOnly=segs&&segs.every(function(s){return s.type==='prose';});
+        ok=renderSegments(step,segs);
+        theory=ok&&(words.length>=4||urduWords>=4||proseOnly);
+      }
+    }catch(e){
+      stats.errors++;stats.error=String(e&&e.message||e);ok=false;
+    }
+    if(ok){
+      step.dataset.kxDone='1';step.dataset.v87='1';
+      step.dataset.v94=theory?'theory':'mixed';
+      step.classList.add(theory?'v94-theory':'v94-mixed');
+      if(theory)stats.theory++;else stats.mixed++;
+      stats.fixed++;
+    }else{
+      step.dataset.v94='fail';stats.fail++;
+    }
+  }
+  function fix(){
+    if(!window.katex)return;
+    stats.runs++;
+    document.querySelectorAll(
+      '.solwrap .steps > .tstep[data-kx-done="0"],'+
+      '.solwrap .steps > .step[data-kx-done="0"],'+
+      '.solwrap .steps > .tstep[data-kx-done="theory"],'+
+      '.solwrap .steps > .step[data-kx-done="theory"]'
+    ).forEach(function(step){
+      if(step.dataset.v94)return;
+      if(step.classList.contains('parthead')||
+         step.classList.contains('qhead')||
+         step.classList.contains('tnote'))return;
+      if(step.dataset.kxDone==='theory'&&
+         !step.querySelector('.frac,.sqrt,.mat,.detmat,.m,sup,sub')&&
+         !/[=<>≤≥≠≈√]/.test(step.textContent))return;
+      stats.fallbackSeen++;processStep(step);
+    });
+  }
+  window.__v94Run=fix;
+  if(window.__v89Run&&!window.__v89Run.__v94Wrapped){
+    var orig=window.__v89Run;
+    var wrapped=function(){orig();fix();};
+    wrapped.__v94Wrapped=true;
+    window.__v89Run=wrapped;
+  }
+  var queued=false;
+  function queue(){
+    if(queued)return;queued=true;
+    queueMicrotask(function(){queued=false;fix();});
+  }
+  new MutationObserver(queue)
+    .observe(document.documentElement,{childList:true,subtree:true});
+  fix();
+})();
+
+</script>
 </body> se pehle, sab patches ke baad ===== -->
 <script>
 (function(){
