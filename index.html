@@ -4074,7 +4074,10 @@ function __repeatStepLHS(root){
   var lhs=null;
   steps.forEach(function(el){
    var txt=String(el.textContent||'').replace(/^\s+/,'');
-   if(txt.charAt(0)==='='&&lhs){
+   /* v99: Urdu/English prose label cont satar par dohra nahi
+      (sheet B: pichli ibarat repeat nahi); saf math LHS barqarar */
+   if(txt.charAt(0)==='='&&lhs&&!/[\u0600-\u06FF]/.test(lhs.textContent||'')&&
+      !/[A-Za-z]{3,}/.test((lhs.textContent||'').replace(/\b(sin|cos|tan|log|ln|lim|max|min|det|exp|arg|gcd|lcm)\b/gi,''))){
     var frag=document.createDocumentFragment();
     var holder=lhs.cloneNode(true);
     while(holder.firstChild)frag.appendChild(holder.firstChild);
@@ -12941,7 +12944,13 @@ try{
          .test(node.tagName)){
         segs.push({type:"barrier",nodes:[node],text:t});return;
       }
-      if(hasMathCls(node)&&!URLET.test(t)){
+      if(hasMathCls(node)&&(!URLET.test(t)||
+          node.classList.contains("frac")||
+          node.classList.contains("sqrt")||
+          node.classList.contains("mat")||
+          node.classList.contains("detmat"))){
+        /* v99: Urdu kasar ka wrapper khulne se num/den alag
+           satron par bikhartay thay; saakht barqarar */
         push("math",node,t);return;
       }
       if(/^(SUP|SUB)$/.test(node.tagName)){push("math",node,t);return;}
@@ -14025,6 +14034,191 @@ html[lang^="ur"] .qstrip{
   },true);
 })();
 </script>
+<!-- ms-v99-screenshot-fix: owner screenshot 2026-12-22 14:43 PKT
+     Class 9 Ex1.3 Q7 Urdu "Sara khrab h is ko thk krna h" +
+     "174 b thk kr du" 14:45. Wajah: v87 sheet split nested
+     span.m ke andar wala = dhoond kar poora step lhs mein daal
+     deta tha, phir rhs alag jodta tha = dohra formula, overlap,
+     khaali = satar, LHS repeat par trailing =, Urdu kasar
+     KaTeX mein tooti. v99: sahi split v87 se pehle (Range se),
+     Urdu kasar wala step KaTeX se mehfooz (asal frac shakl),
+     khaali = satar khatam, ans dohra aik, label nowrap.
+     Jawab koi nahi badla. Font 16, scroll aik patti, ALP,
+     arrow transparent, KaTeX flash barqarar. -->
+<style id="ms-v99-screenshot-css">
+#solWrap .steps > .v87-eq .v87-lhs,.solwrap .steps > .v87-eq .v87-lhs{white-space:nowrap!important}
+#solWrap .steps > .v87-eq .v87-lhs .frac,.solwrap .steps > .v87-eq .v87-lhs .frac{white-space:normal!important}
+#solWrap .steps > .tstep.v99-empty-eq,#solWrap .steps > .step.v99-empty-eq,.solwrap .steps > .tstep.v99-empty-eq,.solwrap .steps > .step.v99-empty-eq{display:none!important}
+#solWrap .v99-urdu-frac .frac,.solwrap .v99-urdu-frac .frac{display:inline-flex!important;flex-direction:column!important;text-align:center!important;vertical-align:middle!important;direction:ltr!important;unicode-bidi:isolate!important}
+#solWrap .v99-urdu-frac .frac .num,.solwrap .v99-urdu-frac .frac .num{border-bottom:1.5px solid currentColor!important;padding:0 4px!important;line-height:1.35!important;direction:rtl!important}
+#solWrap .v99-urdu-frac .frac .den,.solwrap .v99-urdu-frac .frac .den{padding:0 4px!important;line-height:1.35!important}
+#solWrap .steps > .v87-eq .v87-rhs,.solwrap .steps > .v87-eq .v87-rhs{white-space:nowrap!important}
+#solWrap .steps > .v87-eq .v94-prose,.solwrap .steps > .v87-eq .v94-prose{display:inline!important}
+#solWrap .frac.v99-urdu-frac,.solwrap .frac.v99-urdu-frac{display:inline-flex!important;flex-direction:column!important;text-align:center!important;vertical-align:middle!important;direction:ltr!important;unicode-bidi:isolate!important}
+#solWrap .frac.v99-urdu-frac .num,.solwrap .frac.v99-urdu-frac .num{border-bottom:1.5px solid currentColor!important;padding:0 4px!important;line-height:1.35!important;direction:rtl!important}
+#solWrap .frac.v99-urdu-frac .den,.solwrap .frac.v99-urdu-frac .den{padding:0 4px!important;line-height:1.35!important}
+/* v99: grid mein extra hisse (chain wrapper, kasar, unit) alag
+   satar par girtay thay; flex mein sab aik satar, lhs seedh
+   var(--v87lhs) se barqarar, lambi line scroll sambhalta hai */
+body #solWrap .steps > .tstep.v87-eq,body .solwrap .steps > .tstep.v87-eq,
+body #solWrap .steps > .step.v87-eq,body .solwrap .steps > .step.v87-eq{
+ display:flex!important;align-items:center!important;gap:2px!important;
+ flex-wrap:wrap!important;direction:ltr!important;text-align:left!important}
+body #solWrap .steps > .tstep.v87-eq > [data-uq="chain"],
+body .solwrap .steps > .tstep.v87-eq > [data-uq="chain"]{display:contents!important}
+body #solWrap .steps > .v87-eq .v87-lhs,body .solwrap .steps > .v87-eq .v87-lhs{
+ flex:0 0 auto!important;min-width:var(--v96col,var(--v87lhs,60px))!important;
+ text-align:right!important;white-space:nowrap!important}
+body #solWrap .steps > .v87-eq .v87-eqs,body .solwrap .steps > .v87-eq .v87-eqs{
+ flex:0 0 22px!important;text-align:center!important}
+body #solWrap .steps > .v87-eq .v87-rhs,body .solwrap .steps > .v87-eq .v87-rhs{
+ flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important}
+body #solWrap .steps > .tstep.v87-eq.v87-long,body .solwrap .steps > .tstep.v87-eq.v87-long,
+body #solWrap .steps > .tstep.v87-eq.v96-long,body .solwrap .steps > .tstep.v87-eq.v96-long{
+ flex-wrap:wrap!important}
+body #solWrap .steps > .v87-long .v87-lhs,body .solwrap .steps > .v87-long .v87-lhs,
+body #solWrap .steps > .v96-long .v87-lhs,body .solwrap .steps > .v96-long .v87-lhs{
+ flex:1 1 100%!important;text-align:left!important;min-width:0!important}
+body #solWrap .frac.v99-urdu-frac,body .solwrap .frac.v99-urdu-frac{
+ flex:0 0 auto!important;width:max-content!important}
+body #solWrap .steps > .v87-eq > .v90-bar,body .solwrap .steps > .v87-eq > .v90-bar{
+ flex:1 1 100%!important;order:99!important}
+body #solWrap .steps > .v87-eq .v94-prose,body .solwrap .steps > .v87-eq .v94-prose{
+ margin-inline-start:.28em!important}
+body #solWrap .steps > .tstep.cont.lhs-label-step,body .solwrap .steps > .tstep.cont.lhs-label-step{
+ padding-left:calc(40px + min(var(--v96col,var(--v87lhs,60px)),90px))!important}
+</style>
+<script id="ms-v99-screenshot">
+(function(){
+ "use strict";
+ if(window.__v99Screenshot)return;window.__v99Screenshot=true;
+ var stats=window.__v99={runs:0,split:0,urduFrac:0,emptyEq:0,ansDedup:0,trailingEq:0,errors:0,why:{}};function why(k){stats.why[k]=(stats.why[k]||0)+1;}
+ var UR=/[\u0600-\u06FF]/;
+ function isTheory(s){
+  return s.classList.contains('sheet-theory')||s.classList.contains('en-theory')||
+   s.classList.contains('ur-theory')||s.classList.contains('tnote')||
+   s.classList.contains('qhead')||s.classList.contains('parthead');
+ }
+ function findEq(step){
+  var walker=document.createTreeWalker(step,NodeFilter.SHOW_TEXT),n;
+  while(n=walker.nextNode()){
+   var p=n.parentElement;
+   if(!p||p.closest('.frac,.sqrt,.mat,.detmat,svg,table,sup,sub,.ans,.kx,.katex'))continue;
+   var i=n.nodeValue.indexOf('=');
+   if(i>=0)return{node:n,index:i};
+  }
+  return null;
+ }
+ function splitStep(step){
+  if(step.dataset.v87||step.dataset.v99split){why('already');return;}
+  if(isTheory(step)||step.classList.contains('sheet-split')||
+     step.classList.contains('lhs-label-step')||
+     step.classList.contains('expr-repeat-step')||
+     step.classList.contains('cont')){step.dataset.v99split='skip';return;}
+  if(step.querySelector('table,svg,.figbox,.ans')){step.dataset.v99split='skip';return;}
+  var f=findEq(step);
+  if(!f){why('noeq');return;}
+  var lhsText='';
+  try{
+   var r0=document.createRange();r0.setStart(step,0);r0.setEnd(f.node,f.index);
+   lhsText=r0.toString().replace(/\s+/g,' ').trim();
+  }catch(e){}
+  if(!lhsText){why('nolhs');return;} /* = se shuru: cont jaisa, grid nahi */
+  /* lamba jumla lhs ho to grid nahi, theory/mixed sambhale */
+  if(lhsText.length>64){why('longlhs');return;}
+  try{
+   var range=document.createRange();
+   range.setStart(f.node,f.index+1);
+   range.setEnd(step,step.childNodes.length);
+   var frag=range.extractContents();
+   var r1=document.createRange();
+   r1.setStart(step,0);
+   r1.setEnd(f.node,f.index);
+   var lfrag=r1.extractContents();
+   /* bacha hua = nishan saaf karo */
+   step.textContent='';
+   var lhs=document.createElement('span');lhs.className='v87-lhs';
+   lhs.appendChild(lfrag);
+   var eq=document.createElement('span');eq.className='v87-eqs';eq.textContent='=';
+   var rhs=document.createElement('span');rhs.className='v87-rhs';
+   rhs.appendChild(frag);
+   step.appendChild(lhs);step.appendChild(eq);step.appendChild(rhs);
+   step.classList.add('v87-eq');
+   step.style.paddingLeft='40px';step.style.paddingRight='12px';
+   step.dataset.v87='1';step.dataset.v99split='1';
+   stats.split++;
+  }catch(e){stats.errors++;}
+ }
+ function protectUrduFrac(step){
+  if(step.dataset.v99frac)return;
+  var fr=step.querySelectorAll('.frac');
+  for(var i=0;i<fr.length;i++){
+   if(UR.test(fr[i].textContent||'')){
+    step.classList.add('v99-urdu-frac');
+    step.dataset.v99frac='1';
+    /* KaTeX Urdu kasar tor deta hai: asal frac shakl barqarar */
+    if(!step.dataset.kxDone)step.dataset.kxDone='1';
+    if(!step.dataset.v94)step.dataset.v94='v99-urdu-frac';
+    stats.urduFrac++;
+    return;
+   }
+  }
+ }
+ function cleanEmptyEq(root){
+  root.querySelectorAll('.steps > .tstep,.steps > .step').forEach(function(s){
+   var t=(s.textContent||'').replace(/\s+/g,' ').trim();
+   if(t==='='||t==='=='){
+    s.classList.add('v99-empty-eq');stats.emptyEq++;
+   }
+  });
+ }
+ function cleanAns(root){
+  root.querySelectorAll('.ans').forEach(function(a){
+   if(a.dataset.v99ans)return;a.dataset.v99ans='1';
+   var t=(a.textContent||'').replace(/\s+/g,' ').trim();
+   /* "=1.33% — منافع فیصد =1.33%" dohra: label wala hissa rakho */
+   var m=t.match(/^=\s*([\d,]+\.?\d*\s*%)\s*[—–-]\s*(.+?=\s*\1)$/);
+   if(m){
+    a.textContent=m[2].replace(/\s+/g,' ').trim();
+    stats.ansDedup++;return;
+   }
+   var m2=t.match(/^(.+?=\s*[\d,]+\.?\d*\s*%)\s*[—–-]\s*=\s*[\d,]+\.?\d*\s*%$/);
+   if(m2){a.textContent=m2[1].trim();stats.ansDedup++;}
+  });
+ }
+ function fix(){
+  stats.runs++;
+  try{
+   document.querySelectorAll('.solwrap,#solWrap').forEach(function(wrap){
+    wrap.querySelectorAll('.steps > .tstep,.steps > .step').forEach(function(s){
+     protectUrduFrac(s);
+     splitStep(s);
+    });
+    cleanEmptyEq(wrap);
+    cleanAns(wrap);
+   });
+  }catch(e){stats.errors++;}
+ }
+ window.__v99Run=fix;
+ /* KaTeX/sheet se pehle lagaya gaya hai; poll sirf naye sawal
+    par, signature badle to, taake koi race baqi na rahe. */
+ var lastSig='';
+ setInterval(function(){
+  var w=document.getElementById('solWrap');
+  if(!w)return;
+  var sig=w.querySelectorAll('.steps > .tstep,.steps > .step').length+'|'+(w.textContent||'').length+'|'+(w.textContent||'').slice(0,60);
+  if(sig!==lastSig){lastSig=sig;fix();}
+ },60);
+ var queued=false;
+ function queue(){
+  if(queued)return;queued=true;
+  queueMicrotask(function(){queued=false;fix();});
+ }
+ new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
+ fix();
+ [300,900,2000,3500].forEach(function(ms){setTimeout(fix,ms);});
+})();
+</script>
 <!-- ms-v89-katex: owner order 2026-12-21 20:28 PKT "Good ye app pr apply kr du".
      KaTeX math engine offline app ke andar, sirf zaroori fonts.
      Renderer maujooda math likhai ko LaTeX mein badalta hai, data
@@ -14108,7 +14302,7 @@ header b{font-size:19px} header span{display:block;font-size:13px;opacity:.9;mar
     out=out.replace(/[A-Za-z]{2,}/g,function(w){
       var lw=w.toLowerCase();
       if(FUNCS[lw])return '\\'+lw+' ';
-      if(UNITS[lw])return '\\mathrm{'+w+'}';
+      if(UNITS[lw])return '\\ \\mathrm{'+w+'}';
       if(lw==='or'||lw==='and'||lw==='if')return '\\ \\text{'+lw+'}\\ ';
       if(window.__v90TheoryWords&&window.__v90TheoryWords[lw])return '\\text{'+w+'}\\ ';
       return w;
@@ -15340,6 +15534,13 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
         return true;
       }
       if(has('ans')){
+        /* v99: Urdu ya lafzon wala ans asal shakl mein,
+           KaTeX tartib/space tor deta hai (Profitpercentage) */
+        if(/[\u0600-\u06FF]/.test(node.textContent||'')||
+           /[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(node.textContent||'')){
+          segs.push({type:'node',node:node.cloneNode(true)});
+          return true;
+        }
         var at=kidsTex(node,0);
         if(at===null)return false;
         segs.push({type:'ans',tex:at.trim()});
@@ -15348,7 +15549,15 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
       if(node.tagName==='BR'){pushProse(' ');return true;}
       var mathCls=['frac','sqrt','mat','detmat','binom','cases','abs',
         'bracket','over','m'].some(has);
-      if(has('m')&&englishWords(node.textContent).length>=2){
+      if(has('frac')&&/[\u0600-\u06FF]/.test(node.textContent||'')){
+        /* v99: Urdu kasar KaTeX mein tooti thi (= CP munafa);
+           asal frac shakl node ke tor par barqarar */
+        var fc=node.cloneNode(true);fc.classList.add('v99-urdu-frac');
+        segs.push({type:'node',node:fc});
+        return true;
+      }
+      if(has('m')&&(englishWords(node.textContent).length>=2||
+          /[\u0600-\u06FF]/.test(node.textContent||''))){
         for(var q=0;q<node.childNodes.length;q++)
           if(!walk(node.childNodes[q]))return false;
         return true;
@@ -20094,7 +20303,9 @@ body.ms-sheet-c10u1 .solnav .fab-menu{
     wrap.querySelectorAll(".steps > .tstep, .steps > .parthead").forEach(function(el){
       if(el.classList.contains("parthead")){lastLHS=null;return;}
       var t=txt(el);
-      if(t.charAt(0)==="="&&lastLHS&&lastTxt.length<=64&&!el.classList.contains("v81-lhs")){
+      if(t.charAt(0)==="="&&lastLHS&&lastTxt.length<=64&&!el.classList.contains("v81-lhs")&&
+         !/[\u0600-\u06FF]/.test(lastTxt)&&
+         !/[A-Za-z]{3,}/.test(lastTxt.replace(/\b(sin|cos|tan|log|ln|lim|max|min|det|exp|arg|gcd|lcm)\b/gi,""))){
         var frag=document.createDocumentFragment();
         lastLHS.forEach(function(n){frag.appendChild(n.cloneNode(true));});
         /* v90: theory lafz (Write/Let) dohraai mein nahi */
@@ -20849,19 +21060,23 @@ body #solWrap.solwrap{background:#fdfdfc!important;border-top:3px solid #e07a1a!
     if(step.querySelector('table,svg,.figbox')){step.dataset.v87='1';return;}
     var f=findEq(step);
     if(!f)return;
+    /* v99: = nested span ke andar ho to purana kids-loop poora
+       step lhs mein daal kar dohra kar deta tha (owner screenshot
+       C9 Ex1.3 Q7). Range se asal jagah par sahi split. */
+    var lhsProbe=document.createRange();
+    lhsProbe.setStart(step,0);lhsProbe.setEnd(f.node,f.index);
+    if(!lhsProbe.toString().trim()){step.dataset.v87='1';return;}
     step.dataset.v87='1';
     var lhs=document.createElement('span');lhs.className='v87-lhs';
     var eq=document.createElement('span');eq.className='v87-eqs';eq.textContent='=';
     var rhs=document.createElement('span');rhs.className='v87-rhs';
-    var node=f.node,before=node.nodeValue.slice(0,f.index),after=node.nodeValue.slice(f.index+1);
-    var kids=[].slice.call(step.childNodes);
-    var seen=false;
-    kids.forEach(function(k){
-      if(k===node){seen=true;return;}
-      (seen?rhs:lhs).appendChild(k);
-    });
-    if(before.trim())lhs.appendChild(document.createTextNode(before));
-    if(after.trim())rhs.insertBefore(document.createTextNode(after),rhs.firstChild);
+    var rRhs=document.createRange();
+    rRhs.setStart(f.node,f.index+1);
+    rRhs.setEnd(step,step.childNodes.length);
+    rhs.appendChild(rRhs.extractContents());
+    var rLhs=document.createRange();
+    rLhs.setStart(step,0);rLhs.setEnd(f.node,f.index);
+    lhs.appendChild(rLhs.extractContents());
     step.textContent='';
     step.appendChild(lhs);step.appendChild(eq);step.appendChild(rhs);
     step.classList.add('v87-eq');
