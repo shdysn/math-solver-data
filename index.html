@@ -14304,6 +14304,31 @@ document.querySelectorAll('[data-uq="chain"]').forEach(function(e){
 });}
 window.__v101Run=fix;setInterval(fix,120);fix();[300,900,2000].forEach(function(m){setTimeout(fix,m);});})();
 </script>
+<!-- ms-v102-log-ans: log sawal Urdu label tartib guard. -->
+<script>
+(function(){
+  "use strict";
+  function run(){
+    document.querySelectorAll('.ans,.tstep,.step').forEach(function(el){
+      var t=el.textContent||'';
+      if(!/اعشاریہ|ہندس/.test(t))return;
+      el.querySelectorAll('*').forEach(function(sp){
+        if(sp.children.length)return;
+        var s=(sp.textContent||'').trim();
+        if(s==='RHS')sp.textContent='دائیں طرف';
+        else if(s==='LHS')sp.textContent='بائیں طرف';
+      });
+    });
+  }
+  window.__v102Run=run;
+  var last='';
+  setInterval(function(){
+    var w=document.getElementById('solWrap');
+    var sig=document.body?document.body.children.length+'|'+(w?w.innerHTML.length:0):'';
+    if(sig!==last){last=sig;try{run()}catch(e){}}
+  },900);
+})();
+</script>
 <!-- ms-v89-katex: owner order 2026-12-21 20:28 PKT "Good ye app pr apply kr du".
      KaTeX math engine offline app ke andar, sirf zaroori fonts.
      Renderer maujooda math likhai ko LaTeX mein badalta hai, data
