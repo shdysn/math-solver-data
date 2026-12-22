@@ -21479,4 +21479,35 @@ body #solWrap.solwrap{background:#fdfdfc!important;border-top:3px solid #e07a1a!
   setInterval(fix,1600);
 })();
 </script>
+<!-- ms-v97-arrow-transparent: owner order 2026-12-22 13:04 PKT
+     "Swiping arror mn thorha transparent rkhen, tak background
+     sy b kuch nzr ai". Pehle arrow background pakka safed tha
+     (.solnav button ka card rang), peeche ki likhai chhup
+     jati thi; purana 58% wala rule .steppers par tha jo asal
+     arrow par lagta hi nahi tha. Ab background 30% aur kinara
+     32% hai, blur band hai, is liye peeche ki likhai halki
+     nazar aati hai. Arrow nishan ka rang pakka rakha hai taake
+     saaf parha jaye, size/jagah/tap waisa hi. Font 16, scroll,
+     ALP, KaTeX flash barqarar, data nahi badla. -->
+<style id="ms-v97-arrow-transparent-css">
+body .solnav button.arrowbtn#prevBtn,
+body .solnav button.arrowbtn#nextBtn,
+body .steppers button.arrowbtn#prevBtn,
+body .steppers button.arrowbtn#nextBtn,
+body button.arrowbtn{
+  background:color-mix(in srgb,var(--card) 30%,transparent)!important;
+  background-image:none!important;
+  border-color:color-mix(in srgb,var(--green) 32%,transparent)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:0 1px 4px color-mix(in srgb,var(--ink) 12%,transparent)!important;
+  opacity:1!important}
+body .solnav button.arrowbtn#prevBtn:not(:disabled):hover,
+body .solnav button.arrowbtn#nextBtn:not(:disabled):hover,
+body .solnav button.arrowbtn#prevBtn:not(:disabled):active,
+body .solnav button.arrowbtn#nextBtn:not(:disabled):active,
+body button.arrowbtn:not(:disabled):hover,
+body button.arrowbtn:not(:disabled):active{
+  background:color-mix(in srgb,var(--mint) 42%,transparent)!important}
+body button.arrowbtn:disabled{opacity:.3!important;box-shadow:none!important}
+</style>
 </body></html>
