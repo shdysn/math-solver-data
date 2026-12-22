@@ -14700,6 +14700,307 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
   },2500);
 })();
 </script>
+<!-- ms-v93-scroll-behtar: owner ne mock dekh kar chuna
+     2026-12-22 07:08 PKT "Ye behtar scroll asal app mein
+     lagao". Mock SPEC same-to-same: ungli se naram ghaseetna
+     momentum ke saath, patti pakar kar ghaseetna (pakarnay ki
+     jagah 30px, pakarne par moti), track tap se line wahan,
+     kinare halka narangi saaya + nishan jab aage aur ho,
+     aakhir par ghayab aur saaf rukna uchhal nahi, oopar-neeche
+     page scroll se takrao nahi simt pehle tay, patti sirf asal
+     lambi line par, jo equation screen par poori aaye us par
+     bilkul nahi, double kabhi nahi. Font normal, KaTeX font
+     pehle, ALP/loading/arrows barqarar, data waisa hi. -->
+<style id="ms-v93-scroll-behtar-css">
+#solWrap .v90-scroll.v93-on,#solWrap .kx-scroll.v93-on,
+.solwrap .qpart.v90-scroll.v93-on{
+  touch-action:pan-y!important;overscroll-behavior-x:contain!important;
+  cursor:grab}
+#solWrap .v90-scroll.v93-drag,#solWrap .kx-scroll.v93-drag{cursor:grabbing}
+#solWrap .v90-bar.v93-bar{height:30px!important;margin:-2px 6px 2px!important;
+  touch-action:none!important;overflow:visible!important}
+#solWrap .v90-bar.v93-bar:before{top:50%!important;height:7px!important;
+  transform:translateY(-50%)}
+#solWrap .v90-bar.v93-bar .v90-thumb{top:50%!important;height:7px!important;
+  transform:translateY(-50%);transition:height .15s ease,background .15s ease}
+#solWrap .v90-bar.v93-bar.v93-active .v90-thumb{height:12px!important;
+  background:#ea580c!important}
+.v93-fade{position:absolute;width:46px;pointer-events:none;opacity:0;z-index:5;
+  transition:opacity .18s ease}
+.v93-fade-r{background:linear-gradient(to right,rgba(255,255,255,0),
+  rgba(194,65,12,.20) 72%,rgba(194,65,12,.34))}
+.v93-fade-l{background:linear-gradient(to left,rgba(255,255,255,0),
+  rgba(194,65,12,.20) 72%,rgba(194,65,12,.34))}
+.v93-fade-r:after{content:"\203A";position:absolute;right:3px;top:50%;
+  transform:translateY(-50%);font-family:Arial,sans-serif;font-size:22px;
+  font-weight:800;color:#c2410c}
+.v93-fade-l:after{content:"\2039";position:absolute;left:3px;top:50%;
+  transform:translateY(-50%);font-family:Arial,sans-serif;font-size:22px;
+  font-weight:800;color:#c2410c}
+@media(prefers-reduced-motion:reduce){.v93-fade{transition:none}}
+</style>
+<script>
+(function(){
+  "use strict";
+  if(window.__v93ScrollBehtar)return; window.__v93ScrollBehtar=true;
+  var stats=window.__v93={runs:0,upgraded:0,bars:0,drags:0,momentum:0,
+    barDrags:0,trackTaps:0,vertical:0,edgeStops:0,errors:0};
+  function maxOf(el){return Math.max(0,el.scrollWidth-el.clientWidth);}
+  function paint(el){
+    var max=maxOf(el),bar=el._v90bar;
+    el.classList.toggle('v90-more-r',max>2&&el.scrollLeft<max-2);
+    el.classList.toggle('v90-more-l',el.scrollLeft>2);
+    if(bar&&max>2){
+      var thumb=bar.firstChild,w=bar.clientWidth;
+      if(w>0&&thumb){
+        var tw=Math.max(34,w*el.clientWidth/el.scrollWidth);
+        thumb.style.width=tw+'px';
+        thumb.style.left=((w-tw)*el.scrollLeft/max)+'px';
+      }
+    }
+    if(el._v93fl&&el._v93fr){
+      var show=max>2&&el.classList.contains('v90-scroll');
+      el._v93fr.style.opacity=show&&el.scrollLeft<max-2?'1':'0';
+      el._v93fl.style.opacity=show&&el.scrollLeft>2?'1':'0';
+    }
+  }
+  function placeFades(el){
+    if(!el._v93fl)return;
+    var host=el._v93host;
+    if(!host||!el.isConnected)return;
+    var hr=host.getBoundingClientRect(),er=el.getBoundingClientRect();
+    [el._v93fl,el._v93fr].forEach(function(f){
+      f.style.top=(er.top-hr.top+host.scrollTop)+'px';
+      f.style.height=er.height+'px';
+    });
+    el._v93fl.style.left=(er.left-hr.left+host.scrollLeft)+'px';
+    el._v93fr.style.left=(er.right-hr.left+host.scrollLeft-46)+'px';
+  }
+  function stopAnim(el){
+    if(el._v93raf)cancelAnimationFrame(el._v93raf);
+    el._v93raf=0;
+  }
+  function animateTo(el,target,dur){
+    stopAnim(el);
+    var from=el.scrollLeft,t0=performance.now();
+    dur=dur||300;
+    function step(t){
+      var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
+      el.scrollLeft=from+(target-from)*e;
+      paint(el);
+      if(k<1)el._v93raf=requestAnimationFrame(step);
+      else{el._v93raf=0;el.scrollLeft=target;paint(el);}
+    }
+    el._v93raf=requestAnimationFrame(step);
+  }
+  function momentum(el,v){
+    if(Math.abs(v)<0.06)return;
+    stats.momentum++;
+    stopAnim(el);
+    var last=performance.now();
+    function step(t){
+      var dt=Math.min(40,t-last);last=t;
+      el.scrollLeft+=v*dt;
+      v*=Math.pow(0.94,dt/16.7);
+      var max=maxOf(el);
+      if(el.scrollLeft<=0){el.scrollLeft=0;paint(el);el._v93raf=0;stats.edgeStops++;return;}
+      if(el.scrollLeft>=max){el.scrollLeft=max;paint(el);el._v93raf=0;stats.edgeStops++;return;}
+      paint(el);
+      if(Math.abs(v)>0.015)el._v93raf=requestAnimationFrame(step);
+      else el._v93raf=0;
+    }
+    el._v93raf=requestAnimationFrame(step);
+  }
+  function attachDrag(el){
+    var startX=0,startY=0,startLeft=0,locked=false,dragging=false,samples=[];
+    el.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      if(maxOf(el)<=2)return;
+      stopAnim(el);
+      el.style.transform='';
+      dragging=true;locked=false;
+      startX=e.clientX;startY=e.clientY;startLeft=el.scrollLeft;
+      samples=[{t:performance.now(),pos:el.scrollLeft}];
+      try{el.setPointerCapture(e.pointerId);}catch(err){}
+    });
+    el.addEventListener('pointermove',function(e){
+      if(!dragging)return;
+      var dx=e.clientX-startX,dy=e.clientY-startY;
+      if(!locked){
+        if(Math.abs(dy)>9&&Math.abs(dy)>Math.abs(dx)){
+          dragging=false;stats.vertical++;return;
+        }
+        if(Math.abs(dx)>6){locked=true;el.classList.add('v93-drag');}
+        else return;
+      }
+      var max=maxOf(el),target=startLeft-dx;
+      if(target<0){
+        el.scrollLeft=0;
+        el.style.transform='translateX('+(-target*0.35)+'px)';
+      }else if(target>max){
+        el.scrollLeft=max;
+        el.style.transform='translateX('+(-(target-max)*0.35)+'px)';
+      }else{
+        el.scrollLeft=target;
+        el.style.transform='';
+      }
+      samples.push({t:performance.now(),pos:el.scrollLeft});
+      if(samples.length>8)samples.shift();
+      paint(el);
+      e.preventDefault();
+    });
+    function end(cancelled){
+      if(!dragging)return;
+      dragging=false;el.classList.remove('v93-drag');
+      var hadTransform=!!el.style.transform;
+      el.style.transform='';
+      if(cancelled){stats.vertical++;paint(el);return;}
+      if(!locked)return;
+      if(Math.abs(el.scrollLeft-startLeft)>10)stats.drags++;
+      if(hadTransform){stats.edgeStops++;paint(el);return;}
+      var now=performance.now(),v=0;
+      for(var i=samples.length-1;i>=0;i--){
+        if(now-samples[i].t>=60){v=(el.scrollLeft-samples[i].pos)/(now-samples[i].t);break;}
+      }
+      momentum(el,v);
+    }
+    el.addEventListener('pointerup',function(){end(false);});
+    el.addEventListener('pointercancel',function(){end(true);});
+  }
+  function attachBar(el,bar){
+    var thumb=bar.firstChild;
+    var dragging=false,grabOffset=0;
+    function posFromX(clientX){
+      var r=bar.getBoundingClientRect(),w=thumb.offsetWidth;
+      var x=clientX-r.left-grabOffset;
+      var p=Math.max(0,Math.min(1,x/Math.max(1,r.width-w)));
+      return p*maxOf(el);
+    }
+    function start(clientX){
+      if(dragging||maxOf(el)<=2)return false;
+      stopAnim(el);
+      dragging=true;
+      var tr=thumb.getBoundingClientRect();
+      if(clientX>=tr.left&&clientX<=tr.right){
+        grabOffset=clientX-tr.left;
+      }else{
+        grabOffset=thumb.offsetWidth/2;
+        stats.trackTaps++;
+        animateTo(el,posFromX(clientX),300);
+      }
+      bar.classList.add('v93-active');
+      return true;
+    }
+    function move(clientX){
+      if(!dragging)return;
+      stopAnim(el);
+      el.scrollLeft=posFromX(clientX);
+      paint(el);
+    }
+    function end(){
+      if(!dragging)return;
+      dragging=false;bar.classList.remove('v93-active');
+      stats.barDrags++;
+    }
+    bar.addEventListener('pointerdown',function(e){
+      if(!start(e.clientX))return;
+      try{bar.setPointerCapture(e.pointerId);}catch(err){}
+      e.preventDefault();e.stopPropagation();
+    });
+    bar.addEventListener('pointermove',function(e){move(e.clientX);});
+    bar.addEventListener('pointerup',end);
+    bar.addEventListener('pointercancel',function(){});
+    bar.addEventListener('touchstart',function(e){
+      e.stopPropagation();
+      if(e.touches&&e.touches.length===1)start(e.touches[0].clientX);
+    },{passive:true});
+    bar.addEventListener('touchmove',function(e){
+      if(e.touches&&e.touches.length===1)move(e.touches[0].clientX);
+      e.preventDefault();e.stopPropagation();
+    },{passive:false});
+    bar.addEventListener('touchend',function(e){e.stopPropagation();end();},{passive:true});
+    bar.addEventListener('touchcancel',end,{passive:true});
+  }
+  function upgradeBar(el){
+    var bar=el._v90bar;
+    if(!bar||bar.dataset.v93)return;
+    var nb=document.createElement('div');
+    nb.className='v90-bar v93-bar tblwrap'; /* tblwrap: purana horizontal drag guard patti ko exempt samjhe, warna dx>12 par ghaseetna rok deta tha */
+    nb.setAttribute('aria-hidden','true');
+    nb.dataset.v93='1';
+    var thumb=document.createElement('div');
+    thumb.className='v90-thumb';
+    nb.appendChild(thumb);
+    if(bar.parentElement===el&&el.parentElement){
+      /* patti scroll honay wali line ke andar thi, line ke saath
+         khisak jati thi; ab line ke neeche fixed rahegi */
+      el.parentElement.insertBefore(nb,el.nextSibling);
+      bar.remove();
+    }else bar.replaceWith(nb);
+    el._v90bar=nb;
+    attachBar(el,nb);
+    stats.bars++;
+  }
+  function upgrade(el){
+    if(el.dataset.v93){
+      upgradeBar(el);placeFades(el);paint(el);return;
+    }
+    el.dataset.v93='1';
+    el.classList.add('v93-on');
+    var host=el.closest('.tstep,.step,.qpart')||el.parentElement;
+    if(host){
+      if(getComputedStyle(host).position==='static')
+        host.style.position='relative';
+      var fl=document.createElement('div');
+      fl.className='v93-fade v93-fade-l';fl.setAttribute('aria-hidden','true');
+      var fr=document.createElement('div');
+      fr.className='v93-fade v93-fade-r';fr.setAttribute('aria-hidden','true');
+      host.appendChild(fl);host.appendChild(fr);
+      el._v93fl=fl;el._v93fr=fr;el._v93host=host;
+    }
+    attachDrag(el);
+    el.addEventListener('scroll',function(){paint(el);},{passive:true});
+    upgradeBar(el);
+    placeFades(el);paint(el);
+    stats.upgraded++;
+  }
+  function fix(){
+    stats.runs++;
+    try{
+      document.querySelectorAll('#solWrap .v90-scroll,#solWrap .kx-scroll,.solwrap .qpart.v90-scroll')
+        .forEach(function(el){
+          if(maxOf(el)>2)upgrade(el);
+          else{
+            if(el._v93fl)el._v93fl.style.opacity='0';
+            if(el._v93fr)el._v93fr.style.opacity='0';
+          }
+        });
+      document.querySelectorAll('.v93-fade').forEach(function(f){
+        var host=f.parentElement;
+        if(!host||!host.querySelector('.v90-scroll.v93-on,.kx-scroll.v93-on'))
+          f.remove();
+      });
+    }catch(e){stats.errors++;stats.error=String(e&&e.message||e);}
+  }
+  window.__v93Run=fix;
+  if(window.__v90Run&&!window.__v90Run.__v93Wrapped){
+    var orig=window.__v90Run;
+    var wrapped=function(){orig();fix();};
+    wrapped.__v93Wrapped=true;
+    window.__v90Run=wrapped;
+  }
+  var queued=false;
+  function queue(){
+    if(queued)return;queued=true;
+    queueMicrotask(function(){queued=false;fix();});
+  }
+  new MutationObserver(queue)
+    .observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('resize',queue);
+  fix();
+})();
+</script>
+
 </body> se pehle, sab patches ke baad ===== -->
 <script>
 (function(){
