@@ -21510,4 +21510,25 @@ body button.arrowbtn:not(:disabled):active{
   background:color-mix(in srgb,var(--mint) 42%,transparent)!important}
 body button.arrowbtn:disabled{opacity:.3!important;box-shadow:none!important}
 </style>
+<!-- ms-v98-formatting: owner order 2026-12-22 13:09 PKT har sawal formatting check + ghalti theek. Data v31/45/19/17 ke saath. Ans box shuru wala fazool = display mein hataya (jawab wohi), rakam na toote, khaali step chhupa. -->
+<style id="ms-v98-formatting-css">
+body .ans{overflow-wrap:normal!important;word-break:keep-all!important}
+body .tstep:empty,body .step:empty{display:none!important}
+</style>
+<script id="ms-v98-formatting">
+(function(){
+ function fix(){
+  document.querySelectorAll('.ans').forEach(function(a){
+   if(a.dataset.v98)return;a.dataset.v98='1';
+   var n=a.firstChild;
+   if(n&&n.nodeType===3){var t=n.nodeValue.replace(/^\s*=\s*/,'');if(t!==n.nodeValue)n.nodeValue=t;}
+  });
+ }
+ window.__v98Run=fix;
+ var mo=new MutationObserver(function(){fix()});
+ function start(){fix();if(document.body)mo.observe(document.body,{childList:true,subtree:true});}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+ [400,1200,2500].forEach(function(ms){setTimeout(fix,ms)});
+})();
+</script>
 </body></html>
