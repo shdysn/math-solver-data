@@ -5629,7 +5629,7 @@ function renderJump(){
  if(jex){jex.classList.toggle('on',jump.kind==='examples');jex.textContent=(__urUI()?'مثالیں':'Examples')}
  if(jq){jq.classList.toggle('on',jump.kind==='exercises');jq.textContent=(__urUI()?'مشقی سوالات':'Exercise Questions')}
  h='';
- arr.forEach(function(s,idx){var slab=secLabel(s)||(__urUI()?'سیکشن':'Section');h+='<button type="button" class="chip'+(__urUI()?' ur-txt':'')+(idx===jump.si?' on':'')+'"'+(__urUI()?' dir="rtl"':'')+' data-js="'+idx+'">'+esc(slab)+' ('+((s.items||[]).length)+')</button>'});
+ arr.forEach(function(s,idx){var slab=secLabel(s)||(__urUI()?'سیکشن':'Section');h+='<button type="button" class="chip'+(__urUI()?' ur-txt':'')+(idx===jump.si?' on':'')+'"'+(__urUI()?' dir="rtl"':'')+' data-js="'+idx+'">'+esc(slab)+' <span class="chip-count" dir="ltr">('+((s.items||[]).length)+')</span></button>'});
  $('jumpChips').innerHTML=h;
  h='';
  items.forEach(function(it,qi){h+='<button type="button" data-jq="'+qi+'" class="'+(qi===jump.qi?'on':'')+'" aria-label="'+escA(it.title||('Question '+(qi+1)))+'" title="'+escA(it.title||'')+'">'+(qi+1)+'</button>'});
@@ -6619,7 +6619,7 @@ wire();
         /* Safed button alag tukra na lage: text wala safed button app color
            par, sirf icon wala satah mein ghul jata hai (safed hi, invisible). */
         var label=(el.textContent||"").trim();
-        if(label.length>1&&isLightNeutral(bg)&&!keep){
+        if(label.length>1&&!/^\d+$/.test(label)&&!(el.closest&&el.closest(".pickgrid"))&&isLightNeutral(bg)&&!keep){ /* v104 jump rang */
           var bw=parseFloat(cs.borderTopWidth)||0;
           if(bw>0||cs.boxShadow!=="none"||hint(el,/btn|button|primary|cta/i)){
             el.style.setProperty("background-color",app,"important");
@@ -14387,15 +14387,7 @@ header b{font-size:19px} header span{display:block;font-size:13px;opacity:.9;mar
   function textTex(s){
     s=s.replace(/ /g,' ');
     // combining hat / macron
-    s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
-    s=s.replace(/î/g,'\\hat{\\imath}').replace(/ĵ/g,'\\hat{\\jmath}');
-    // unicode sup/sub runs
-    s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ]+/g,function(m){var o='';for(var i=0;i<m.length;i++)o+=SUPU[m[i]]||'';return '^{'+o+'}';});
-    s=s.replace(/[₀₁₂₃₄₅₆₇₈₉₋]+/g,function(m){var o='';for(var i=0;i<m.length;i++)o+=SUBU[m[i]]||'';return '_{'+o+'}';});
-    // bare roots
-    s=s.replace(/∛\s*(\d+|[A-Za-z])/g,'\\sqrt[3]{$1}');
-    s=s.replace(/√\s*(\d+|[A-Za-z])/g,'\\sqrt{$1}');
-    var out='';
+        var out='';
     for(var i=0;i<s.length;i++){
       var ch=s[i];
       if(SYM[ch]){out+=SYM[ch];continue;}
@@ -14409,6 +14401,17 @@ header b{font-size:19px} header span{display:block;font-size:13px;opacity:.9;mar
       if(ch==='\\'){out+='\\backslash ';continue;}
       out+=ch;
     }
+    s=out;out='';
+    /* v104 notation escape ke baad: raw z_{1}/sqrt band */
+s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
+    s=s.replace(/î/g,'\\hat{\\imath}').replace(/ĵ/g,'\\hat{\\jmath}');
+    // unicode sup/sub runs
+    s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ]+/g,function(m){var o='';for(var i=0;i<m.length;i++)o+=SUPU[m[i]]||'';return '^{'+o+'}';});
+    s=s.replace(/[₀₁₂₃₄₅₆₇₈₉₋]+/g,function(m){var o='';for(var i=0;i<m.length;i++)o+=SUBU[m[i]]||'';return '_{'+o+'}';});
+    // bare roots
+    s=s.replace(/∛\s*(\d+|[A-Za-z])/g,'\\sqrt[3]{$1}');
+    s=s.replace(/√\s*(\d+|[A-Za-z])/g,'\\sqrt{$1}');
+    out=s;
     // function names + units + or/and/if
     out=out.replace(/[A-Za-z]{2,}/g,function(w){
       var lw=w.toLowerCase();
@@ -15394,18 +15397,7 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
     '₇':'7','₈':'8','₉':'9','₋':'-'};
   function textTex(s){
     s=String(s).replace(/ /g,' ');
-    s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
-    s=s.replace(/î/g,'\\hat{\\imath}').replace(/ĵ/g,'\\hat{\\jmath}');
-    s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ]+/g,function(m){
-      var o='';for(var i=0;i<m.length;i++)o+=SUPU[m[i]]||'';
-      return '^{'+o+'}';});
-    s=s.replace(/[₀₁₂₃₄₅₆₇₈₉₋]+/g,function(m){
-      var o='';for(var i=0;i<m.length;i++)o+=SUBU[m[i]]||'';
-      return '_{'+o+'}';});
-    s=s.replace(/∛\s*(\d+|[A-Za-z])/g,'\\sqrt[3]{$1}');
-    s=s.replace(/√\s*(\d+|[A-Za-z])/g,'\\sqrt{$1}');
-    s=s.replace(/√/g,'\\sqrt{}');s=s.replace(/∛/g,'\\sqrt[3]{}');
-    var out='';
+        var out='';
     for(var i=0;i<s.length;i++){
       var ch=s[i];
       if(SYM[ch]){out+=SYM[ch];continue;}
@@ -15419,6 +15411,20 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
       if(ch==='\\'){out+='\\';continue;}
       out+=ch;
     }
+    s=out;out='';
+    /* v104 notation escape ke baad: raw z_{1}/sqrt band */
+s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
+    s=s.replace(/î/g,'\\hat{\\imath}').replace(/ĵ/g,'\\hat{\\jmath}');
+    s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ]+/g,function(m){
+      var o='';for(var i=0;i<m.length;i++)o+=SUPU[m[i]]||'';
+      return '^{'+o+'}';});
+    s=s.replace(/[₀₁₂₃₄₅₆₇₈₉₋]+/g,function(m){
+      var o='';for(var i=0;i<m.length;i++)o+=SUBU[m[i]]||'';
+      return '_{'+o+'}';});
+    s=s.replace(/∛\s*(\d+|[A-Za-z])/g,'\\sqrt[3]{$1}');
+    s=s.replace(/√\s*(\d+|[A-Za-z])/g,'\\sqrt{$1}');
+    s=s.replace(/√/g,'\\sqrt{}');s=s.replace(/∛/g,'\\sqrt[3]{}');
+    out=s;
     out=out.replace(/(?<![A-Za-z\\])[A-Za-z]+(?:-[A-Za-z]+)*/g,function(w){
       var lw=w.toLowerCase();
       if(FUNCS[lw])return '\\'+(lw==='cosec'?'csc':lw)+' ';
@@ -21873,4 +21879,9 @@ body .tstep:empty,body .step:empty{display:none!important}
  [400,1200,2500].forEach(function(ms){setTimeout(fix,ms)});
 })();
 </script>
+<!-- ms-v104-question-jump: owner 2026-12-22 21:52 sawal z_{1} raw + Jump popup -->
+<style id="ms-v104-question-jump-css">
+body.urdu #jumpUnits,body.urdu #jumpQs,body.urdu #jumpChips,#jumpUnits,#jumpQs,#jumpChips{direction:ltr!important}
+#jumpChips .chip-count{unicode-bidi:isolate;direction:ltr}
+</style>
 </body></html>
