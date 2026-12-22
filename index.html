@@ -14284,6 +14284,26 @@ body.urdu .ans .frac>.den{display:block;padding:0 .25em;line-height:1.25}
  [200,700,1800].forEach(function(ms){setTimeout(fix,ms);});
 })();
 </script>
+<!-- ms-v101-box-mazeed -->
+<style id="ms-v101-css">
+body.urdu .tstep .kx{margin:0 .18em}
+body.urdu .ans{max-width:100%;overflow-x:auto}
+[data-uq="math"].v101-list{direction:rtl!important}
+[data-uq="chain"].v101-prose{direction:rtl!important}
+</style>
+<script>
+(function(){var st={list:0,chain:0};window.__v101=st;
+function fix(){document.querySelectorAll('[data-uq="math"]').forEach(function(e){
+ if(e.dataset.v101)return;e.dataset.v101='1';
+ if((e.textContent||'').indexOf('\u060c')>=0&&e.querySelectorAll('.m,.frac,.katex').length>=2){e.classList.add('v101-list');st.list++;}
+});
+document.querySelectorAll('[data-uq="chain"]').forEach(function(e){
+ if(e.dataset.v101c)return;e.dataset.v101c='1';
+ var words=(e.textContent||'').match(/[\u0621-\u06d3]+/g)||[];
+ if(words.length>=5){e.classList.add('v101-prose');st.chain++;}
+});}
+window.__v101Run=fix;setInterval(fix,120);fix();[300,900,2000].forEach(function(m){setTimeout(fix,m);});})();
+</script>
 <!-- ms-v89-katex: owner order 2026-12-21 20:28 PKT "Good ye app pr apply kr du".
      KaTeX math engine offline app ke andar, sirf zaroori fonts.
      Renderer maujooda math likhai ko LaTeX mein badalta hai, data
