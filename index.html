@@ -261,8 +261,11 @@
       window.__prepareData(String(c),s);
       if(typeof window.__csvReset==='function')window.__csvReset();
       else window.__c=[];
-      for(var i=0;i<csv.length;i+=200000)
+      if(window.__loadProgress)window.__loadProgress(c,s,88);
+      for(var i=0;i<csv.length;i+=200000){
         window.__c.push(csv.slice(i,i+200000));
+        if(window.__loadProgress)window.__loadProgress(c,s,88+Math.round(Math.min(csv.length,i+200000)/csv.length*11));
+      }
       if(gen!==dataGen)return false;
       window.__bootCsv();
       stats.sent++;
@@ -330,10 +333,25 @@
         plain_sha256:entry.plain_sha256,band_sha256:entry.band_sha256};
       stats.binDownloads++;
       stats.downloadsByClass[c]=(stats.downloadsByClass[c]||0)+1;
+      if(window.__loadProgress)window.__loadProgress(c,s,2);
       return fetch(entry.url,{credentials:'omit'})
         .then(function(r){
           if(!r.ok)throw new Error('bin download '+r.status);
-          return r.arrayBuffer();
+          var total=+r.headers.get('content-length')||entry.band_size||0;
+          if(!r.body||!r.body.getReader)return r.arrayBuffer();
+          var reader=r.body.getReader(),parts=[],got=0;
+          function pump(){return reader.read().then(function(x){
+            if(x.done){
+              var buf=new Uint8Array(got),off=0;
+              parts.forEach(function(p){buf.set(p,off);off+=p.length});
+              return buf.buffer;
+            }
+            parts.push(x.value);got+=x.value.length;
+            if(total>0&&window.__loadProgress)
+              window.__loadProgress(c,s,2+Math.round(got/total*83));
+            return pump();
+          });}
+          return pump();
         })
         .then(function(bin){
           stats.binBytes+=bin.byteLength;
@@ -450,6 +468,7 @@
   bootGate();
 })();
 </script>
+
 
 
 <!-- ===== BLOCK 0: <head> ka sab se pehla script ===== -->
@@ -4797,6 +4816,45 @@ var SUBJ=lsGet('ms_subject_'+CLS)||'mathematics';
 var SUBJECTS={9:[],10:[],11:[],12:[]};
 var DATA={};
 var LOADING=null;
+/* v105 owner 2026-12-23: 'not available' msg kabhi na aaye,
+   loading mein asal percentage chale. Native download/transfer asal
+   bytes gin kar __loadProgress bhejta hai; purani app (patch-only) mein
+   chunk transfer se andaza nahi, stage percentage aata hai. */
+var __loadPct={},__loadRetryT=null;
+function __lpKey(c,subj){return String(c)+'|'+String(subj==null?'mathematics':subj).trim().toLowerCase()}
+function __lpGet(c,subj){var v=__loadPct[__lpKey(c,subj)];return (v==null?0:v)}
+function __lpText(c,subj){return 'Loading\u2026 '+__lpGet(c,subj)+'%'}
+function __lpPaint(){
+ var pct=__lpGet(CLS,SUBJ);
+ document.querySelectorAll('.ms-load-pct').forEach(function(el){el.textContent=pct+'%'});
+ document.querySelectorAll('.ms-load-fill').forEach(function(el){el.style.width=pct+'%'});
+ var bar=document.querySelector('.ms-load-bar');if(bar)bar.setAttribute('aria-valuenow',String(pct));
+ var bs=$('brandSub');
+ if(bs&&!UNITS&&state.screen!=='books'&&state.screen!=='expired')bs.textContent=__lpText(CLS,SUBJ);
+ var ob=$('openBtn');
+ if(ob&&!UNITS)ob.textContent=__lpText(CLS,SUBJ);
+ var lp=document.getElementById('__ldProgress');
+ if(lp&&pct>0)
+  lp.textContent=(__urUI()&&(+CLS===9||+CLS===10)?'\u06a9\u0644\u0627\u0633 '+CLS+' \u062a\u06cc\u0627\u0631 \u06c1\u0648 \u0631\u06c1\u0627 \u06c1\u06d2\u2026 ':'Class '+CLS+' is getting ready\u2026 ')+pct+'%';
+}
+window.__loadPctGet=function(c){return __lpGet(c,'mathematics')};
+window.__loadProgress=function(c,subj,pct){
+ var k=__lpKey(c,subj);pct=Math.max(0,Math.min(99,Math.round(+pct||0)));
+ /* aik koshish mein percentage peeche nahi jata; retry par 0 se shuru
+    native bhejta hai to wohi qabool (pct<=2 reset) */
+ if(pct>2&&__loadPct[k]!=null&&pct<__loadPct[k])pct=__loadPct[k];
+ __loadPct[k]=pct;
+ if(String(c)===String(CLS))__lpPaint();
+};
+function __lpRetrySoon(){
+ if(__loadRetryT)return;
+ __loadRetryT=setTimeout(function(){
+  __loadRetryT=null;
+  if(UNITS||state.screen==='expired')return;
+  LOADING=null;__loadPct[__lpKey(CLS,SUBJ)]=0;__lpPaint();
+  requestData();
+ },5000);
+}
 function classLabel(c){return 'Class '+String(c||CLS)}
 function dkey(c,s){return String(c)+'|'+String(s==null?'':s).trim().toLowerCase()}
 function loadSubjectCache(c){
@@ -4859,7 +4917,7 @@ function updateHeaderMeta(){
  if(!bs)return;
  if(state.screen==='expired'){bs.textContent='Access expired';return}
  if(state.screen==='books'){bs.textContent='';return}
- if(!UNITS){bs.textContent=(LOADING===dkey(CLS,SUBJ)?'Loading…':'No data');return}
+ if(!UNITS){bs.textContent=__lpText(CLS,SUBJ);return}
  try{var tt=totals().total;if(SUBJ==='mathematics')storeBookCount(CLS,tt);bs.innerHTML='<b>'+tt+'</b> solved'}catch(e){bs.textContent=''}
 }
 function classSelectorHtml(){
@@ -5283,11 +5341,12 @@ function renderHome(){
  syncScreenClass();
  var h='';
  if(!UNITS){
-  var loading=LOADING===dkey(CLS,SUBJ);
-  var sname=subjectName(SUBJ,CLS);
+  if(LOADING!==dkey(CLS,SUBJ)){LOADING=null;requestData();}
+  var __pct=__lpGet(CLS,SUBJ);
   h+=bookHeadHtml(null);
-  h+='<section class="upload-card"><h2>'+(loading?'Loading…':esc(classLabel(CLS)+' · '+sname+' data is not available yet.'))+'</h2>'+
-   '<p>'+(loading?'Please wait…':(__urUI()?'کتاب منتخب کرنے کے لیے واپس جائیں۔':'Go back to Books to select a class.'))+'</p></section>';
+  h+='<section class="upload-card ms-load-card"><h2>'+esc(classLabel(CLS))+' \u00b7 Loading\u2026 <span class="ms-load-pct">'+__pct+'%</span></h2>'+
+   '<div class="ms-load-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+__pct+'" aria-label="Loading"><span class="ms-load-fill" style="width:'+__pct+'%"></span></div>'+
+   '<p>'+(__urUI()?'براہ کرم انتظار کریں…':'Please wait…')+'</p></section>';
   setPage(h);updateTabs();updateHeaderMeta();return;
  }
  var tot=totals();
@@ -5602,7 +5661,7 @@ function renderJump(){
  var jcs=$('jumpClassSel');if(jcs)jcs.innerHTML=classSelectorHtml();
  if(!UNITS){
   ug.innerHTML='';var jc=$('jumpChips');if(jc)jc.innerHTML='';var jq=$('jumpQs');if(jq)jq.innerHTML='';
-  var ob=$('openBtn');if(ob)ob.textContent=(LOADING===dkey(CLS,SUBJ))?'Loading…':'No data for '+classLabel(CLS)+' · '+subjectName(SUBJ,CLS);
+  var ob=$('openBtn');if(ob)ob.textContent=__lpText(CLS,SUBJ);
   return;
  }
  if(!(jump.ui>=0&&jump.ui<UNITS.length))jump.ui=0;
@@ -5986,19 +6045,23 @@ window.__showPopup=function(title,message,version){
  window.__popupVer=ver;
 };
 function showNoDataScreen(c,s){
+ /* v105: data na mile to 'not available' msg nahi — loading percentage
+    barqarar aur 5 second baad khud dobara koshish. */
  var target=String(c==null?CLS:c);var subj=String(s==null?SUBJ:s).trim().toLowerCase();
  if(target!==String(CLS)||subj!==String(SUBJ).trim().toLowerCase())return;
- UNITS=null;LOADING=null;lastPos=null;FLAT=[];SEARCH=[];FLAT_IDS={};
+ if(state.screen==='expired')return;
+ UNITS=null;lastPos=null;FLAT=[];SEARCH=[];FLAT_IDS={};
  state.ui=0;state.kind='exercises';state.si=0;state.qi=0;state.part=0;
  if(state.screen==='books'||state.screen==='classes'){renderBooksScreen();updateHeaderMeta();}
  else{state.screen='home';renderHome();}
+ __lpRetrySoon();
 }
 function activateUnits(units,c,s){
  var cc=String(c==null?CLS:c),ss=String(s==null?SUBJ:s);
  DATA[dkey(cc,ss)]=units;
  if(cc!==String(CLS)||ss.trim().toLowerCase()!==String(SUBJ).trim().toLowerCase())return;
  var same=!!UNITS&&state.screen!=='expired';
- UNITS=units;LOADING=null;
+ UNITS=units;LOADING=null;delete __loadPct[__lpKey(cc,ss)];
  if(same){
   /* Background update for the loaded class+subject: keep the current screen/state. */
   buildIndex();
@@ -6107,7 +6170,7 @@ window.__needCsv=function(c,s){showNoDataScreen(c,s)};
 window.__csvReset=function(){window.__c=[]};
 window.__csvError=function(msg){
  var m=String(msg||'Data error');
- if(UNITS)toast(m);else{showNoDataScreen();toast(m)}
+ if(UNITS)toast(m);else{showNoDataScreen()}
 };
 wire();
 })();
@@ -9876,7 +9939,10 @@ try{
         chaltay hain. Jawab box (.ans) ka content bilkul waisa hi rehta
         hai — aakhri step par expression hat kar sirf jawab box reh
         jata hai (box mein leading "=" ho ya na ho, dono shaklon mein).
-     2) LHS pehchan annotated hai: .frac = "(num/den)", sup = "^(...)",
+     2) LHS pehchan annotated hai: .over = "over(...)" (v70 fix:
+        bar wala z1, baghair bar z1 se alag hai, warna conjugate step
+        dohra samajh kar kat jata tha — owner screenshot 2026-12-20
+        Ex1.3 Q2(i) "Z pr bar ni lgy"), .frac = "(num/den)", sup = "^(...)",
         sub = "_(...)", .sqrt = "sqrt(...)", .mat/.detmat = "mat(...)".
         Is liye asal DOM mein raqmain alag text nodes mein hon tab bhi
         "(81/16)^(-3/4)" sahi pehchana jata hai, "(8116)" juz-nishan
@@ -15024,307 +15090,6 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
   },2500);
 })();
 </script>
-<!-- ms-v93-scroll-behtar: owner ne mock dekh kar chuna
-     2026-12-22 07:08 PKT "Ye behtar scroll asal app mein
-     lagao". Mock SPEC same-to-same: ungli se naram ghaseetna
-     momentum ke saath, patti pakar kar ghaseetna (pakarnay ki
-     jagah 30px, pakarne par moti), track tap se line wahan,
-     kinare halka narangi saaya + nishan jab aage aur ho,
-     aakhir par ghayab aur saaf rukna uchhal nahi, oopar-neeche
-     page scroll se takrao nahi simt pehle tay, patti sirf asal
-     lambi line par, jo equation screen par poori aaye us par
-     bilkul nahi, double kabhi nahi. Font normal, KaTeX font
-     pehle, ALP/loading/arrows barqarar, data waisa hi. -->
-<style id="ms-v93-scroll-behtar-css">
-#solWrap .v90-scroll.v93-on,#solWrap .kx-scroll.v93-on,
-.solwrap .qpart.v90-scroll.v93-on{
-  touch-action:pan-y!important;overscroll-behavior-x:contain!important;
-  cursor:grab}
-#solWrap .v90-scroll.v93-drag,#solWrap .kx-scroll.v93-drag{cursor:grabbing}
-#solWrap .v90-bar.v93-bar{height:30px!important;margin:-2px 6px 2px!important;
-  touch-action:none!important;overflow:visible!important}
-#solWrap .v90-bar.v93-bar:before{top:50%!important;height:7px!important;
-  transform:translateY(-50%)}
-#solWrap .v90-bar.v93-bar .v90-thumb{top:50%!important;height:7px!important;
-  transform:translateY(-50%);transition:height .15s ease,background .15s ease}
-#solWrap .v90-bar.v93-bar.v93-active .v90-thumb{height:12px!important;
-  background:#ea580c!important}
-.v93-fade{position:absolute;width:46px;pointer-events:none;opacity:0;z-index:5;
-  transition:opacity .18s ease}
-.v93-fade-r{background:linear-gradient(to right,rgba(255,255,255,0),
-  rgba(194,65,12,.20) 72%,rgba(194,65,12,.34))}
-.v93-fade-l{background:linear-gradient(to left,rgba(255,255,255,0),
-  rgba(194,65,12,.20) 72%,rgba(194,65,12,.34))}
-.v93-fade-r:after{content:"\203A";position:absolute;right:3px;top:50%;
-  transform:translateY(-50%);font-family:Arial,sans-serif;font-size:22px;
-  font-weight:800;color:#c2410c}
-.v93-fade-l:after{content:"\2039";position:absolute;left:3px;top:50%;
-  transform:translateY(-50%);font-family:Arial,sans-serif;font-size:22px;
-  font-weight:800;color:#c2410c}
-@media(prefers-reduced-motion:reduce){.v93-fade{transition:none}}
-</style>
-<script>
-(function(){
-  "use strict";
-  if(window.__v93ScrollBehtar)return; window.__v93ScrollBehtar=true;
-  var stats=window.__v93={runs:0,upgraded:0,bars:0,drags:0,momentum:0,
-    barDrags:0,trackTaps:0,vertical:0,edgeStops:0,errors:0};
-  function maxOf(el){return Math.max(0,el.scrollWidth-el.clientWidth);}
-  function paint(el){
-    var max=maxOf(el),bar=el._v90bar;
-    el.classList.toggle('v90-more-r',max>2&&el.scrollLeft<max-2);
-    el.classList.toggle('v90-more-l',el.scrollLeft>2);
-    if(bar&&max>2){
-      var thumb=bar.firstChild,w=bar.clientWidth;
-      if(w>0&&thumb){
-        var tw=Math.max(34,w*el.clientWidth/el.scrollWidth);
-        thumb.style.width=tw+'px';
-        thumb.style.left=((w-tw)*el.scrollLeft/max)+'px';
-      }
-    }
-    if(el._v93fl&&el._v93fr){
-      var show=max>2&&el.classList.contains('v90-scroll');
-      el._v93fr.style.opacity=show&&el.scrollLeft<max-2?'1':'0';
-      el._v93fl.style.opacity=show&&el.scrollLeft>2?'1':'0';
-    }
-  }
-  function placeFades(el){
-    if(!el._v93fl)return;
-    var host=el._v93host;
-    if(!host||!el.isConnected)return;
-    var hr=host.getBoundingClientRect(),er=el.getBoundingClientRect();
-    [el._v93fl,el._v93fr].forEach(function(f){
-      f.style.top=(er.top-hr.top+host.scrollTop)+'px';
-      f.style.height=er.height+'px';
-    });
-    el._v93fl.style.left=(er.left-hr.left+host.scrollLeft)+'px';
-    el._v93fr.style.left=(er.right-hr.left+host.scrollLeft-46)+'px';
-  }
-  function stopAnim(el){
-    if(el._v93raf)cancelAnimationFrame(el._v93raf);
-    el._v93raf=0;
-  }
-  function animateTo(el,target,dur){
-    stopAnim(el);
-    var from=el.scrollLeft,t0=performance.now();
-    dur=dur||300;
-    function step(t){
-      var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
-      el.scrollLeft=from+(target-from)*e;
-      paint(el);
-      if(k<1)el._v93raf=requestAnimationFrame(step);
-      else{el._v93raf=0;el.scrollLeft=target;paint(el);}
-    }
-    el._v93raf=requestAnimationFrame(step);
-  }
-  function momentum(el,v){
-    if(Math.abs(v)<0.06)return;
-    stats.momentum++;
-    stopAnim(el);
-    var last=performance.now();
-    function step(t){
-      var dt=Math.min(40,t-last);last=t;
-      el.scrollLeft+=v*dt;
-      v*=Math.pow(0.94,dt/16.7);
-      var max=maxOf(el);
-      if(el.scrollLeft<=0){el.scrollLeft=0;paint(el);el._v93raf=0;stats.edgeStops++;return;}
-      if(el.scrollLeft>=max){el.scrollLeft=max;paint(el);el._v93raf=0;stats.edgeStops++;return;}
-      paint(el);
-      if(Math.abs(v)>0.015)el._v93raf=requestAnimationFrame(step);
-      else el._v93raf=0;
-    }
-    el._v93raf=requestAnimationFrame(step);
-  }
-  function attachDrag(el){
-    var startX=0,startY=0,startLeft=0,locked=false,dragging=false,samples=[];
-    el.addEventListener('pointerdown',function(e){
-      if(e.pointerType==='mouse'&&e.button!==0)return;
-      if(maxOf(el)<=2)return;
-      stopAnim(el);
-      el.style.transform='';
-      dragging=true;locked=false;
-      startX=e.clientX;startY=e.clientY;startLeft=el.scrollLeft;
-      samples=[{t:performance.now(),pos:el.scrollLeft}];
-      try{el.setPointerCapture(e.pointerId);}catch(err){}
-    });
-    el.addEventListener('pointermove',function(e){
-      if(!dragging)return;
-      var dx=e.clientX-startX,dy=e.clientY-startY;
-      if(!locked){
-        if(Math.abs(dy)>9&&Math.abs(dy)>Math.abs(dx)){
-          dragging=false;stats.vertical++;return;
-        }
-        if(Math.abs(dx)>6){locked=true;el.classList.add('v93-drag');}
-        else return;
-      }
-      var max=maxOf(el),target=startLeft-dx;
-      if(target<0){
-        el.scrollLeft=0;
-        el.style.transform='translateX('+(-target*0.35)+'px)';
-      }else if(target>max){
-        el.scrollLeft=max;
-        el.style.transform='translateX('+(-(target-max)*0.35)+'px)';
-      }else{
-        el.scrollLeft=target;
-        el.style.transform='';
-      }
-      samples.push({t:performance.now(),pos:el.scrollLeft});
-      if(samples.length>8)samples.shift();
-      paint(el);
-      e.preventDefault();
-    });
-    function end(cancelled){
-      if(!dragging)return;
-      dragging=false;el.classList.remove('v93-drag');
-      var hadTransform=!!el.style.transform;
-      el.style.transform='';
-      if(cancelled){stats.vertical++;paint(el);return;}
-      if(!locked)return;
-      if(Math.abs(el.scrollLeft-startLeft)>10)stats.drags++;
-      if(hadTransform){stats.edgeStops++;paint(el);return;}
-      var now=performance.now(),v=0;
-      for(var i=samples.length-1;i>=0;i--){
-        if(now-samples[i].t>=60){v=(el.scrollLeft-samples[i].pos)/(now-samples[i].t);break;}
-      }
-      momentum(el,v);
-    }
-    el.addEventListener('pointerup',function(){end(false);});
-    el.addEventListener('pointercancel',function(){end(true);});
-  }
-  function attachBar(el,bar){
-    var thumb=bar.firstChild;
-    var dragging=false,grabOffset=0;
-    function posFromX(clientX){
-      var r=bar.getBoundingClientRect(),w=thumb.offsetWidth;
-      var x=clientX-r.left-grabOffset;
-      var p=Math.max(0,Math.min(1,x/Math.max(1,r.width-w)));
-      return p*maxOf(el);
-    }
-    function start(clientX){
-      if(dragging||maxOf(el)<=2)return false;
-      stopAnim(el);
-      dragging=true;
-      var tr=thumb.getBoundingClientRect();
-      if(clientX>=tr.left&&clientX<=tr.right){
-        grabOffset=clientX-tr.left;
-      }else{
-        grabOffset=thumb.offsetWidth/2;
-        stats.trackTaps++;
-        animateTo(el,posFromX(clientX),300);
-      }
-      bar.classList.add('v93-active');
-      return true;
-    }
-    function move(clientX){
-      if(!dragging)return;
-      stopAnim(el);
-      el.scrollLeft=posFromX(clientX);
-      paint(el);
-    }
-    function end(){
-      if(!dragging)return;
-      dragging=false;bar.classList.remove('v93-active');
-      stats.barDrags++;
-    }
-    bar.addEventListener('pointerdown',function(e){
-      if(!start(e.clientX))return;
-      try{bar.setPointerCapture(e.pointerId);}catch(err){}
-      e.preventDefault();e.stopPropagation();
-    });
-    bar.addEventListener('pointermove',function(e){move(e.clientX);});
-    bar.addEventListener('pointerup',end);
-    bar.addEventListener('pointercancel',function(){});
-    bar.addEventListener('touchstart',function(e){
-      e.stopPropagation();
-      if(e.touches&&e.touches.length===1)start(e.touches[0].clientX);
-    },{passive:true});
-    bar.addEventListener('touchmove',function(e){
-      if(e.touches&&e.touches.length===1)move(e.touches[0].clientX);
-      e.preventDefault();e.stopPropagation();
-    },{passive:false});
-    bar.addEventListener('touchend',function(e){e.stopPropagation();end();},{passive:true});
-    bar.addEventListener('touchcancel',end,{passive:true});
-  }
-  function upgradeBar(el){
-    var bar=el._v90bar;
-    if(!bar||bar.dataset.v93)return;
-    var nb=document.createElement('div');
-    nb.className='v90-bar v93-bar tblwrap'; /* tblwrap: purana horizontal drag guard patti ko exempt samjhe, warna dx>12 par ghaseetna rok deta tha */
-    nb.setAttribute('aria-hidden','true');
-    nb.dataset.v93='1';
-    var thumb=document.createElement('div');
-    thumb.className='v90-thumb';
-    nb.appendChild(thumb);
-    if(bar.parentElement===el&&el.parentElement){
-      /* patti scroll honay wali line ke andar thi, line ke saath
-         khisak jati thi; ab line ke neeche fixed rahegi */
-      el.parentElement.insertBefore(nb,el.nextSibling);
-      bar.remove();
-    }else bar.replaceWith(nb);
-    el._v90bar=nb;
-    attachBar(el,nb);
-    stats.bars++;
-  }
-  function upgrade(el){
-    if(el.dataset.v93){
-      upgradeBar(el);placeFades(el);paint(el);return;
-    }
-    el.dataset.v93='1';
-    el.classList.add('v93-on');
-    var host=el.closest('.tstep,.step,.qpart')||el.parentElement;
-    if(host){
-      if(getComputedStyle(host).position==='static')
-        host.style.position='relative';
-      var fl=document.createElement('div');
-      fl.className='v93-fade v93-fade-l';fl.setAttribute('aria-hidden','true');
-      var fr=document.createElement('div');
-      fr.className='v93-fade v93-fade-r';fr.setAttribute('aria-hidden','true');
-      host.appendChild(fl);host.appendChild(fr);
-      el._v93fl=fl;el._v93fr=fr;el._v93host=host;
-    }
-    attachDrag(el);
-    el.addEventListener('scroll',function(){paint(el);},{passive:true});
-    upgradeBar(el);
-    placeFades(el);paint(el);
-    stats.upgraded++;
-  }
-  function fix(){
-    stats.runs++;
-    try{
-      document.querySelectorAll('#solWrap .v90-scroll,#solWrap .kx-scroll,.solwrap .qpart.v90-scroll')
-        .forEach(function(el){
-          if(maxOf(el)>2)upgrade(el);
-          else{
-            if(el._v93fl)el._v93fl.style.opacity='0';
-            if(el._v93fr)el._v93fr.style.opacity='0';
-          }
-        });
-      document.querySelectorAll('.v93-fade').forEach(function(f){
-        var host=f.parentElement;
-        if(!host||!host.querySelector('.v90-scroll.v93-on,.kx-scroll.v93-on'))
-          f.remove();
-      });
-    }catch(e){stats.errors++;stats.error=String(e&&e.message||e);}
-  }
-  window.__v93Run=fix;
-  if(window.__v90Run&&!window.__v90Run.__v93Wrapped){
-    var orig=window.__v90Run;
-    var wrapped=function(){orig();fix();};
-    wrapped.__v93Wrapped=true;
-    window.__v90Run=wrapped;
-  }
-  var queued=false;
-  function queue(){
-    if(queued)return;queued=true;
-    queueMicrotask(function(){queued=false;fix();});
-  }
-  new MutationObserver(queue)
-    .observe(document.documentElement,{childList:true,subtree:true});
-  window.addEventListener('resize',queue);
-  fix();
-})();
-</script>
-
 <!-- ms-v94-math-english: owner order 2026-12-22 07:32 PKT
      "Tamam ghaltiyan theek kar do". Tool gintee English
      6,329: pakki 6 data v44, darmiyani 1,171 jumla+math,
@@ -16378,7 +16143,7 @@ window.addEventListener("resize",rerun);
     var ur=isUrdu(),c=pendingTap.cls;
     var expected=+ls("ms_csv_bytes_"+c)||0;
     var got=E?(E.transferBytes||0):0;
-    var pct=expected>0?Math.min(99,Math.round(got/expected*100)):null;
+    var pct=(window.__loadPctGet&&window.__loadPctGet(c)>0)?window.__loadPctGet(c):(expected>0?Math.min(99,Math.round(got/expected*100)):null);
     if(ur&&(c==="9"||c==="10"))
       return "\u06a9\u0644\u0627\u0633 "+c+" \u062a\u06cc\u0627\u0631 \u06c1\u0648 \u0631\u06c1\u0627 \u06c1\u06d2\u2026"+
         (pct!=null?" "+pct+"\u066a":"");
@@ -16396,7 +16161,7 @@ window.addEventListener("resize",rerun);
     var txt=(page.textContent||"").trim();
     var isLoading=/Loading/.test(txt)&&
       (page.querySelector(".upload-card")||/^\s*Loading/.test(txt));
-    if(page.querySelector(".bk-zone")){updatePendingProgress();return;}
+    if(page.querySelector(".bk-zone")){if(!document.getElementById("__ldProgress")){var d=document.createElement("div");d.id="__ldProgress";d.setAttribute("role","status");d.style.cssText="text-align:center;font-size:15px;font-weight:600;padding:12px 16px 4px";page.appendChild(d);}updatePendingProgress();return;}
     if(!isLoading)return;
     page.innerHTML=shelfHtml();
     pendingLog("paint");
@@ -18444,6 +18209,333 @@ else start();
 })();
 </script>
 
+<!-- PATCH-EXAMPLES-TAB-LABEL-HIDE — Math Solver, examples count 0 par
+     Examples tab/label chhupao (EN + Urdu).
+     Owner order 2026-12-20 09:06 PKT "Examples sb ki remove kr du"
+     (9 10 11 12). Data se examples Cooper remove kar chuka hai
+     (C9 408 / C10 391 / C11 538 / C12 434, kul 850 remove);
+     ye block sirf screen par bacha hua "0 Examples" wala hissa
+     chhupata hai.
+
+     COOPER — LAGANE KI TARTIB:
+     1) Base server v67 ki asal index copy lo. Ye poora block
+        </body> se pehle lagao, LEKIN motion guard block sab se
+        aakhir rahe — ye block guard se PEHLE, guard ko chhuna
+        nahi. Formatting FIX aur char FIX3 ke saath merge ho
+        sake is liye ye alag independent block hai; ye unhein
+        nahi kaatta, woh is ke saath/oopar lag sakte hain.
+     2) Server patch + Cloudflare band patch + manifest + web
+        index — teeno jagah yehi block.
+     3) Kuch aur remove nahi: design, colours (colour sign nahi
+        badla — is block mein koi rang wali declaration hai hi
+        nahi), language tab, smooth scrolling, book vibrate fix,
+        juz choice, PDF, report-a-mistake, sirf-khuli-class,
+        preload — sab barqarar. Data nahi badla, plain CSV kahin
+        nahi, koi secret nahi. Is block mein koi motion
+        declaration nahi hai.
+     4) Asal data (C9 v15 / C10 v23 / C11 v3 / C12 v4, examples
+        0) par verify karke hi live karna; dummy pass final
+        nahi. Selector asal DOM shakl se liye hain (.bk-unit p,
+        .u-meta, .unit-seg button[data-kind], #sheet #jumpEx /
+        #jumpQ / .tabs / .lbl, #continueStrip) — v67 par aik
+        dafa confirm kar lena.
+
+     Ye block kia karta hai (count DOM se parhta hai, data/global
+     par nirbhar nahi):
+     - Book page har unit row: "27 Exercise Questions · 0
+       Examples" / Urdu "27 مشقی سوالات · 0 مثالیں" se sirf
+       "· 0 Examples" hissa hat jata hai, baqi label waisa hi.
+     - Unit page meta: "27 solved · 0 examples · 27 exercise
+       questions" / Urdu "27 حل شدہ · 0 مثالیں · 27 مشقی
+       سوالات" se beech wala 0-examples hissa hat jata hai.
+     - Unit page tab: Examples/مثالیں tab (count 0) chhup jata
+       hai, Exercise Questions/مشقی سوالات tab poori width
+       leta hai. Tab ka aria-label bhi sirf Exercise wala reh
+       jata hai.
+     - Jump sheet: Examples/مثالیں tab aur "Examples / Exercise
+       Questions" label ka Examples hissa chhup jata hai,
+       Exercise Questions tab poori width leta hai. Jump tab
+       mein count nahi hota, is liye faisla book rows ke count
+       se hota hai (chuni hui unit ka count maloom ho to wahi,
+       warna poori book ka haal).
+     - Count > 0 ho to sab khud wapas: label, unit tab, Jump
+       tab — purana behaviour, koi code badalna nahi parega.
+       (App har render par label dobara likhta hai, is liye
+       data wapas aate hi nayi render par label/tab nazar
+       aayega.)
+     - LAST QUESTION: app pehle se guard karta hai (purani
+       examples wali position valid nahi rehti, card "Start
+       solving" par aa jata hai, tap par home — crash/blank
+       nahi). Ye block safety net hai: agar stale card par
+       Examples/مثال wala title reh gaya ho aur examples 0
+       maloom hon, to title/sub "Start solving / Pick a unit
+       below" (Urdu: حل شروع کریں / نیچے سے یونٹ منتخب کریں)
+       ho jata hai. Card remove nahi hota, tap ka purana
+       guard waisa hi chalta hai.
+     - Sawal ke andar ka text nahi chhuta: ye block sirf book
+       row, unit meta, unit tab, Jump sheet aur LAST QUESTION
+       card par chalta hai — kisi sawal mein "0 examples"
+       likha ho to woh waisa hi rahega.
+     - Idempotent hai: dobara chale to dohra kuch nahi hota.
+     Check: window.__exhCheck() chalao — gintee wapas deta hai.
+-->
+<style id="exh-style">
+.exh-hide,.unit-seg button.exh-hide,#sheet .tabs button.exh-hide{display:none!important} /* v75 examples tab pakka hide */
+.unit-seg.exh-solo button[data-kind="exercises"],
+.unit-seg.exh-solo button:not(.exh-hide){flex:1 1 100%!important;width:100%}
+#sheet .tabs.exh-solo{grid-template-columns:1fr!important}
+#sheet .tabs.exh-solo #jumpQ{width:100%}
+</style>
+<script id="exh-script">
+(function(){
+'use strict';
+if(window.__exhInstalled)return; window.__exhInstalled=true;
+var stats={bookLabelsStripped:0,unitMetaStripped:0,unitTabsHidden:0,
+  jumpHidden:0,lastCardFixed:0,runs:0};
+window.__exhStats=stats;
+/* book rows se maloom examples count, unit index ke hisaab se */
+var countsByIndex={},lastGlobal=null;
+function noteCount(idx,n){
+  if(typeof n!=='number'||isNaN(n))return;
+  if(idx!=null&&idx>=0)countsByIndex[idx]=n;
+  else lastGlobal=n;
+}
+function flags(){
+  var pos=false,zero=false;
+  Object.keys(countsByIndex).forEach(function(k){
+    if(countsByIndex[k]>0)pos=true; else zero=true;});
+  if(lastGlobal!==null){if(lastGlobal>0)pos=true; else zero=true;}
+  return {anyPos:pos,anyZero:zero};
+}
+function txt(el){return (el&&el.textContent||'').replace(/\s+/g,' ').trim();}
+function isVisible(el){
+  if(!el)return false;
+  var cs=window.getComputedStyle(el);
+  return cs.display!=='none'&&cs.visibility!=='hidden';
+}
+/* ---- 1) book page unit rows: "27 Exercise Questions · 0 Examples" ---- */
+var BOOK_RE=/^(.*?)\s*·\s*(\d+)\s+(Examples|مثالیں)\s*$/;
+var BOOK_RE2=/^(\d+)\s+(Examples|مثالیں)\s*·\s*(.*)$/;
+function bookRows(){
+  var rows=document.querySelectorAll('.bk-unit');
+  rows.forEach(function(row,idx){
+    var p=row.querySelector('.bk-utxt p')||row.querySelector('p');
+    if(!p)return;
+    var t=txt(p),m=t.match(BOOK_RE),n=null,keep=null;
+    if(m){n=parseInt(m[2],10);keep=m[1];}
+    else{var m2=t.match(BOOK_RE2);if(m2){n=parseInt(m2[1],10);keep=m2[3];}}
+    if(n===null)return;
+    noteCount(idx,n);
+    if(n===0&&p.textContent!==keep){
+      p.textContent=keep;stats.bookLabelsStripped++;
+    }
+  });
+  /* fallback: class naam badla ho to meta/cnt walay leaf, sawal se bahar */
+  if(!rows.length){
+    document.querySelectorAll('p,.cnt,[class*="meta"]').forEach(function(p){
+      if(p.closest('.solwrap,.qsub,.tstep,.step,.qstem,#sheet'))return;
+      if(p.children.length)return;
+      var t=txt(p),m=t.match(BOOK_RE);
+      if(m&&parseInt(m[2],10)===0&&/Exercise|مشقی/.test(m[1])){
+        noteCount(null,0);p.textContent=m[1];stats.bookLabelsStripped++;
+      }
+    });
+  }
+}
+/* ---- 2) unit page meta: "27 solved · 0 examples · 27 exercise questions" ---- */
+function unitMeta(){
+  document.querySelectorAll('.u-meta').forEach(function(meta){
+    if(meta.closest('.solwrap'))return;
+    /* child nodes ko "·" par segments mein baanto */
+    var segs=[[]];
+    Array.prototype.forEach.call(meta.childNodes,function(nd){
+      if(nd.nodeType===3&&nd.nodeValue.indexOf('·')>=0){
+        var parts=nd.nodeValue.split('·');
+        parts.forEach(function(part,i){
+          if(i>0)segs.push([]);
+          if(part)segs[segs.length-1].push(document.createTextNode(part));
+        });
+      }else segs[segs.length-1].push(nd);
+    });
+    if(segs.length<2)return;
+    var drop=-1;
+    segs.forEach(function(seg,i){
+      var t=seg.map(function(nd){return nd.textContent;}).join('')
+        .replace(/\s+/g,' ').trim();
+      var m=t.match(/^(\d+)\s+(examples|Examples|مثالیں)$/);
+      if(m){noteCount(null,parseInt(m[1],10));
+        if(parseInt(m[1],10)===0)drop=i;}
+    });
+    if(drop<0)return;
+    var keep=segs.filter(function(_,i){return i!==drop;});
+    meta.innerHTML='';
+    keep.forEach(function(seg,i){
+      if(i>0)meta.appendChild(document.createTextNode(' · '));
+      seg.forEach(function(nd){
+        /* kinare ki fazool space saaf, beech wali waisi hi */
+        if(nd.nodeType===3){
+          if(i===0&&nd===seg[0])nd.nodeValue=nd.nodeValue.replace(/^\s+/,'');
+          if(i===keep.length-1&&nd===seg[seg.length-1])
+            nd.nodeValue=nd.nodeValue.replace(/\s+$/,'');
+          else if(nd===seg[0])nd.nodeValue=nd.nodeValue.replace(/^\s+/,'');
+          else if(nd===seg[seg.length-1])nd.nodeValue=nd.nodeValue.replace(/\s+$/,'');
+        }
+        meta.appendChild(nd);
+      });
+    });
+    stats.unitMetaStripped++;
+  });
+}
+/* ---- 3) unit page tab: Examples 0 chhupao, Exercise poori width ---- */
+function segCount(btn){
+  var c=btn.querySelector('.seg-count');
+  if(c){var n=parseInt(txt(c),10);if(!isNaN(n))return n;}
+  var m=txt(btn).match(/(\d+)\s*$/);
+  return m?parseInt(m[1],10):null;
+}
+function unitTabs(){
+  document.querySelectorAll('.unit-seg').forEach(function(seg){
+    var exBtn=seg.querySelector('button[data-kind="examples"]');
+    var qBtn=seg.querySelector('button[data-kind="exercises"]');
+    if(!exBtn){
+      /* fallback: text se pehchano */
+      seg.querySelectorAll('button').forEach(function(b){
+        if(/^(Examples|مثالیں)\b/.test(txt(b)))exBtn=b;
+        if(/^(Exercise Questions|مشقی سوالات)\b/.test(txt(b)))qBtn=b;
+      });
+    }
+    if(!exBtn)return;
+    var n=segCount(exBtn);
+    if(n===null)return;
+    noteCount(null,n);
+    if(n===0){
+      if(!exBtn.classList.contains('exh-hide')){
+        exBtn.classList.add('exh-hide');stats.unitTabsHidden++;
+      }
+      seg.classList.add('exh-solo');
+      if(exBtn.classList.contains('on')&&qBtn){
+        exBtn.classList.remove('on');qBtn.classList.add('on');
+        exBtn.setAttribute('aria-selected','false');
+        qBtn.setAttribute('aria-selected','true');
+      }
+      var lab=seg.getAttribute('aria-label')||'';
+      if(/Examples|مثالیں/.test(lab)){
+        if(!seg.getAttribute('data-exh-label'))
+          seg.setAttribute('data-exh-label',lab);
+        seg.setAttribute('aria-label',
+          /مثالیں/.test(lab)?'مشقی سوالات':'Exercise Questions');
+      }
+    }else{
+      exBtn.classList.remove('exh-hide');
+      seg.classList.remove('exh-solo');
+      var orig=seg.getAttribute('data-exh-label');
+      if(orig)seg.setAttribute('aria-label',orig);
+    }
+  });
+}
+/* ---- 4) Jump sheet tab + label ---- */
+function jumpDecision(){
+  var sel=document.querySelector('#jumpUnits button.on');
+  if(sel){
+    var idx=parseInt(sel.getAttribute('data-ju'),10);
+    if(!isNaN(idx)&&countsByIndex.hasOwnProperty(idx))
+      return countsByIndex[idx]===0;
+  }
+  var f=flags();
+  if(f.anyPos)return false;
+  if(f.anyZero)return true;
+  return false; /* kuch maloom nahi: purana behaviour */
+}
+function jumpSheet(){
+  var sheet=document.getElementById('sheet');
+  if(!sheet)return;
+  var exBtn=document.getElementById('jumpEx');
+  var qBtn=document.getElementById('jumpQ');
+  if(!exBtn){
+    sheet.querySelectorAll('.tabs button').forEach(function(b){
+      if(/^(Examples|مثالیں)$/.test(txt(b)))exBtn=b;
+      if(/^(Exercise Questions|مشقی سوالات)$/.test(txt(b)))qBtn=b;
+    });
+  }
+  if(!exBtn)return;
+  var tabs=exBtn.closest('.tabs')||exBtn.parentNode;
+  var lbl=null;
+  sheet.querySelectorAll('.lbl').forEach(function(l){
+    if(/Examples|مثالیں/.test(txt(l))&&/Exercise|مشقی/.test(txt(l)))lbl=l;
+  });
+  if(jumpDecision()){
+    if(!exBtn.classList.contains('exh-hide')){
+      exBtn.classList.add('exh-hide');stats.jumpHidden++;
+    }
+    if(tabs&&tabs.classList)tabs.classList.add('exh-solo');
+    if(exBtn.classList.contains('on')&&qBtn){
+      exBtn.classList.remove('on');qBtn.classList.add('on');
+    }
+    if(lbl&&/Examples|مثالیں/.test(txt(lbl))){
+      if(!lbl.getAttribute('data-exh-label'))
+        lbl.setAttribute('data-exh-label',lbl.textContent);
+      lbl.textContent=/مثالیں/.test(txt(lbl))?'مشقی سوالات':'Exercise Questions';
+    }
+  }else{
+    exBtn.classList.remove('exh-hide');
+    if(tabs&&tabs.classList)tabs.classList.remove('exh-solo');
+    if(lbl&&lbl.getAttribute('data-exh-label'))
+      lbl.textContent=lbl.getAttribute('data-exh-label');
+  }
+}
+/* ---- 5) LAST QUESTION stale card safety net ---- */
+function lastCard(){
+  var f=flags();
+  if(!f.anyZero||f.anyPos)return;
+  var card=document.getElementById('continueStrip')
+    ||document.querySelector('.continue');
+  if(!card)return;
+  var title=card.querySelector('.c-title');
+  if(!title)return;
+  if(!/\bExamples?\b|مثالیں|مثال/.test(txt(title)))return;
+  var urdu=/[\u0600-\u06FF]/.test(txt(card.querySelector('.c-label')||card));
+  title.textContent=urdu?'حل شروع کریں':'Start solving';
+  var sub=card.querySelector('.c-sub');
+  if(sub)sub.textContent=urdu?'نیچے سے یونٹ منتخب کریں':'Pick a unit below';
+  stats.lastCardFixed++;
+}
+var busy=false;
+function run(){
+  if(busy)return; busy=true; stats.runs++;
+  try{bookRows();unitMeta();unitTabs();jumpSheet();lastCard();}
+  catch(e){if(window.console)console.warn('exh',e);}
+  busy=false;
+}
+window.__exhCheck=function(){
+  run();
+  var bodyTxt=document.body?document.body.innerText:'';
+  function count(re){return (bodyTxt.match(re)||[]).length;}
+  var segEx=document.querySelector('.unit-seg button[data-kind="examples"]');
+  var jumpEx=document.getElementById('jumpEx');
+  return {
+    zeroExamplesLabel:count(/0\s+Examples/g),
+    zeroExamplesLower:count(/0\s+examples/g),
+    zeroUrduLabel:count(/0\s+مثالیں/g),
+    unitExamplesTabVisible:isVisible(segEx)?1:0,
+    jumpExamplesTabVisible:isVisible(jumpEx)?1:0,
+    anyZero:flags().anyZero,anyPos:flags().anyPos,stats:stats
+  };
+};
+function start(){
+  run();
+  var timer=null;
+  var mo=new MutationObserver(function(){
+    if(busy)return;
+    clearTimeout(timer);timer=setTimeout(run,30);
+  });
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+if(document.readyState==='loading')
+  document.addEventListener('DOMContentLoaded',start);
+else start();
+})();
+</script>
+
 <!-- animation-remove -->
 <!-- APP ANIMATION REMOVE (owner 2026-12-19 20:33 PKT "App k andr
      jo animation dali thi wo remove kr du"): tamam keyframe
@@ -19006,442 +19098,6 @@ html,body{
   window.__scrollingSmoothFix2Check=window.__scrollingSmoothCheck;
   try{document.documentElement.setAttribute(
     "data-scrolling-smooth-fix2","1");}catch(e){}
-})();
-</script>
-<!-- BLOCK END -->
-<!-- PATCH-EXAMPLES-TAB-LABEL-HIDE — Math Solver, examples count 0 par
-     Examples tab/label chhupao (EN + Urdu).
-     Owner order 2026-12-20 09:06 PKT "Examples sb ki remove kr du"
-     (9 10 11 12). Data se examples Cooper remove kar chuka hai
-     (C9 408 / C10 391 / C11 538 / C12 434, kul 850 remove);
-     ye block sirf screen par bacha hua "0 Examples" wala hissa
-     chhupata hai.
-
-     COOPER — LAGANE KI TARTIB:
-     1) Base server v67 ki asal index copy lo. Ye poora block
-        </body> se pehle lagao, LEKIN motion guard block sab se
-        aakhir rahe — ye block guard se PEHLE, guard ko chhuna
-        nahi. Formatting FIX aur char FIX3 ke saath merge ho
-        sake is liye ye alag independent block hai; ye unhein
-        nahi kaatta, woh is ke saath/oopar lag sakte hain.
-     2) Server patch + Cloudflare band patch + manifest + web
-        index — teeno jagah yehi block.
-     3) Kuch aur remove nahi: design, colours (colour sign nahi
-        badla — is block mein koi rang wali declaration hai hi
-        nahi), language tab, smooth scrolling, book vibrate fix,
-        juz choice, PDF, report-a-mistake, sirf-khuli-class,
-        preload — sab barqarar. Data nahi badla, plain CSV kahin
-        nahi, koi secret nahi. Is block mein koi motion
-        declaration nahi hai.
-     4) Asal data (C9 v15 / C10 v23 / C11 v3 / C12 v4, examples
-        0) par verify karke hi live karna; dummy pass final
-        nahi. Selector asal DOM shakl se liye hain (.bk-unit p,
-        .u-meta, .unit-seg button[data-kind], #sheet #jumpEx /
-        #jumpQ / .tabs / .lbl, #continueStrip) — v67 par aik
-        dafa confirm kar lena.
-
-     Ye block kia karta hai (count DOM se parhta hai, data/global
-     par nirbhar nahi):
-     - Book page har unit row: "27 Exercise Questions · 0
-       Examples" / Urdu "27 مشقی سوالات · 0 مثالیں" se sirf
-       "· 0 Examples" hissa hat jata hai, baqi label waisa hi.
-     - Unit page meta: "27 solved · 0 examples · 27 exercise
-       questions" / Urdu "27 حل شدہ · 0 مثالیں · 27 مشقی
-       سوالات" se beech wala 0-examples hissa hat jata hai.
-     - Unit page tab: Examples/مثالیں tab (count 0) chhup jata
-       hai, Exercise Questions/مشقی سوالات tab poori width
-       leta hai. Tab ka aria-label bhi sirf Exercise wala reh
-       jata hai.
-     - Jump sheet: Examples/مثالیں tab aur "Examples / Exercise
-       Questions" label ka Examples hissa chhup jata hai,
-       Exercise Questions tab poori width leta hai. Jump tab
-       mein count nahi hota, is liye faisla book rows ke count
-       se hota hai (chuni hui unit ka count maloom ho to wahi,
-       warna poori book ka haal).
-     - Count > 0 ho to sab khud wapas: label, unit tab, Jump
-       tab — purana behaviour, koi code badalna nahi parega.
-       (App har render par label dobara likhta hai, is liye
-       data wapas aate hi nayi render par label/tab nazar
-       aayega.)
-     - LAST QUESTION: app pehle se guard karta hai (purani
-       examples wali position valid nahi rehti, card "Start
-       solving" par aa jata hai, tap par home — crash/blank
-       nahi). Ye block safety net hai: agar stale card par
-       Examples/مثال wala title reh gaya ho aur examples 0
-       maloom hon, to title/sub "Start solving / Pick a unit
-       below" (Urdu: حل شروع کریں / نیچے سے یونٹ منتخب کریں)
-       ho jata hai. Card remove nahi hota, tap ka purana
-       guard waisa hi chalta hai.
-     - Sawal ke andar ka text nahi chhuta: ye block sirf book
-       row, unit meta, unit tab, Jump sheet aur LAST QUESTION
-       card par chalta hai — kisi sawal mein "0 examples"
-       likha ho to woh waisa hi rahega.
-     - Idempotent hai: dobara chale to dohra kuch nahi hota.
-     Check: window.__exhCheck() chalao — gintee wapas deta hai.
--->
-<style id="exh-style">
-.exh-hide,.unit-seg button.exh-hide,#sheet .tabs button.exh-hide{display:none!important} /* v75 examples tab pakka hide */
-.unit-seg.exh-solo button[data-kind="exercises"],
-.unit-seg.exh-solo button:not(.exh-hide){flex:1 1 100%!important;width:100%}
-#sheet .tabs.exh-solo{grid-template-columns:1fr!important}
-#sheet .tabs.exh-solo #jumpQ{width:100%}
-</style>
-<script id="exh-script">
-(function(){
-'use strict';
-if(window.__exhInstalled)return; window.__exhInstalled=true;
-var stats={bookLabelsStripped:0,unitMetaStripped:0,unitTabsHidden:0,
-  jumpHidden:0,lastCardFixed:0,runs:0};
-window.__exhStats=stats;
-/* book rows se maloom examples count, unit index ke hisaab se */
-var countsByIndex={},lastGlobal=null;
-function noteCount(idx,n){
-  if(typeof n!=='number'||isNaN(n))return;
-  if(idx!=null&&idx>=0)countsByIndex[idx]=n;
-  else lastGlobal=n;
-}
-function flags(){
-  var pos=false,zero=false;
-  Object.keys(countsByIndex).forEach(function(k){
-    if(countsByIndex[k]>0)pos=true; else zero=true;});
-  if(lastGlobal!==null){if(lastGlobal>0)pos=true; else zero=true;}
-  return {anyPos:pos,anyZero:zero};
-}
-function txt(el){return (el&&el.textContent||'').replace(/\s+/g,' ').trim();}
-function isVisible(el){
-  if(!el)return false;
-  var cs=window.getComputedStyle(el);
-  return cs.display!=='none'&&cs.visibility!=='hidden';
-}
-/* ---- 1) book page unit rows: "27 Exercise Questions · 0 Examples" ---- */
-var BOOK_RE=/^(.*?)\s*·\s*(\d+)\s+(Examples|مثالیں)\s*$/;
-var BOOK_RE2=/^(\d+)\s+(Examples|مثالیں)\s*·\s*(.*)$/;
-function bookRows(){
-  var rows=document.querySelectorAll('.bk-unit');
-  rows.forEach(function(row,idx){
-    var p=row.querySelector('.bk-utxt p')||row.querySelector('p');
-    if(!p)return;
-    var t=txt(p),m=t.match(BOOK_RE),n=null,keep=null;
-    if(m){n=parseInt(m[2],10);keep=m[1];}
-    else{var m2=t.match(BOOK_RE2);if(m2){n=parseInt(m2[1],10);keep=m2[3];}}
-    if(n===null)return;
-    noteCount(idx,n);
-    if(n===0&&p.textContent!==keep){
-      p.textContent=keep;stats.bookLabelsStripped++;
-    }
-  });
-  /* fallback: class naam badla ho to meta/cnt walay leaf, sawal se bahar */
-  if(!rows.length){
-    document.querySelectorAll('p,.cnt,[class*="meta"]').forEach(function(p){
-      if(p.closest('.solwrap,.qsub,.tstep,.step,.qstem,#sheet'))return;
-      if(p.children.length)return;
-      var t=txt(p),m=t.match(BOOK_RE);
-      if(m&&parseInt(m[2],10)===0&&/Exercise|مشقی/.test(m[1])){
-        noteCount(null,0);p.textContent=m[1];stats.bookLabelsStripped++;
-      }
-    });
-  }
-}
-/* ---- 2) unit page meta: "27 solved · 0 examples · 27 exercise questions" ---- */
-function unitMeta(){
-  document.querySelectorAll('.u-meta').forEach(function(meta){
-    if(meta.closest('.solwrap'))return;
-    /* child nodes ko "·" par segments mein baanto */
-    var segs=[[]];
-    Array.prototype.forEach.call(meta.childNodes,function(nd){
-      if(nd.nodeType===3&&nd.nodeValue.indexOf('·')>=0){
-        var parts=nd.nodeValue.split('·');
-        parts.forEach(function(part,i){
-          if(i>0)segs.push([]);
-          if(part)segs[segs.length-1].push(document.createTextNode(part));
-        });
-      }else segs[segs.length-1].push(nd);
-    });
-    if(segs.length<2)return;
-    var drop=-1;
-    segs.forEach(function(seg,i){
-      var t=seg.map(function(nd){return nd.textContent;}).join('')
-        .replace(/\s+/g,' ').trim();
-      var m=t.match(/^(\d+)\s+(examples|Examples|مثالیں)$/);
-      if(m){noteCount(null,parseInt(m[1],10));
-        if(parseInt(m[1],10)===0)drop=i;}
-    });
-    if(drop<0)return;
-    var keep=segs.filter(function(_,i){return i!==drop;});
-    meta.innerHTML='';
-    keep.forEach(function(seg,i){
-      if(i>0)meta.appendChild(document.createTextNode(' · '));
-      seg.forEach(function(nd){
-        /* kinare ki fazool space saaf, beech wali waisi hi */
-        if(nd.nodeType===3){
-          if(i===0&&nd===seg[0])nd.nodeValue=nd.nodeValue.replace(/^\s+/,'');
-          if(i===keep.length-1&&nd===seg[seg.length-1])
-            nd.nodeValue=nd.nodeValue.replace(/\s+$/,'');
-          else if(nd===seg[0])nd.nodeValue=nd.nodeValue.replace(/^\s+/,'');
-          else if(nd===seg[seg.length-1])nd.nodeValue=nd.nodeValue.replace(/\s+$/,'');
-        }
-        meta.appendChild(nd);
-      });
-    });
-    stats.unitMetaStripped++;
-  });
-}
-/* ---- 3) unit page tab: Examples 0 chhupao, Exercise poori width ---- */
-function segCount(btn){
-  var c=btn.querySelector('.seg-count');
-  if(c){var n=parseInt(txt(c),10);if(!isNaN(n))return n;}
-  var m=txt(btn).match(/(\d+)\s*$/);
-  return m?parseInt(m[1],10):null;
-}
-function unitTabs(){
-  document.querySelectorAll('.unit-seg').forEach(function(seg){
-    var exBtn=seg.querySelector('button[data-kind="examples"]');
-    var qBtn=seg.querySelector('button[data-kind="exercises"]');
-    if(!exBtn){
-      /* fallback: text se pehchano */
-      seg.querySelectorAll('button').forEach(function(b){
-        if(/^(Examples|مثالیں)\b/.test(txt(b)))exBtn=b;
-        if(/^(Exercise Questions|مشقی سوالات)\b/.test(txt(b)))qBtn=b;
-      });
-    }
-    if(!exBtn)return;
-    var n=segCount(exBtn);
-    if(n===null)return;
-    noteCount(null,n);
-    if(n===0){
-      if(!exBtn.classList.contains('exh-hide')){
-        exBtn.classList.add('exh-hide');stats.unitTabsHidden++;
-      }
-      seg.classList.add('exh-solo');
-      if(exBtn.classList.contains('on')&&qBtn){
-        exBtn.classList.remove('on');qBtn.classList.add('on');
-        exBtn.setAttribute('aria-selected','false');
-        qBtn.setAttribute('aria-selected','true');
-      }
-      var lab=seg.getAttribute('aria-label')||'';
-      if(/Examples|مثالیں/.test(lab)){
-        if(!seg.getAttribute('data-exh-label'))
-          seg.setAttribute('data-exh-label',lab);
-        seg.setAttribute('aria-label',
-          /مثالیں/.test(lab)?'مشقی سوالات':'Exercise Questions');
-      }
-    }else{
-      exBtn.classList.remove('exh-hide');
-      seg.classList.remove('exh-solo');
-      var orig=seg.getAttribute('data-exh-label');
-      if(orig)seg.setAttribute('aria-label',orig);
-    }
-  });
-}
-/* ---- 4) Jump sheet tab + label ---- */
-function jumpDecision(){
-  var sel=document.querySelector('#jumpUnits button.on');
-  if(sel){
-    var idx=parseInt(sel.getAttribute('data-ju'),10);
-    if(!isNaN(idx)&&countsByIndex.hasOwnProperty(idx))
-      return countsByIndex[idx]===0;
-  }
-  var f=flags();
-  if(f.anyPos)return false;
-  if(f.anyZero)return true;
-  return false; /* kuch maloom nahi: purana behaviour */
-}
-function jumpSheet(){
-  var sheet=document.getElementById('sheet');
-  if(!sheet)return;
-  var exBtn=document.getElementById('jumpEx');
-  var qBtn=document.getElementById('jumpQ');
-  if(!exBtn){
-    sheet.querySelectorAll('.tabs button').forEach(function(b){
-      if(/^(Examples|مثالیں)$/.test(txt(b)))exBtn=b;
-      if(/^(Exercise Questions|مشقی سوالات)$/.test(txt(b)))qBtn=b;
-    });
-  }
-  if(!exBtn)return;
-  var tabs=exBtn.closest('.tabs')||exBtn.parentNode;
-  var lbl=null;
-  sheet.querySelectorAll('.lbl').forEach(function(l){
-    if(/Examples|مثالیں/.test(txt(l))&&/Exercise|مشقی/.test(txt(l)))lbl=l;
-  });
-  if(jumpDecision()){
-    if(!exBtn.classList.contains('exh-hide')){
-      exBtn.classList.add('exh-hide');stats.jumpHidden++;
-    }
-    if(tabs&&tabs.classList)tabs.classList.add('exh-solo');
-    if(exBtn.classList.contains('on')&&qBtn){
-      exBtn.classList.remove('on');qBtn.classList.add('on');
-    }
-    if(lbl&&/Examples|مثالیں/.test(txt(lbl))){
-      if(!lbl.getAttribute('data-exh-label'))
-        lbl.setAttribute('data-exh-label',lbl.textContent);
-      lbl.textContent=/مثالیں/.test(txt(lbl))?'مشقی سوالات':'Exercise Questions';
-    }
-  }else{
-    exBtn.classList.remove('exh-hide');
-    if(tabs&&tabs.classList)tabs.classList.remove('exh-solo');
-    if(lbl&&lbl.getAttribute('data-exh-label'))
-      lbl.textContent=lbl.getAttribute('data-exh-label');
-  }
-}
-/* ---- 5) LAST QUESTION stale card safety net ---- */
-function lastCard(){
-  var f=flags();
-  if(!f.anyZero||f.anyPos)return;
-  var card=document.getElementById('continueStrip')
-    ||document.querySelector('.continue');
-  if(!card)return;
-  var title=card.querySelector('.c-title');
-  if(!title)return;
-  if(!/\bExamples?\b|مثالیں|مثال/.test(txt(title)))return;
-  var urdu=/[\u0600-\u06FF]/.test(txt(card.querySelector('.c-label')||card));
-  title.textContent=urdu?'حل شروع کریں':'Start solving';
-  var sub=card.querySelector('.c-sub');
-  if(sub)sub.textContent=urdu?'نیچے سے یونٹ منتخب کریں':'Pick a unit below';
-  stats.lastCardFixed++;
-}
-var busy=false;
-function run(){
-  if(busy)return; busy=true; stats.runs++;
-  try{bookRows();unitMeta();unitTabs();jumpSheet();lastCard();}
-  catch(e){if(window.console)console.warn('exh',e);}
-  busy=false;
-}
-window.__exhCheck=function(){
-  run();
-  var bodyTxt=document.body?document.body.innerText:'';
-  function count(re){return (bodyTxt.match(re)||[]).length;}
-  var segEx=document.querySelector('.unit-seg button[data-kind="examples"]');
-  var jumpEx=document.getElementById('jumpEx');
-  return {
-    zeroExamplesLabel:count(/0\s+Examples/g),
-    zeroExamplesLower:count(/0\s+examples/g),
-    zeroUrduLabel:count(/0\s+مثالیں/g),
-    unitExamplesTabVisible:isVisible(segEx)?1:0,
-    jumpExamplesTabVisible:isVisible(jumpEx)?1:0,
-    anyZero:flags().anyZero,anyPos:flags().anyPos,stats:stats
-  };
-};
-function start(){
-  run();
-  var timer=null;
-  var mo=new MutationObserver(function(){
-    if(busy)return;
-    clearTimeout(timer);timer=setTimeout(run,30);
-  });
-  mo.observe(document.body,{childList:true,subtree:true,characterData:true});
-}
-if(document.readyState==='loading')
-  document.addEventListener('DOMContentLoaded',start);
-else start();
-})();
-</script>
-
-<!-- animation-remove -->
-<!-- APP ANIMATION REMOVE (owner 2026-12-19 20:33 PKT "App k andr
-     jo animation dali thi wo remove kr du"): tamam keyframe
-     animation (ms-slide-next/prev, prof-in, ms-pulse) aur tamam
-     CSS transition band, har cheez foran aakhri halat mein.
-     Koi function remove nahi, data CSV nahi, colour sign nahi.
-     v63 ke baad sab se aakhir mein lagao. -->
-<style>
-/* 1) Tamam harkat band — har element, pseudo element bhi. Ye aik
-      rule v63 ki har animation/transition jagah ko band karta hai,
-      chahe woh kisi bhi purane patch se aayi ho. */
-*,*::before,*::after{
-  animation:none!important;
-  animation-name:none!important;
-  animation-duration:0s!important;
-  animation-delay:0s!important;
-  animation-iteration-count:1!important;
-  transition:none!important;
-  transition-property:none!important;
-  transition-duration:0s!important;
-  transition-delay:0s!important;
-  scroll-behavior:auto!important}
-html{scroll-behavior:auto!important}
-
-/* 2) Aakhri halat pakki — sawal/hal wali satah kabhi darmiyani
-      opacity/translate par na atke. visibility nahi chhuti, is
-      liye juz sheet ke waqt solcard chhupana waisa hi rehta hai. */
-.solcard,.solcard.slide-next,.solcard.slide-prev,
-.qpb-list,.qpage-head,.bk-zone{
-  opacity:1!important;transform:none!important}
-.solwrap .ans.pulse{transform:none!important}
-
-/* 3) Sheet / scrim — khuli aakhri jagah par, band poori chhupi,
-      dono foran. Dragging par pin nahi: ungli se kheenchna app ka
-      apna function hai, woh waisa hi chalta hai. Scrim ki opacity
-      pin nahi ki (drag ke waqt app khud usay badalta hai); scrim
-      ka aana-jaana transition band honay se pehle hi foran hai,
-      sirf tap wala haal pakka kiya hai. */
-.sheet.open:not(.dragging){transform:translateY(0)!important}
-.sheet:not(.open):not(.dragging){transform:translateY(105%)!important}
-.scrim.open{pointer-events:auto!important}
-.scrim:not(.open){pointer-events:none!important}
-
-/* 4) Theme/colour popup aur toast — khula/dikha aakhri halat mein
-      foran, band/chhupa tap bhi band. */
-.theme-pop.open{
-  opacity:1!important;transform:none!important;
-  pointer-events:auto!important}
-.theme-pop:not(.open){
-  opacity:0!important;
-  transform:translateY(-8px) scale(.97)!important;
-  pointer-events:none!important}
-.toast.show{
-  opacity:1!important;transform:translate(-50%,0)!important}
-.toast:not(.show){
-  opacity:0!important;transform:translate(-50%,14px)!important;
-  pointer-events:none!important}
-
-/* 5) Display se khulne wali cheezen foran: popup overlay, juz
-      choice sheet, fab menu, search results. */
-.popup-overlay.open{display:flex!important}
-.popup-overlay:not(.open){display:none!important}
-#msJuzChoice.open{display:flex!important}
-#msJuzChoice:not(.open){display:none!important}
-.fab-wrap.open .fab-menu{display:block!important}
-.fab-wrap:not(.open) .fab-menu{display:none!important}
-.results.open{display:block!important}
-.results:not(.open){display:none!important}
-
-/* 6) Chevron aur dark toggle ki goli aakhri jagah par foran. */
-.msstrip.open .msstrip-thin .chev{transform:rotate(180deg)!important}
-.msstrip:not(.open) .msstrip-thin .chev{transform:rotate(0deg)!important}
-.darkrow.on .track i{left:24px!important}
-.darkrow:not(.on) .track i{left:3px!important}
-</style>
-<script>
-(function(){
-  "use strict";
-  if(window.__animationRemoveInstalled)return;
-  window.__animationRemoveInstalled=1;
-  var stats={version:"animation-remove-2026-12-19",installed:true};
-  window.__animationRemove=stats;
-  /* Verify gintee Cooper ke liye: is waqt page par kitne element
-     asal mein animation/transition chala rahe hain. Dono 0 honay
-     chahiyein, har screen par. Sirf mangne par chalta hai, khud
-     koi observer/timer nahi — app ki raftaar par koi bojh nahi. */
-  window.__animationRemoveCheck=function(){
-    var els=document.querySelectorAll("*"),ra=0,rt=0,samples=[];
-    for(var i=0;i<els.length;i++){
-      var cs=getComputedStyle(els[i]);
-      var anim=cs.animationName&&cs.animationName!=="none";
-      var trans=cs.transitionDuration&&
-        cs.transitionDuration.split(",").some(function(d){
-          return parseFloat(d)>0});
-      if(anim)ra++;
-      if(trans)rt++;
-      if((anim||trans)&&samples.length<8)
-        samples.push((els[i].tagName||"")+"."+
-          String(els[i].className||"").split(" ")[0]+
-          " anim="+cs.animationName+" trans="+cs.transitionDuration);
-    }
-    return {elements:els.length,runningAnimations:ra,
-            runningTransitions:rt,samples:samples};
-  };
-  try{document.documentElement.setAttribute(
-    "data-animation-remove","1");}catch(e){}
 })();
 </script>
 <!-- BLOCK END -->
@@ -21495,6 +21151,307 @@ body #solWrap.solwrap{background:#fdfdfc!important;border-top:3px solid #e07a1a!
 })();
 </script>
 
+<!-- ms-v93-scroll-behtar: owner ne mock dekh kar chuna
+     2026-12-22 07:08 PKT "Ye behtar scroll asal app mein
+     lagao". Mock SPEC same-to-same: ungli se naram ghaseetna
+     momentum ke saath, patti pakar kar ghaseetna (pakarnay ki
+     jagah 30px, pakarne par moti), track tap se line wahan,
+     kinare halka narangi saaya + nishan jab aage aur ho,
+     aakhir par ghayab aur saaf rukna uchhal nahi, oopar-neeche
+     page scroll se takrao nahi simt pehle tay, patti sirf asal
+     lambi line par, jo equation screen par poori aaye us par
+     bilkul nahi, double kabhi nahi. Font normal, KaTeX font
+     pehle, ALP/loading/arrows barqarar, data waisa hi. -->
+<style id="ms-v93-scroll-behtar-css">
+#solWrap .v90-scroll.v93-on,#solWrap .kx-scroll.v93-on,
+.solwrap .qpart.v90-scroll.v93-on{
+  touch-action:pan-y!important;overscroll-behavior-x:contain!important;
+  cursor:grab}
+#solWrap .v90-scroll.v93-drag,#solWrap .kx-scroll.v93-drag{cursor:grabbing}
+#solWrap .v90-bar.v93-bar{height:30px!important;margin:-2px 6px 2px!important;
+  touch-action:none!important;overflow:visible!important}
+#solWrap .v90-bar.v93-bar:before{top:50%!important;height:7px!important;
+  transform:translateY(-50%)}
+#solWrap .v90-bar.v93-bar .v90-thumb{top:50%!important;height:7px!important;
+  transform:translateY(-50%);transition:height .15s ease,background .15s ease}
+#solWrap .v90-bar.v93-bar.v93-active .v90-thumb{height:12px!important;
+  background:#ea580c!important}
+.v93-fade{position:absolute;width:46px;pointer-events:none;opacity:0;z-index:5;
+  transition:opacity .18s ease}
+.v93-fade-r{background:linear-gradient(to right,rgba(255,255,255,0),
+  rgba(194,65,12,.20) 72%,rgba(194,65,12,.34))}
+.v93-fade-l{background:linear-gradient(to left,rgba(255,255,255,0),
+  rgba(194,65,12,.20) 72%,rgba(194,65,12,.34))}
+.v93-fade-r:after{content:"\203A";position:absolute;right:3px;top:50%;
+  transform:translateY(-50%);font-family:Arial,sans-serif;font-size:22px;
+  font-weight:800;color:#c2410c}
+.v93-fade-l:after{content:"\2039";position:absolute;left:3px;top:50%;
+  transform:translateY(-50%);font-family:Arial,sans-serif;font-size:22px;
+  font-weight:800;color:#c2410c}
+@media(prefers-reduced-motion:reduce){.v93-fade{transition:none}}
+</style>
+<script>
+(function(){
+  "use strict";
+  if(window.__v93ScrollBehtar)return; window.__v93ScrollBehtar=true;
+  var stats=window.__v93={runs:0,upgraded:0,bars:0,drags:0,momentum:0,
+    barDrags:0,trackTaps:0,vertical:0,edgeStops:0,errors:0};
+  function maxOf(el){return Math.max(0,el.scrollWidth-el.clientWidth);}
+  function paint(el){
+    var max=maxOf(el),bar=el._v90bar;
+    el.classList.toggle('v90-more-r',max>2&&el.scrollLeft<max-2);
+    el.classList.toggle('v90-more-l',el.scrollLeft>2);
+    if(bar&&max>2){
+      var thumb=bar.firstChild,w=bar.clientWidth;
+      if(w>0&&thumb){
+        var tw=Math.max(34,w*el.clientWidth/el.scrollWidth);
+        thumb.style.width=tw+'px';
+        thumb.style.left=((w-tw)*el.scrollLeft/max)+'px';
+      }
+    }
+    if(el._v93fl&&el._v93fr){
+      var show=max>2&&el.classList.contains('v90-scroll');
+      el._v93fr.style.opacity=show&&el.scrollLeft<max-2?'1':'0';
+      el._v93fl.style.opacity=show&&el.scrollLeft>2?'1':'0';
+    }
+  }
+  function placeFades(el){
+    if(!el._v93fl)return;
+    var host=el._v93host;
+    if(!host||!el.isConnected)return;
+    var hr=host.getBoundingClientRect(),er=el.getBoundingClientRect();
+    [el._v93fl,el._v93fr].forEach(function(f){
+      f.style.top=(er.top-hr.top+host.scrollTop)+'px';
+      f.style.height=er.height+'px';
+    });
+    el._v93fl.style.left=(er.left-hr.left+host.scrollLeft)+'px';
+    el._v93fr.style.left=(er.right-hr.left+host.scrollLeft-46)+'px';
+  }
+  function stopAnim(el){
+    if(el._v93raf)cancelAnimationFrame(el._v93raf);
+    el._v93raf=0;
+  }
+  function animateTo(el,target,dur){
+    stopAnim(el);
+    var from=el.scrollLeft,t0=performance.now();
+    dur=dur||300;
+    function step(t){
+      var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
+      el.scrollLeft=from+(target-from)*e;
+      paint(el);
+      if(k<1)el._v93raf=requestAnimationFrame(step);
+      else{el._v93raf=0;el.scrollLeft=target;paint(el);}
+    }
+    el._v93raf=requestAnimationFrame(step);
+  }
+  function momentum(el,v){
+    if(Math.abs(v)<0.06)return;
+    stats.momentum++;
+    stopAnim(el);
+    var last=performance.now();
+    function step(t){
+      var dt=Math.min(40,t-last);last=t;
+      el.scrollLeft+=v*dt;
+      v*=Math.pow(0.94,dt/16.7);
+      var max=maxOf(el);
+      if(el.scrollLeft<=0){el.scrollLeft=0;paint(el);el._v93raf=0;stats.edgeStops++;return;}
+      if(el.scrollLeft>=max){el.scrollLeft=max;paint(el);el._v93raf=0;stats.edgeStops++;return;}
+      paint(el);
+      if(Math.abs(v)>0.015)el._v93raf=requestAnimationFrame(step);
+      else el._v93raf=0;
+    }
+    el._v93raf=requestAnimationFrame(step);
+  }
+  function attachDrag(el){
+    var startX=0,startY=0,startLeft=0,locked=false,dragging=false,samples=[];
+    el.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      if(maxOf(el)<=2)return;
+      stopAnim(el);
+      el.style.transform='';
+      dragging=true;locked=false;
+      startX=e.clientX;startY=e.clientY;startLeft=el.scrollLeft;
+      samples=[{t:performance.now(),pos:el.scrollLeft}];
+      try{el.setPointerCapture(e.pointerId);}catch(err){}
+    });
+    el.addEventListener('pointermove',function(e){
+      if(!dragging)return;
+      var dx=e.clientX-startX,dy=e.clientY-startY;
+      if(!locked){
+        if(Math.abs(dy)>9&&Math.abs(dy)>Math.abs(dx)){
+          dragging=false;stats.vertical++;return;
+        }
+        if(Math.abs(dx)>6){locked=true;el.classList.add('v93-drag');}
+        else return;
+      }
+      var max=maxOf(el),target=startLeft-dx;
+      if(target<0){
+        el.scrollLeft=0;
+        el.style.transform='translateX('+(-target*0.35)+'px)';
+      }else if(target>max){
+        el.scrollLeft=max;
+        el.style.transform='translateX('+(-(target-max)*0.35)+'px)';
+      }else{
+        el.scrollLeft=target;
+        el.style.transform='';
+      }
+      samples.push({t:performance.now(),pos:el.scrollLeft});
+      if(samples.length>8)samples.shift();
+      paint(el);
+      e.preventDefault();
+    });
+    function end(cancelled){
+      if(!dragging)return;
+      dragging=false;el.classList.remove('v93-drag');
+      var hadTransform=!!el.style.transform;
+      el.style.transform='';
+      if(cancelled){stats.vertical++;paint(el);return;}
+      if(!locked)return;
+      if(Math.abs(el.scrollLeft-startLeft)>10)stats.drags++;
+      if(hadTransform){stats.edgeStops++;paint(el);return;}
+      var now=performance.now(),v=0;
+      for(var i=samples.length-1;i>=0;i--){
+        if(now-samples[i].t>=60){v=(el.scrollLeft-samples[i].pos)/(now-samples[i].t);break;}
+      }
+      momentum(el,v);
+    }
+    el.addEventListener('pointerup',function(){end(false);});
+    el.addEventListener('pointercancel',function(){end(true);});
+  }
+  function attachBar(el,bar){
+    var thumb=bar.firstChild;
+    var dragging=false,grabOffset=0;
+    function posFromX(clientX){
+      var r=bar.getBoundingClientRect(),w=thumb.offsetWidth;
+      var x=clientX-r.left-grabOffset;
+      var p=Math.max(0,Math.min(1,x/Math.max(1,r.width-w)));
+      return p*maxOf(el);
+    }
+    function start(clientX){
+      if(dragging||maxOf(el)<=2)return false;
+      stopAnim(el);
+      dragging=true;
+      var tr=thumb.getBoundingClientRect();
+      if(clientX>=tr.left&&clientX<=tr.right){
+        grabOffset=clientX-tr.left;
+      }else{
+        grabOffset=thumb.offsetWidth/2;
+        stats.trackTaps++;
+        animateTo(el,posFromX(clientX),300);
+      }
+      bar.classList.add('v93-active');
+      return true;
+    }
+    function move(clientX){
+      if(!dragging)return;
+      stopAnim(el);
+      el.scrollLeft=posFromX(clientX);
+      paint(el);
+    }
+    function end(){
+      if(!dragging)return;
+      dragging=false;bar.classList.remove('v93-active');
+      stats.barDrags++;
+    }
+    bar.addEventListener('pointerdown',function(e){
+      if(!start(e.clientX))return;
+      try{bar.setPointerCapture(e.pointerId);}catch(err){}
+      e.preventDefault();e.stopPropagation();
+    });
+    bar.addEventListener('pointermove',function(e){move(e.clientX);});
+    bar.addEventListener('pointerup',end);
+    bar.addEventListener('pointercancel',function(){});
+    bar.addEventListener('touchstart',function(e){
+      e.stopPropagation();
+      if(e.touches&&e.touches.length===1)start(e.touches[0].clientX);
+    },{passive:true});
+    bar.addEventListener('touchmove',function(e){
+      if(e.touches&&e.touches.length===1)move(e.touches[0].clientX);
+      e.preventDefault();e.stopPropagation();
+    },{passive:false});
+    bar.addEventListener('touchend',function(e){e.stopPropagation();end();},{passive:true});
+    bar.addEventListener('touchcancel',end,{passive:true});
+  }
+  function upgradeBar(el){
+    var bar=el._v90bar;
+    if(!bar||bar.dataset.v93)return;
+    var nb=document.createElement('div');
+    nb.className='v90-bar v93-bar tblwrap'; /* tblwrap: purana horizontal drag guard patti ko exempt samjhe, warna dx>12 par ghaseetna rok deta tha */
+    nb.setAttribute('aria-hidden','true');
+    nb.dataset.v93='1';
+    var thumb=document.createElement('div');
+    thumb.className='v90-thumb';
+    nb.appendChild(thumb);
+    if(bar.parentElement===el&&el.parentElement){
+      /* patti scroll honay wali line ke andar thi, line ke saath
+         khisak jati thi; ab line ke neeche fixed rahegi */
+      el.parentElement.insertBefore(nb,el.nextSibling);
+      bar.remove();
+    }else bar.replaceWith(nb);
+    el._v90bar=nb;
+    attachBar(el,nb);
+    stats.bars++;
+  }
+  function upgrade(el){
+    if(el.dataset.v93){
+      upgradeBar(el);placeFades(el);paint(el);return;
+    }
+    el.dataset.v93='1';
+    el.classList.add('v93-on');
+    var host=el.closest('.tstep,.step,.qpart')||el.parentElement;
+    if(host){
+      if(getComputedStyle(host).position==='static')
+        host.style.position='relative';
+      var fl=document.createElement('div');
+      fl.className='v93-fade v93-fade-l';fl.setAttribute('aria-hidden','true');
+      var fr=document.createElement('div');
+      fr.className='v93-fade v93-fade-r';fr.setAttribute('aria-hidden','true');
+      host.appendChild(fl);host.appendChild(fr);
+      el._v93fl=fl;el._v93fr=fr;el._v93host=host;
+    }
+    attachDrag(el);
+    el.addEventListener('scroll',function(){paint(el);},{passive:true});
+    upgradeBar(el);
+    placeFades(el);paint(el);
+    stats.upgraded++;
+  }
+  function fix(){
+    stats.runs++;
+    try{
+      document.querySelectorAll('#solWrap .v90-scroll,#solWrap .kx-scroll,.solwrap .qpart.v90-scroll')
+        .forEach(function(el){
+          if(maxOf(el)>2)upgrade(el);
+          else{
+            if(el._v93fl)el._v93fl.style.opacity='0';
+            if(el._v93fr)el._v93fr.style.opacity='0';
+          }
+        });
+      document.querySelectorAll('.v93-fade').forEach(function(f){
+        var host=f.parentElement;
+        if(!host||!host.querySelector('.v90-scroll.v93-on,.kx-scroll.v93-on'))
+          f.remove();
+      });
+    }catch(e){stats.errors++;stats.error=String(e&&e.message||e);}
+  }
+  window.__v93Run=fix;
+  if(window.__v90Run&&!window.__v90Run.__v93Wrapped){
+    var orig=window.__v90Run;
+    var wrapped=function(){orig();fix();};
+    wrapped.__v93Wrapped=true;
+    window.__v90Run=wrapped;
+  }
+  var queued=false;
+  function queue(){
+    if(queued)return;queued=true;
+    queueMicrotask(function(){queued=false;fix();});
+  }
+  new MutationObserver(queue)
+    .observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('resize',queue);
+  fix();
+})();
+</script>
+
 <!-- ms-v96-scroll-deep: owner order 2026-12-22 10:28 PKT
      "Deeply analuse kro aur scrolling ko hr question dekh
      kr thk kro". Deep audit tamam 1,771 sawal 390/360
@@ -21883,5 +21840,11 @@ body .tstep:empty,body .step:empty{display:none!important}
 <style id="ms-v104-question-jump-css">
 body.urdu #jumpUnits,body.urdu #jumpQs,body.urdu #jumpChips,#jumpUnits,#jumpQs,#jumpChips{direction:ltr!important}
 #jumpChips .chip-count{unicode-bidi:isolate;direction:ltr}
+</style>
+<!-- ms-v105-loading-percentage: owner 2026-12-23 Class 11 not-available msg band, loading mein asal percentage -->
+<style id="ms-v105-loading-css">
+.ms-load-card .ms-load-bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:14px 6px 12px}
+.ms-load-card .ms-load-fill{display:block;height:100%;width:0;border-radius:999px;background:var(--green,#0b6e4f);transition:width .25s ease}
+.ms-load-card h2 .ms-load-pct{font-variant-numeric:tabular-nums}
 </style>
 </body></html>
