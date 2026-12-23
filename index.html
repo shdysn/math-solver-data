@@ -471,6 +471,7 @@
 
 
 
+
 <!-- ===== BLOCK 0: <head> ka sab se pehla script ===== -->
 <script>
 (function(){
@@ -20877,6 +20878,7 @@ body #solWrap.solwrap{background:#fdfdfc!important;border-top:3px solid #e07a1a!
     var cap=innerWidth<=370?100:112;
     var max=34;
     steps.forEach(function(s){
+      if(s.classList.contains('v106-fit')||s.classList.contains('v106-long')||s.classList.contains('v106-normal'))return;
       s.style.paddingLeft='40px';s.style.paddingRight='12px';
       var lhs=s.querySelector('.v87-lhs');
       if(!lhs||!lhs.textContent.trim())return;
@@ -21097,6 +21099,7 @@ body #solWrap.solwrap{background:#fdfdfc!important;border-top:3px solid #e07a1a!
         info.forEach(function(x){if(x.fit&&x.lw>aligned)aligned=x.lw;});
         aligned=Math.min(aligned,cap);
         info.forEach(function(x){
+          if(x.s.classList.contains('v106-fit')||x.s.classList.contains('v106-long')||x.s.classList.contains('v106-normal'))return;
           if(x.fit){
             var col=Math.max(x.lw+2,Math.min(aligned+2,x.avail-22-(x.rw+2)));
             col=Math.ceil(col);
@@ -21579,6 +21582,7 @@ body #solWrap.solwrap{background:#fdfdfc!important;border-top:3px solid #e07a1a!
         info.forEach(function(x){if(x.fit&&x.lw>aligned)aligned=x.lw;});
         aligned=Math.min(aligned,cap);
         info.forEach(function(x){
+          if(x.s.classList.contains('v106-fit')||x.s.classList.contains('v106-long')||x.s.classList.contains('v106-normal'))return;
           if(x.fit){
             var col=Math.max(x.lw+1,
               Math.min(aligned+1,x.avail96-20-(x.rw+1)));
@@ -21675,7 +21679,7 @@ body #solWrap.solwrap{background:#fdfdfc!important;border-top:3px solid #e07a1a!
         '#solWrap .steps > .tstep,#solWrap .steps > .step,.solwrap .qpart'
       ).forEach(function(step){
         if(seen2.has(step))return;seen2.add(step);
-        if(step.classList.contains('v96-fit'))return;
+        if(step.classList.contains('v96-fit')||step.classList.contains('v106-fit'))return;
         var scrollEls=[];
         if(step.classList.contains('v90-scroll')||
            step.classList.contains('kx-scroll'))scrollEls.push(step);
@@ -21847,4 +21851,264 @@ body.urdu #jumpUnits,body.urdu #jumpQs,body.urdu #jumpChips,#jumpUnits,#jumpQs,#
 .ms-load-card .ms-load-fill{display:block;height:100%;width:0;border-radius:999px;background:var(--green,#0b6e4f);transition:width .25s ease}
 .ms-load-card h2 .ms-load-pct{font-variant-numeric:tabular-nums}
 </style>
+<!-- ms-v106-vibration-khatam: owner 2026-12-23 video Class10 Ex2.1 Q2(iv)
+     Urdu "alfaz vibrate kar rahe hain", phir "overall theek karo".
+     Wajah naap kar mili: teen purani layers (v87 align 1100ms, v92,
+     v96 1600ms) aik hi equation step ko baari baari fit/long karti
+     theen — step unchai 52<->82.5px, neeche tamam steps 30.5px
+     hilte thay; grid column bhi 132/20<->133/22 badalta tha.
+     Sign (+,-,=) DOM mein thay, hilne ki wajah se video mein
+     ghayab/halke lagte thay. Hal: har equation ki final shakl
+     (fit/long/normal) v96 wale naap se aik dafa tay, phir guard
+     purani layer ki tabdeeli paint se pehle wapas final shakl par
+     le aata hai. Naya sawal/resize/font par dobara tay hota hai.
+     Sign bold taake saaf nazar aayen. Data nahi badla. -->
+<style id="ms-v106-vibration-css">
+#solWrap .katex .mbin,#solWrap .katex .mrel,
+.solwrap .katex .mbin,.solwrap .katex .mrel{
+  font-weight:700!important;opacity:1!important;visibility:visible!important}
+body #solWrap .steps > .v87-eq.v106-fit{
+  padding-left:34px!important;padding-right:8px!important;
+  grid-template-columns:var(--v106col,34px) 20px minmax(0,1fr)!important;
+  overflow:visible!important}
+body #solWrap .steps > .v87-eq.v106-fit > .v87-lhs,
+body #solWrap .steps > .v87-eq.v106-fit > .v87-rhs{
+  overflow:visible!important;white-space:nowrap!important}
+body #solWrap .steps > .v87-eq.v106-fit > .v87-lhs{
+  grid-column:1!important;padding-right:1px!important}
+body #solWrap .steps > .v87-eq.v106-fit > .v87-eqs{grid-column:2!important}
+body #solWrap .steps > .v87-eq.v106-fit > .v87-rhs{
+  grid-column:3!important;padding-left:1px!important;padding-right:0!important}
+body #solWrap .steps > .v87-eq.v106-long{
+  grid-template-columns:22px minmax(0,1fr)!important}
+body #solWrap .steps > .v87-eq.v106-long > .v87-lhs{
+  grid-column:1/-1!important;text-align:left!important;padding-right:0!important}
+body #solWrap .steps > .v87-eq.v106-long > .v87-eqs{grid-column:1!important}
+body #solWrap .steps > .v87-eq.v106-long > .v87-rhs{
+  grid-column:2!important;padding-left:34px!important}
+body #solWrap .steps > .v87-eq.v106-normal{
+  grid-template-columns:var(--v106col,60px) 22px minmax(0,1fr)!important}
+</style>
+<script>
+(function(){
+  "use strict";
+  if(window.__v106Vibration)return; window.__v106Vibration=true;
+  var stats=window.__v106={runs:0,fit:0,long:0,normal:0,restored:0,
+    barsRemoved:0,errors:0};
+  var recs=new WeakMap();
+  var applying=false, timer=null;
+  function natural(el){
+    if(!el||!el.textContent.trim())return 0;
+    var clone=el.cloneNode(true);
+    clone.querySelectorAll('.v90-bar,.v93-fade').forEach(function(b){b.remove();});
+    clone.classList.remove('v90-scroll','kx-scroll','v90-more-r',
+      'v90-more-l','v93-on');
+    clone.style.cssText='position:absolute!important;visibility:hidden!important;'+
+      'white-space:nowrap!important;width:max-content!important;max-width:none!important;'+
+      'overflow:visible!important;padding:0!important;margin:0!important;'+
+      'grid-column:auto!important;flex:none!important;transform:none!important;';
+    (el.parentElement||document.body).appendChild(clone);
+    var w=clone.getBoundingClientRect().width;
+    clone.remove();
+    return w;
+  }
+  function applyRec(s,rec){
+    applying=true;
+    try{
+      s.classList.remove('v106-fit','v106-long','v106-normal');
+      s.classList.add('v106-'+rec.mode);
+      if(rec.mode==='fit'){
+        s.classList.add('v96-fit','v92-fit');
+        s.classList.remove('v87-long','v96-long');
+      }else if(rec.mode==='long'){
+        s.classList.add('v87-long','v96-long');
+        s.classList.remove('v96-fit','v92-fit');
+      }else{
+        s.classList.remove('v87-long','v96-long','v96-fit','v92-fit');
+      }
+      [['--v106col',rec.col+'px',''],['--v96col',rec.col+'px',''],
+       ['grid-template-columns',rec.grid,'important'],
+       ['padding-left',rec.padL,'important'],
+       ['padding-right',rec.padR,'important']].forEach(function(p){
+        if(s.style.getPropertyValue(p[0])!==p[1]||
+           s.style.getPropertyPriority(p[0])!==p[2])
+          s.style.setProperty(p[0],p[1],p[2]);
+      });
+      var lhs=s.querySelector(':scope > .v87-lhs');
+      var rhs=s.querySelector(':scope > .v87-rhs');
+      [lhs,rhs].forEach(function(el){
+        if(!el)return;
+        if(rec.mode==='fit'){
+          el.style.setProperty('overflow','visible','important');
+          el.style.setProperty('white-space','nowrap','important');
+          el.classList.remove('v90-scroll','kx-scroll');
+        }else{
+          el.style.removeProperty('overflow');
+          el.style.removeProperty('white-space');
+        }
+      });
+      if(rec.mode==='fit'){
+        s.querySelectorAll(':scope > .v90-bar,:scope > .v93-fade')
+          .forEach(function(b){b.remove();stats.barsRemoved++;});
+        if(s.nextElementSibling&&
+           s.nextElementSibling.classList.contains('v90-bar')){
+          s.nextElementSibling.remove();stats.barsRemoved++;
+        }
+      }
+    }finally{applying=false;}
+  }
+  function deviates(s,rec){
+    if(!s.classList.contains('v106-'+rec.mode))return true;
+    if(rec.mode==='fit'&&
+       (s.classList.contains('v87-long')||s.classList.contains('v96-long')))
+      return true;
+    if(rec.mode==='long'&&
+       (s.classList.contains('v96-fit')||s.classList.contains('v92-fit')))
+      return true;
+    if(rec.mode==='normal'&&
+       (s.classList.contains('v87-long')||s.classList.contains('v96-fit')))
+      return true;
+    if(s.style.getPropertyValue('grid-template-columns')!==rec.grid){
+      stats.lastDev='grid:'+s.style.getPropertyValue('grid-template-columns')+'!='+rec.grid;return true;}
+    if(s.style.getPropertyValue('padding-left')!==rec.padL)return true;
+    if(s.style.getPropertyValue('padding-right')!==rec.padR)return true;
+    return false;
+  }
+  function decide(){
+    stats.runs++;stats.restored=0;
+    try{
+      var seen=new Set();
+      document.querySelectorAll('.solwrap,#solWrap').forEach(function(wrap){
+        var steps=[].slice.call(wrap.querySelectorAll('.steps > .v87-eq'))
+          .filter(function(s){if(seen.has(s))return false;seen.add(s);return true;});
+        if(!steps.length)return;
+        var cap=innerWidth<=370?100:112;
+        var info=steps.map(function(s){
+          var lhs=s.querySelector(':scope > .v87-lhs');
+          var rhs=s.querySelector(':scope > .v87-rhs');
+          var lw=natural(lhs),rw=natural(rhs);
+          var avail=s.clientWidth-34-8;
+          return {s:s,lhs:lhs,rhs:rhs,lw:lw,rw:rw,avail:avail,
+            fit:!!rhs&&lw<=cap+64&&lw+1+20+rw+1<=avail-8};
+        });
+        var aligned=34;
+        info.forEach(function(x){if(x.fit&&x.lw>aligned)aligned=x.lw;});
+        aligned=Math.min(aligned,cap);
+        var alignedN=34;
+        info.forEach(function(x){
+          if(!x.fit&&x.lw<=cap&&x.lw>alignedN)alignedN=x.lw;});
+        alignedN=Math.min(alignedN,cap);
+        info.forEach(function(x){
+          var rec;
+          if(x.fit){
+            var col=Math.max(x.lw+1,
+              Math.min(aligned+1,x.avail-20-(x.rw+1)));
+            col=Math.max(2,Math.ceil(col));
+            rec={mode:'fit',col:col,padL:'34px',padR:'8px',
+              grid:col+'px 20px minmax(0px, 1fr)'};
+          }else if(x.lw>cap-16){
+            rec={mode:'long',col:22,padL:'40px',padR:'12px',
+              grid:'22px minmax(0px, 1fr)'};
+          }else{
+            var colN=Math.max(2,Math.ceil(Math.max(x.lw,alignedN)));
+            rec={mode:'normal',col:colN,padL:'40px',padR:'12px',
+              grid:colN+'px 22px minmax(0px, 1fr)'};
+          }
+          recs.set(x.s,rec);
+          applyRec(x.s,rec);
+          stats[rec.mode]++;
+          if(rec.mode==='fit'){
+            var cutL=x.lhs&&x.lhs.scrollWidth>x.lhs.clientWidth+2;
+            var cutR=x.rhs&&x.rhs.scrollWidth>x.rhs.clientWidth+2;
+            if(cutL||cutR){
+              rec={mode:'long',col:22,padL:'40px',padR:'12px',
+                grid:'22px minmax(0px, 1fr)'};
+              recs.set(x.s,rec);applyRec(x.s,rec);
+              [x.lhs,x.rhs].forEach(function(el){
+                if(el&&el.scrollWidth>el.clientWidth+2)
+                  el.classList.add('v90-scroll');
+              });
+              stats.long++;
+            }
+          }
+        });
+      });
+      document.querySelectorAll(
+        '#solWrap .steps > .tstep,#solWrap .steps > .step'
+      ).forEach(function(step){
+        var bars=[].slice.call(step.querySelectorAll(':scope > .v90-bar'));
+        if(bars.length>1)bars.slice(1).forEach(function(b){
+          b.remove();stats.barsRemoved++;});
+      });
+    }catch(e){stats.errors++;stats.error=String(e&&e.message||e);}
+  }
+  function schedule(ms){
+    if(timer)return; /* lagatar mutations timer reset na karen,
+       warna decide kabhi chalta hi nahi */
+    timer=setTimeout(function(){timer=null;decide();},
+      ms==null?250:ms);
+  }
+  window.__v106Run=decide;
+  var guard=new MutationObserver(function(muts){
+    if(applying)return;
+    var needDecide=false;
+    for(var i=0;i<muts.length;i++){
+      var m=muts[i];
+      if(m.type==='attributes'){
+        var t=m.target;
+        if(t.classList&&t.classList.contains('v87-eq')){
+          var rec=recs.get(t);
+          if(rec&&deviates(t,rec)){if(stats.restored>800){guard.disconnect();stats.guardOff=1;return;}applyRec(t,rec);stats.restored++;}
+          else if(!rec)needDecide=true;
+        }
+      }else if(m.type==='childList'){
+        for(var j=0;j<m.addedNodes.length;j++){
+          var n=m.addedNodes[j];
+          if(n.nodeType!==1)continue;
+          if(n.classList&&(n.classList.contains('v90-bar'))){
+            var host=n.parentElement;
+            if(host&&host.classList.contains('v106-fit')){
+              n.remove();stats.barsRemoved++;
+            }
+            continue;
+          }
+          if(n.classList&&(n.classList.contains('solwrap')||
+             n.classList.contains('steps')||
+             n.classList.contains('qblock')||
+             n.classList.contains('tstep')||
+             n.classList.contains('step')))needDecide=true;
+          else if(n.querySelector&&
+             n.querySelector('.steps > .v87-eq,.solwrap'))needDecide=true;
+        }
+      }
+    }
+    if(needDecide)schedule(250);
+  });
+  function start(){
+    decide();
+    if(document.body)guard.observe(document.body,
+      {childList:true,subtree:true,attributes:true,
+       attributeFilter:['class','style']});
+    [600,1500,2800].forEach(function(ms){setTimeout(decide,ms);});
+  }
+  if(document.readyState==='loading')
+    document.addEventListener('DOMContentLoaded',start);
+  else start();
+  window.addEventListener('resize',function(){schedule(200);});
+  window.addEventListener('orientationchange',
+    function(){schedule(300);});
+  if(document.fonts&&document.fonts.ready)
+    document.fonts.ready.then(function(){schedule(100);});
+  setInterval(function(){
+    var bad=document.querySelector(
+      '#solWrap .steps > .v87-eq:not(.v106-fit):not(.v106-long):not(.v106-normal)');
+    if(bad)schedule(50);
+  },900);
+  document.addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest(
+      '#langUr,#langEn,.qcard,.ex-row,.bk-unit,[data-book],#nextBtn,#prevBtn,button'))
+      schedule(700);
+  },true);
+})();
+</script>
 </body></html>
