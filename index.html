@@ -21971,7 +21971,7 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
   if(window.__v106Vibration)return; window.__v106Vibration=true;
   var stats=window.__v106={runs:0,fit:0,long:0,normal:0,restored:0,
     barsRemoved:0,barsAdded:0,scrollMarked:0,deadRemoved:0,errors:0,
-    owner:'v115',disabledLayers:['v81-align','v81-fit','v85-fit',
+    owner:'v116',disabledLayers:['v81-align','v81-fit','v85-fit',
     'v87-align','v90-scroll','v92','v96','v93-observer','v91-interval',
     'v89-interval','v88-interval','v87-interval','v106-interval']};
   window.__v108=stats;window.__v110=stats;window.__v111=stats;window.__v112=stats;window.__v113=stats;
@@ -22777,6 +22777,103 @@ window.__v115={qProtected:0,qRestored:0,cardsCentred:0};
   /* language/dark toggle par qpage layer card style reset karti
      hai — usi pal dobara centre (style attr subtree nahi dekhte,
      bojh/loop nahi) */
+  new MutationObserver(queue).observe(document.documentElement,
+   {attributes:true,attributeFilter:['class','dir','lang','data-theme']});
+  if(document.body)new MutationObserver(queue).observe(document.body,
+   {attributes:true,attributeFilter:['class','dir','lang','data-theme']});
+ }
+})();
+</script>
+
+<!-- ===== BLOCK ms-v116 =====
+     Unit list centred (book/aakhri-sawal/unit cards, Urdu+English)
+     + Urdu full app Nastaleeq (Mehr pehle, Latin/math waisa hi).
+     Data, formatting, equal column, table nahi badle. -->
+<style id="ms-v116-css">
+/* --- 1) unit list centred, Urdu + English --- */
+.bk-head{justify-content:center!important;text-align:center!important}
+.bk-head>div:not(.bk-mini){flex:0 1 auto!important;text-align:center!important}
+.bk-head h2,.bk-head p{text-align:center!important}
+.continue,.cs-resume{justify-content:center!important}
+.c-body,.cs-body{flex:0 1 auto!important;text-align:center!important}
+.c-label,.c-title,.c-sub,.cs-label,.cs-title,.cs-sub{text-align:center!important}
+.bk-unit{grid-template-columns:36px minmax(0,auto) 14px!important;
+  justify-content:center!important}
+.bk-utxt h3,.bk-utxt p{text-align:center!important;
+  max-width:calc(100vw - 118px)}
+/* --- 2) Urdu full app Nastaleeq --- */
+body.urdu *:not(.katex):not(.katex *):not(.kx):not(.kx *)
+  :not(svg):not(svg *):not(code):not(pre):not(.bk-mini):not(.bk-mini *){
+  font-family:'Mehr Nastaliq Web','MathRoot',system-ui,sans-serif!important}
+html body.urdu .solwrap *:not(.katex):not(.katex *):not(.kx):not(.kx *)
+  :not(svg):not(svg *):not(code):not(pre):not(.bk-mini):not(.bk-mini *),
+html body.urdu .qstem *:not(.katex):not(.katex *):not(.kx):not(.kx *)
+  :not(svg):not(svg *):not(code):not(pre):not(.bk-mini):not(.bk-mini *),
+html body.urdu .steps *:not(.katex):not(.katex *):not(.kx):not(.kx *)
+  :not(svg):not(svg *):not(code):not(pre):not(.bk-mini):not(.bk-mini *),
+html body.urdu table *:not(.katex):not(.katex *):not(.kx):not(.kx *)
+  :not(svg):not(svg *):not(code):not(pre):not(.bk-mini):not(.bk-mini *){
+  font-family:'Mehr Nastaliq Web','MathRoot',Georgia,serif!important}
+/* English mode mein bhi jahan Urdu hai wahan Nastaleeq */
+.ur-txt,.ur-txt *,[dir='rtl']:not(.katex):not(.kx),
+[dir='rtl'] *:not(.katex):not(.katex *):not(.kx):not(.kx *)
+  :not(svg):not(svg *):not(.bk-mini):not(.bk-mini *){
+  font-family:'Mehr Nastaliq Web','MathRoot',system-ui,sans-serif!important}
+.solwrap .ur-txt,.solwrap [dir='rtl'],
+.solwrap [dir='rtl'] *:not(.katex):not(.katex *):not(.kx):not(.kx *){
+  font-family:'Mehr Nastaliq Web','MathRoot',Georgia,serif!important}
+/* Nastaleeq oopar-neeche kat-ti hai agar line-height chhoti ho */
+body.urdu .bk-utxt h3{line-height:1.8!important}
+body.urdu .bk-utxt p{line-height:1.8!important}
+body.urdu .bk-head h2{line-height:1.9!important}
+body.urdu .bk-head p{line-height:1.9!important}
+body.urdu .c-label,body.urdu .cs-label{line-height:1.9!important}
+body.urdu .c-title,body.urdu .cs-title{line-height:1.9!important}
+body.urdu .c-sub,body.urdu .cs-sub{line-height:1.9!important}
+body.urdu .ex-name,body.urdu .ex-count{line-height:1.9!important}
+body.urdu .qpb-title,body.urdu .qpb-sub{line-height:1.9!important}
+body.urdu .mrow,body.urdu .navbtn,body.urdu .fullbtn,
+body.urdu .tabs button,body.urdu .chip{line-height:1.9!important}
+body.urdu h1,body.urdu h2,body.urdu h3{line-height:1.9!important}
+</style>
+<script>
+window.__v116={unitCards:0,headCards:0,lastCards:0};
+(function(){ /* v116: unit list centred (CSS ke saath inline pakka) */
+ var queued=false;
+ function imp(el,prop,val){
+  if(el.style.getPropertyValue(prop)!==val||
+     el.style.getPropertyPriority(prop)!=='important')
+   el.style.setProperty(prop,val,'important');
+ }
+ function scan(){
+  queued=false;
+  try{
+   document.querySelectorAll('.bk-unit').forEach(function(c){
+    imp(c,'justify-content','center');
+    imp(c,'grid-template-columns','36px minmax(0,auto) 14px');
+    var t=c.querySelector('.bk-utxt h3'),p=c.querySelector('.bk-utxt p');
+    if(t)imp(t,'text-align','center');
+    if(p)imp(p,'text-align','center');
+    window.__v116.unitCards++;
+   });
+   document.querySelectorAll('.bk-head').forEach(function(c){
+    imp(c,'justify-content','center');
+    imp(c,'text-align','center');
+    window.__v116.headCards++;
+   });
+   document.querySelectorAll('.continue,.cs-resume').forEach(function(c){
+    imp(c,'justify-content','center');
+    var b=c.querySelector('.c-body,.cs-body');
+    if(b){imp(b,'flex','0 1 auto');imp(b,'text-align','center');}
+    window.__v116.lastCards++;
+   });
+  }catch(e){}
+ }
+ function queue(){if(!queued){queued=true;queueMicrotask(scan);}}
+ scan();
+ if(typeof MutationObserver!=='undefined'){
+  new MutationObserver(queue).observe(document.documentElement,
+   {childList:true,subtree:true});
   new MutationObserver(queue).observe(document.documentElement,
    {attributes:true,attributeFilter:['class','dir','lang','data-theme']});
   if(document.body)new MutationObserver(queue).observe(document.body,
