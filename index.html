@@ -15521,8 +15521,11 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     if(step.querySelector('svg,.figbox,.fig')){
       step.dataset.v94='figure';stats.figureSkip++;return;
     }
-    if(step.querySelector('table.tbl')){
-      step.dataset.v94='table';stats.tableSkip++;return;
+    var _tbls=step.querySelectorAll('table');
+    for(var _ti=0;_ti<_tbls.length;_ti++){
+      if(!_tbls[_ti].closest('.mat,.detmat')){
+        step.dataset.v94='table';stats.tableSkip++;return;
+      }
     }
     var words=englishWords(text);
     var urduWords=(text.match(/[؀-ۿ]{2,}/g)||[]).length;
@@ -22111,4 +22114,9 @@ body #solWrap .steps > .v87-eq.v106-normal{
   },true);
 })();
 </script>
+<!-- ms-v107-table-fix: owner order 2026-12-28 10:47 PKT
+     "Table bnao, kuch aur b hn wo b tbk kro" (Class 10
+     Ex11.2 Q12 X/X2 table aik line mein chipki hui thi).
+     v94 table-skip ab sirf table.tbl nahi, matrix ke ilawa
+     har table par hai. Data nahi badla. -->
 </body></html>
