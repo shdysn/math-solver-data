@@ -9853,8 +9853,9 @@ function normalize(){
       if(cur)before.push(cur/target);
     });
     list.forEach(function(f){
-      if(f.style.getPropertyValue("font-size")!==target+"px")
-        f.style.setProperty("font-size",target+"px","important");
+      var ft=f.closest("sup")?Math.round(target*0.52*100)/100:target;
+      if(f.style.getPropertyValue("font-size")!==ft+"px")
+        f.style.setProperty("font-size",ft+"px","important");
       if(f.style.getPropertyValue("line-height")!=="1.15")
         f.style.setProperty("line-height","1.15","important");
       f.dataset.msFps="1";
@@ -14878,7 +14879,7 @@ html:not(.ms-kx-ready) .solwrap .steps{visibility:hidden!important}
      wala drag page ko — dono takrayen nahi, sawal na badlay. */
   var drag=null;
   document.addEventListener('touchstart',function(e){
-    drag=null;
+    drag=null;return; /* v110: duplicate touch drag band */
     if(!e.touches||e.touches.length!==1)return;
     var step=e.target.closest&&e.target.closest('#solWrap .steps > .tstep,#solWrap .steps > .step,.solwrap .qpart');
     if(!step)return;
@@ -21262,6 +21263,7 @@ body #solWrap.solwrap{background:#fdfdfc!important;border-top:3px solid #e07a1a!
     el._v93raf=requestAnimationFrame(step);
   }
   function attachDrag(el){
+    return; /* v110: duplicate drag band, native scroll hi */
     var startX=0,startY=0,startLeft=0,locked=false,dragging=false,samples=[];
     el.addEventListener('pointerdown',function(e){
       if(e.pointerType==='mouse'&&e.button!==0)return;
@@ -21888,10 +21890,10 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
   if(window.__v106Vibration)return; window.__v106Vibration=true;
   var stats=window.__v106={runs:0,fit:0,long:0,normal:0,restored:0,
     barsRemoved:0,barsAdded:0,scrollMarked:0,deadRemoved:0,errors:0,
-    owner:'v108',disabledLayers:['v81-align','v81-fit','v85-fit',
+    owner:'v110',disabledLayers:['v81-align','v81-fit','v85-fit',
     'v87-align','v90-scroll','v92','v96','v93-observer','v91-interval',
     'v89-interval','v88-interval','v87-interval','v106-interval']};
-  window.__v108=stats;
+  window.__v108=stats;window.__v110=stats;
   var recs=new WeakMap();
   var applying=false, timer=null;
   function natural(el){
@@ -22094,9 +22096,69 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
     });
     if(window.__v93Run)window.__v93Run();
   }
+  /* v110: cont/plain KaTeX equation ko eq-grid mein lao */
+  function kxSplit(step){
+    if(step.classList.contains('v87-eq'))return;
+    if(step.classList.contains('sheet-theory')||
+       step.classList.contains('en-theory')||
+       step.classList.contains('ur-theory')||
+       step.classList.contains('tnote')||
+       step.classList.contains('parthead')||
+       step.classList.contains('qhead'))return;
+    if(step.querySelector('table,svg,.figbox,.ans'))return;
+    var kx=step.querySelector(':scope > .kx');
+    if(!kx)return;
+    var rest='';
+    step.childNodes.forEach(function(n){
+      if(n!==kx)rest+=n.textContent||'';});
+    if(rest.replace(/\s+/g,'').length>2)return;
+    var nodes=[];
+    kx.querySelectorAll('.katex-html > .base').forEach(function(b){
+      [].slice.call(b.childNodes).forEach(function(n){nodes.push(n);});
+    });
+    var idx=-1;
+    for(var i=0;i<nodes.length;i++){
+      var n=nodes[i];
+      if(n.nodeType===1&&n.classList.contains('mrel')&&
+         n.textContent.trim()==='='){idx=i;break;}
+    }
+    if(idx<=0)return;
+    var lhsText=nodes.slice(0,idx).map(function(n){
+      return n.textContent;}).join('').replace(/\s+/g,' ').trim();
+    if(!lhsText||lhsText.length>64)return;
+    function wrap(list){
+      var span=document.createElement('span');span.className='kx';
+      var k=document.createElement('span');k.className='katex';
+      var h=document.createElement('span');h.className='katex-html';
+      h.setAttribute('aria-hidden','true');
+      var base=document.createElement('span');base.className='base';
+      list.forEach(function(n){base.appendChild(n);});
+      h.appendChild(base);k.appendChild(h);span.appendChild(k);
+      return span;
+    }
+    var lhs=document.createElement('span');
+    lhs.className='v87-lhs';lhs.dataset.kx='1';
+    lhs.appendChild(wrap(nodes.slice(0,idx)));
+    var eq=document.createElement('span');
+    eq.className='v87-eqs';eq.textContent='=';
+    var rhs=document.createElement('span');
+    rhs.className='v87-rhs';rhs.dataset.kx='1';
+    rhs.appendChild(wrap(nodes.slice(idx+1)));
+    step.textContent='';
+    step.appendChild(lhs);step.appendChild(eq);step.appendChild(rhs);
+    step.classList.remove('cont','sheet-split','v85-split',
+      'lhs-label-step','expr-repeat-step');
+    step.classList.add('v87-eq');
+    step.dataset.v87='1';step.dataset.v110split='1';
+    stats.v110split=(stats.v110split||0)+1;
+  }
   function decide(){
     stats.runs++;stats.restored=0;
     try{
+      document.querySelectorAll(
+        '#solWrap .steps > .tstep,#solWrap .steps > .step,'+
+        '.solwrap .steps > .tstep,.solwrap .steps > .step'
+      ).forEach(kxSplit);
       var seen=new Set();
       document.querySelectorAll('.solwrap,#solWrap').forEach(function(wrap){
         var steps=[].slice.call(wrap.querySelectorAll('.steps > .v87-eq'))
@@ -22111,27 +22173,26 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
           return {s:s,lhs:lhs,rhs:rhs,lw:lw,rw:rw,avail:avail,
             fit:!!rhs&&lw<=cap+64&&lw+1+20+rw+1<=avail-8};
         });
-        var aligned=34;
-        info.forEach(function(x){if(x.fit&&x.lw>aligned)aligned=x.lw;});
-        aligned=Math.min(aligned,cap);
-        var alignedN=34;
+        /* v110: poori solution ka aik hi equal column */
+        var colAll=34;
         info.forEach(function(x){
-          if(!x.fit&&x.lw<=cap&&x.lw>alignedN)alignedN=x.lw;});
-        alignedN=Math.min(alignedN,cap);
+          if(x.lw<=cap&&x.lw>colAll)colAll=x.lw;});
+        colAll=Math.min(Math.ceil(colAll)+1,cap+1);
         info.forEach(function(x){
           var rec;
-          if(x.fit){
-            var col=Math.max(x.lw+1,
-              Math.min(aligned+1,x.avail-20-(x.rw+1)));
-            col=Math.max(2,Math.ceil(col));
-            rec={mode:'fit',col:col,padL:'16px',padR:'8px',
-              grid:col+'px 20px minmax(0px, 1fr)'};
-          }else if(x.lw>x.avail*0.72){
+          if(x.lw>x.avail*0.72){
             rec={mode:'long',col:22,padL:'16px',padR:'12px',
               grid:'22px minmax(0px, 1fr)'};
+          }else if(x.lw<=cap&&x.rhs&&
+                   colAll+22+(x.rw+1)<=x.avail-8){
+            rec={mode:'fit',col:colAll,padL:'16px',padR:'12px',
+              grid:colAll+'px 22px minmax(0px, 1fr)'};
+          }else if(x.lw<=cap){
+            rec={mode:'normal',col:colAll,padL:'16px',padR:'12px',
+              grid:colAll+'px 22px minmax(0px, 1fr)'};
           }else{
             var colN=Math.max(2,Math.ceil(Math.min(
-              Math.max(x.lw,alignedN),x.avail-22-70)));
+              x.lw,x.avail-22-70)));
             rec={mode:'normal',col:colN,padL:'16px',padR:'12px',
               grid:colN+'px 22px minmax(0px, 1fr)'};
           }
@@ -22142,9 +22203,8 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
             var cutL=x.lhs&&x.lhs.scrollWidth>x.lhs.clientWidth+2;
             var cutR=x.rhs&&x.rhs.scrollWidth>x.rhs.clientWidth+2;
             if(cutL||cutR){
-              var colC=Math.max(2,Math.ceil(Math.min(x.lw,x.avail-22-70)));
-              rec={mode:'normal',col:colC,padL:'16px',padR:'12px',
-                grid:colC+'px 22px minmax(0px, 1fr)'};
+              rec={mode:'normal',col:colAll,padL:'16px',padR:'12px',
+                grid:colAll+'px 22px minmax(0px, 1fr)'};
               recs.set(x.s,rec);applyRec(x.s,rec);
               [x.lhs,x.rhs].forEach(function(el){
                 if(el&&el.scrollWidth>el.clientWidth+2)
@@ -22338,4 +22398,29 @@ body .solwrap .katex .sqrt .hide-tail svg path{
   centre(); if(document.fonts&&document.fonts.load)document.fonts.load('16px MathRoot','√'); setTimeout(centre,300); setTimeout(centre,1200);
 })();
 </script>
+<!-- ms-v110-equal-column: owner order 2026-12-28 12:53 PKT
+     "Eauqtions column mn eqaul ni hoti, agy pechy hn"
+     (Class 10 Ex2.3 Q7 screenshot). Poori solution mein
+     equal ka aik hi column: fit/normal dono mein wohi
+     column, wohi 22px equal jagah, wohi padding. Pehle
+     fit column har step ki RHS width par badal jata tha.
+     v109 sheet centred barqarar, data nahi badla. -->
+<style id="ms-v110-equal-column-style">
+/* Power: sup ke andar fraction wali power chhoti aur oopar
+   (owner Class 11 Ex13.1 Q2(ii) "power brhi likhi nzr ati h").
+   Purani parat sup:has(>.frac) ko 100%/122% deti thi. */
+body #solWrap sup:has(> .frac),body .solwrap sup:has(> .frac),
+body #solWrap .frac sup:has(> .frac),
+body .solwrap .frac sup:has(> .frac),
+body .qbar sup:has(> .frac){
+  font-size:.62em!important;line-height:0!important;
+  vertical-align:super!important}
+/* Horizontal vibration: lambi line par sirf native scroll,
+   duplicate drag band (JS mein), pan dono simt khulay. */
+body #solWrap .v90-scroll.v93-on,body #solWrap .kx-scroll.v93-on,
+body .solwrap .qpart.v90-scroll.v93-on{
+  touch-action:pan-x pan-y!important;
+  overscroll-behavior-x:contain!important;
+  overscroll-behavior-y:auto!important}
+</style>
 </body></html>
