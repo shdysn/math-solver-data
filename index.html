@@ -19295,7 +19295,9 @@ body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important
     nodes.forEach(function(n){if(n.nodeType===3)eqCount+=(n.nodeValue.match(/=/g)||[]).length;});
     if(eqCount<2)return 0;
     var _txt=step.textContent||""; /* v75 split guard */
-    if(/[,;:]/.test(_txt))return 0;
+    if(/[,;:،]/.test(_txt))return 0;
+    if(/\bA:\s/.test(_txt)&&/\b[B-D]:\s/.test(_txt))return 0;
+    var _eqP=_txt.split("=");if(_eqP.length>2&&/[\u0600-\u06FF]/.test(_eqP[1]))return 0;
     if(((_txt.match(/[A-Za-z]{3,}/g)||[]).length)>=3)return 0;
     var segments=[[]],seen=0;
     nodes.forEach(function(n){
@@ -20093,7 +20095,10 @@ body.ms-sheet-c10u1 .solnav .fab-menu{
     var orMatch=t.match(/\s+(or|یا)\s+/);
     var eq=(t.match(/=/g)||[]).length;
     if(eq<2)return 0;
-    if(/[,;:]/.test(t)&&!orMatch)return 0;
+    if(/[,;:،]/.test(t)&&!orMatch)return 0;
+    if(/\bA:\s/.test(t)&&/\b[B-D]:\s/.test(t))return 0;
+    if(/ اور /.test(t))return 0;
+    var _eqP2=t.split("=");if(_eqP2.length>2&&/[\u0600-\u06FF]/.test(_eqP2[1])&&!orMatch)return 0;
     if(words(t)>=7&&!orMatch)return 0;
     var walker=document.createTreeWalker(s,NodeFilter.SHOW_TEXT);
     var seenEq=0,node=null,idx=-1,kind=null,n;
@@ -20629,22 +20634,27 @@ body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!impo
     function at(pos,kind){var m=map[pos];return m?{node:m.node,idx:m.idx,kind:kind}:null;}
     var ri=flat.indexOf("\u2235");
     if(ri>0)return at(ri,"reason");
+    var opt=null,optRe=/\s+([B-D]):\s+/g,optM;
+    while((optM=optRe.exec(flat))){if(optM.index>0&&/(^|\s)[A-C]:\s/.test(flat.slice(0,optM.index))){opt=optM;break;}}
+    if(opt&&(flat.match(/\b[A-D]:\s/g)||[]).length>=2)return at(opt.index+1,"option");
     var om=flat.match(/\s+(or|\u06CC\u0627)\s+/);
+    if(!om){var am=flat.match(/\s+اور\s+/);if(am&&flat.slice(0,am.index).indexOf("=")>-1&&/^\s*[A-Za-z\u0600-\u06FF][A-Za-z0-9_\']*\s*=/.test(flat.slice(am.index+am[0].length)))om=am;}
     if(om&&om.index>0)return at(om.index+om[0].length,"or");
     var seenEq=0,seenComma=false,depth=0;
     for(var j=0;j<flat.length;j++){
       if("{[(".indexOf(flat[j])>-1)depth++;
       if("}])".indexOf(flat[j])>-1&&depth>0)depth--;
-      if(flat[j]===","&&depth===0){
+      if((flat[j]===","||flat[j]==="،")&&depth===0){
         seenComma=true;
         var rest=flat.slice(j+1);
-        if(/^\s*[A-Za-z\u0600-\u06FF][A-Za-z0-9_']*(\([^)]*\)|\[[^\]]*\])?\s*=/.test(rest)&&seenEq>=1)
+        if(/^\s*(?:[A-Za-z\u0600-\u06FF][A-Za-z0-9_']*\s+){0,2}[A-Za-z\u0600-\u06FF][A-Za-z0-9_']*(\([^)]*\)|\[[^\]]*\])?\s*=/.test(rest)&&seenEq>=1)
           return at(j+1,"comma");
       }
       if(flat[j]==="="){
         seenEq++;
         if(seenEq===2){
           if(seenComma)return null;
+          if(/[\u0600-\u06FF]/.test(flat.slice(flat.indexOf("=")+1,j)))return null;
           return at(j,"chain");
         }
       }
@@ -20679,7 +20689,7 @@ body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!impo
     d.className="tstep cont sheet-split v85-split";
     if(sp.kind==="reason")d.classList.add("sheet-theory");
     d.appendChild(frag);
-    d.innerHTML=d.innerHTML.replace(/^[\s,;]+/,"");
+    d.innerHTML=d.innerHTML.replace(/^[\s,;،]+/,"");
     if(lhs&&txt(d).charAt(0)==="="){
       var f2=document.createDocumentFragment();
       lhs.forEach(function(x){f2.appendChild(x);});
@@ -20688,7 +20698,7 @@ body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!impo
     }
     (function(){var w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT),last=null,nn;
       while(nn=w.nextNode())if(nn.nodeValue.trim())last=nn;
-      if(last)last.nodeValue=last.nodeValue.replace(/[\s,;]+$/,"");})();
+      if(last)last.nodeValue=last.nodeValue.replace(/[\s,;،]+$/,"");})();
     s.parentNode.insertBefore(d,s.nextSibling);
     if(sp.kind==="chain")stats.chainSplit++;
     else if(sp.kind==="comma")stats.commaSplit++;
@@ -20714,7 +20724,7 @@ body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!impo
       var line=document.createElement("span");
       line.className="v85-line";
       line.appendChild(frag);
-      line.innerHTML=line.innerHTML.replace(/^[\s,;]+/,"");
+      line.innerHTML=line.innerHTML.replace(/^[\s,;،]+/,"");
       a.appendChild(line);
       did++;stats.ansSplit++;
     }
@@ -21971,7 +21981,7 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
   if(window.__v106Vibration)return; window.__v106Vibration=true;
   var stats=window.__v106={runs:0,fit:0,long:0,normal:0,restored:0,
     barsRemoved:0,barsAdded:0,scrollMarked:0,deadRemoved:0,errors:0,
-    owner:'v116',disabledLayers:['v81-align','v81-fit','v85-fit',
+    owner:'v117',disabledLayers:['v81-align','v81-fit','v85-fit',
     'v87-align','v90-scroll','v92','v96','v93-observer','v91-interval',
     'v89-interval','v88-interval','v87-interval','v106-interval']};
   window.__v108=stats;window.__v110=stats;window.__v111=stats;window.__v112=stats;window.__v113=stats;
@@ -22866,6 +22876,143 @@ window.__v116={unitCards:0,headCards:0,lastCards:0};
     var b=c.querySelector('.c-body,.cs-body');
     if(b){imp(b,'flex','0 1 auto');imp(b,'text-align','center');}
     window.__v116.lastCards++;
+   });
+  }catch(e){}
+ }
+ function queue(){if(!queued){queued=true;queueMicrotask(scan);}}
+ scan();
+ if(typeof MutationObserver!=='undefined'){
+  new MutationObserver(queue).observe(document.documentElement,
+   {childList:true,subtree:true});
+  new MutationObserver(queue).observe(document.documentElement,
+   {attributes:true,attributeFilter:['class','dir','lang','data-theme']});
+  if(document.body)new MutationObserver(queue).observe(document.body,
+   {attributes:true,attributeFilter:['class','dir','lang','data-theme']});
+ }
+})();
+</script>
+
+<!-- ===== BLOCK ms-v117 =====
+     List data side par: Urdu right, English left (book/aakhri-
+     sawal/unit cards + sawal list header/cards). Centred wali
+     v115/v116 tartib is se badli. Solution, equal column,
+     table, Nastaleeq nahi badle. -->
+<style id="ms-v117-css">
+/* --- Urdu: right side --- */
+body.urdu .bk-head{justify-content:flex-start!important;text-align:right!important}
+body.urdu .bk-head>div:not(.bk-mini){flex:1 1 auto!important;text-align:right!important}
+body.urdu .bk-head h2,body.urdu .bk-head p{text-align:right!important}
+body.urdu .continue,body.urdu .cs-resume{justify-content:flex-start!important}
+body.urdu .c-body,body.urdu .cs-body{flex:1 1 auto!important;text-align:right!important}
+body.urdu .c-label,body.urdu .c-title,body.urdu .c-sub,
+body.urdu .cs-label,body.urdu .cs-title,body.urdu .cs-sub{text-align:right!important}
+body.urdu .bk-unit{grid-template-columns:36px minmax(0,1fr) 14px!important;
+  justify-content:normal!important}
+body.urdu .bk-utxt h3,body.urdu .bk-utxt p{text-align:right!important}
+body.urdu .qpage-head{text-align:right!important}
+body.urdu .qpage-title{justify-content:flex-start!important}
+body.urdu .qpage-sub{text-align:right!important}
+body.urdu .alp-bar{justify-content:flex-start!important}
+body.urdu .qcard{justify-content:flex-start!important}
+body.urdu .qcard>.qpb-mid{flex:1 1 auto!important;text-align:right!important;
+  align-items:flex-start!important}
+body.urdu .qpb-title,body.urdu .qpb-sub{text-align:right!important}
+/* --- English: left side --- */
+body:not(.urdu) .bk-head{justify-content:flex-start!important;text-align:left!important}
+body:not(.urdu) .bk-head>div:not(.bk-mini){flex:1 1 auto!important;text-align:left!important}
+body:not(.urdu) .bk-head h2,body:not(.urdu) .bk-head p{text-align:left!important}
+body:not(.urdu) .continue,body:not(.urdu) .cs-resume{justify-content:flex-start!important}
+body:not(.urdu) .c-body,body:not(.urdu) .cs-body{flex:1 1 auto!important;text-align:left!important}
+body:not(.urdu) .c-label,body:not(.urdu) .c-title,body:not(.urdu) .c-sub,
+body:not(.urdu) .cs-label,body:not(.urdu) .cs-title,body:not(.urdu) .cs-sub{text-align:left!important}
+body:not(.urdu) .bk-unit{grid-template-columns:36px minmax(0,1fr) 14px!important;
+  justify-content:normal!important}
+body:not(.urdu) .bk-utxt h3,body:not(.urdu) .bk-utxt p{text-align:left!important}
+body:not(.urdu) .qpage-head{text-align:left!important}
+body:not(.urdu) .qpage-title{justify-content:flex-start!important}
+body:not(.urdu) .qpage-sub{text-align:left!important}
+body:not(.urdu) .alp-bar{justify-content:flex-start!important}
+body:not(.urdu) .qcard{justify-content:flex-start!important}
+body:not(.urdu) .qcard>.qpb-mid{flex:1 1 auto!important;text-align:left!important;
+  align-items:flex-start!important}
+body:not(.urdu) .qpb-title,body:not(.urdu) .qpb-sub{text-align:left!important}
+/* Urdu label + inequality: seedha LTR jazeera, nishan ulta nahi */
+.tstep.v117-ineq{direction:ltr!important;text-align:center!important;
+  display:flex!important;flex-direction:row!important;
+  justify-content:center!important;align-items:center!important;gap:6px}
+.tstep.v117-ineq .v117-ineq-ur{font-family:'Mehr Nastaliq Web','MathRoot',serif!important}
+.tstep.v117-ineq .v117-ineq-math{font-family:'MathRoot',Georgia,serif!important;
+  direction:ltr;unicode-bidi:isolate}
+</style>
+<script>
+window.__v117={unitCards:0,headCards:0,lastCards:0,qCards:0,ineq:0,side:''};
+(function(){ /* v117: Urdu right, English left (inline pakka) */
+ var queued=false;
+ function imp(el,prop,val){
+  if(el.style.getPropertyValue(prop)!==val||
+     el.style.getPropertyPriority(prop)!=='important')
+   el.style.setProperty(prop,val,'important');
+ }
+ function scan(){
+  queued=false;
+  try{
+   var side=(document.body&&document.body.classList.contains('urdu'))
+     ?'right':'left';
+   window.__v117.side=side;
+   document.querySelectorAll('.bk-unit').forEach(function(c){
+    imp(c,'justify-content','normal');
+    imp(c,'grid-template-columns','36px minmax(0,1fr) 14px');
+    var t=c.querySelector('.bk-utxt h3'),p=c.querySelector('.bk-utxt p');
+    if(t)imp(t,'text-align',side);
+    if(p)imp(p,'text-align',side);
+    window.__v117.unitCards++;
+   });
+   document.querySelectorAll('.bk-head').forEach(function(c){
+    imp(c,'justify-content','flex-start');
+    imp(c,'text-align',side);
+    var d=c.querySelector(':scope > div:not(.bk-mini)');
+    if(d){imp(d,'flex','1 1 auto');imp(d,'text-align',side);}
+    var h=c.querySelector('h2'),p=c.querySelector('p');
+    if(h)imp(h,'text-align',side);
+    if(p)imp(p,'text-align',side);
+    window.__v117.headCards++;
+   });
+   document.querySelectorAll('.continue,.cs-resume').forEach(function(c){
+    imp(c,'justify-content','flex-start');
+    var b=c.querySelector('.c-body,.cs-body');
+    if(b){imp(b,'flex','1 1 auto');imp(b,'text-align',side);}
+    window.__v117.lastCards++;
+   });
+   document.querySelectorAll('.qcard').forEach(function(c){
+    imp(c,'justify-content','flex-start');
+    var mid=c.querySelector(':scope > .qpb-mid');
+    if(mid){
+     imp(mid,'flex','1 1 auto');
+     imp(mid,'text-align',side);
+     imp(mid,'align-items','flex-start');
+     var t=mid.querySelector('.qpb-title'),
+         sub=mid.querySelector('.qpb-sub');
+     if(t)imp(t,'text-align',side);
+     if(sub)imp(sub,'text-align',side);
+    }
+    window.__v117.qCards++;
+   });
+   /* "farq kunanda > 0" jaisi akeli Urdu label inequality:
+      RTL mein nishan ulta aur 0 alag taraf chala jata tha.
+      Seedha LTR jazeera: label, phir nishan, phir number. */
+   document.querySelectorAll('.steps > .tstep').forEach(function(c){
+    if(c.dataset.v117ineq)return;
+    var t=(c.textContent||'').replace(/\s+/g,' ').trim();
+    var m=t.match(/^([\u0600-\u06FF ]+?)\s*([<>])\s*([0-9]+)$/);
+    if(!m)return;
+    c.dataset.v117ineq='1';
+    c.classList.add('v117-ineq');
+    c.classList.remove('v87-eq','v94-mixed','cont','sheet-split',
+      'v85-split','lhs-label-step');
+    c.innerHTML='<span class="v117-ineq-ur" dir="rtl">'+m[1].trim()+
+      '</span> <span class="v117-ineq-math" dir="ltr">'+
+      (m[2]==='>'?'&gt;':'&lt;')+' '+m[3]+'</span>';
+    window.__v117.ineq++;
    });
   }catch(e){}
  }
