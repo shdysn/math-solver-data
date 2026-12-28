@@ -23239,4 +23239,141 @@ window.__v119={owner:'sample-space-table',tables:0,cells:0};
  }
 })();
 </script>
+
+<!-- ===== BLOCK ms-v120 =====
+     Set table shakl, baqi bhi (owner 2026-12-28 23:32 PKT
+     screenshot Class 10 Mashq 12.1 Q6 (iii)(c) Urdu,
+     "Y b ho skta h?" / "Kr du, baqi b dekh lo").
+     C = {(1,1),(1,3),...} 18 joron wali lambi line scroll
+     hoti thi. Ab har aisi poori-step set line table hai:
+     joron wali set (6 ya zyada joray, ya lambay naam walay
+     4 joray) aur lambi element set (7 ya zyada, lambai 32+)
+     — Class 9 aur 10, English aur Urdu dono. Pehla number
+     aik jaisa ho aur har row barabar ho to wahi tartib
+     (C 6x3, A x A 4x4, S (H/T) 2x6), warna barabar tukron
+     mein rows. Tamam joray/element maujood, kuch remove
+     nahi, data nahi badla. v119 sample space (36 joray)
+     waisa hi, aik hi nizam v118 barqarar. -->
+<style id="ms-v120-css">
+.steps > .tstep.v120-set-step{
+ display:block!important;text-align:center!important;
+ overflow:visible!important;white-space:normal!important;
+}
+.v120-set{display:block;width:100%;margin:2px auto;
+ text-align:center;direction:ltr}
+.v120-set-head{font-weight:700;margin:0 0 6px;text-align:center}
+table.v120-set-table{
+ width:100%!important;margin:0 auto!important;
+ border-collapse:collapse!important;table-layout:fixed!important;
+ direction:ltr!important}
+table.v120-set-table td{
+ border:1px solid #b9c6d8!important;padding:5px 1px!important;
+ text-align:center!important;font-size:14px!important;
+ line-height:1.35!important;white-space:nowrap!important;
+ background:#f7faff!important;color:inherit!important}
+</style>
+<script>
+window.__v120={owner:'set-table',tables:0,cells:0};
+(function(){ /* v120: set table shakl, baqi bhi */
+ var queued=false;
+ function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;')
+   .replace(/>/g,'&gt;');}
+ function chunkCols(n,minC,maxC){
+  var best=minC,bestScore=1e9;
+  for(var c=minC;c<=maxC;c++){
+   var rows=Math.ceil(n/c); if(rows<2)continue;
+   var score=(rows*c-n)*2+rows;
+   if(score<bestScore){bestScore=score;best=c;}
+  }
+  return best;
+ }
+ function rowsOf(cells,cols){
+  var rows=[];
+  for(var i=0;i<cells.length;i+=cols)rows.push(cells.slice(i,i+cols));
+  return rows;
+ }
+ function scan(){
+  queued=false;
+  try{
+   document.querySelectorAll('.steps > .tstep').forEach(function(c){
+    if(c.dataset.v120set||c.dataset.v119sample)return;
+    if(c.querySelector('table'))return;
+    var t=(c.textContent||'').replace(/​/g,'')
+      .replace(/\s+/g,' ').trim();
+    var m=t.match(/^(?:(.{1,25}?)\s*=\s*)?\{([^{}]*)\}[.,]?$/);
+    if(!m)return;
+    var label=(m[1]||'').trim(), inside=m[2];
+    if(label&&!/^[A-Za-z0-9 ×∪∩؀-ۿ]+$/.test(label))return;
+    var cells=null,cols=0,maxW=360;
+    if(inside.indexOf('(')>=0){
+     var pairs=[],re=/\(\s*([^(),،]{1,12}?)\s*[,،]\s*([^(),،]{1,12}?)\s*\)/g,pm;
+     while((pm=re.exec(inside))!==null)
+      pairs.push([pm[1].trim(),pm[2].trim()]);
+     if(!(pairs.length>=6||(pairs.length>=4&&t.length>=55)))return;
+     var rest=inside.replace(/\(\s*[^(),،]{1,12}?\s*[,،]\s*[^(),،]{1,12}?\s*\)/g,'')
+                    .replace(/[,،\s]/g,'');
+     if(rest)return;
+     var sep=inside.indexOf('،')>=0?'، ': ', ';
+     cells=pairs.map(function(p){return '('+p[0]+sep+p[1]+')';});
+     /* pehla number aik jaisa + har row barabar = wahi tartib */
+     var groups=[],byFirst={};
+     pairs.forEach(function(p,i){
+      if(!byFirst[p[0]]){byFirst[p[0]]=[];groups.push(byFirst[p[0]]);}
+      byFirst[p[0]].push(cells[i]);
+     });
+     var uniform=groups.length>=2&&groups[0].length>=3&&
+       groups[0].length<=6&&
+       groups.every(function(g){return g.length===groups[0].length;});
+     var longCell=cells.some(function(x){return x.length>10;});
+     if(uniform&&!longCell){cols=groups[0].length;cells=null;
+      var grouped=groups;}
+     else cols=longCell?2:chunkCols(cells.length,3,6);
+     maxW=longCell?340:Math.min(360,cols*62);
+     var rows=uniform&&!longCell?grouped:rowsOf(cells,cols);
+    }else{
+     var els=inside.split(',').map(function(x){return x.trim();})
+                   .filter(function(x){return x;});
+     if(!(els.length>=7&&t.length>=32))return;
+     if(els.some(function(x){return x.length>6||
+       /[^A-Za-z0-9]/.test(x);}))return;
+     cells=els; cols=chunkCols(cells.length,4,6);
+     maxW=Math.min(360,cols*58);
+     var rows=rowsOf(cells,cols);
+    }
+    var total=rows.reduce(function(a,r){return a+r.length;},0);
+    var html='<div class="v120-set" dir="ltr" style="max-width:'+
+      maxW+'px">';
+    if(label)html+='<div class="v120-set-head" dir="auto">'+
+      esc(label)+' =</div>';
+    html+='<table class="v120-set-table"><tbody>';
+    rows.forEach(function(r){
+     html+='<tr>';
+     r.forEach(function(x){html+='<td>'+esc(x)+'</td>';});
+     html+='</tr>';
+    });
+    html+='</tbody></table></div>';
+    c.dataset.v120set='1';
+    c.classList.add('v120-set-step');
+    c.classList.remove('v87-eq','v94-mixed','cont','sheet-split',
+      'v85-split','lhs-label-step','v106-fit','v106-long',
+      'v106-normal','v96-fit','v92-fit','v90-scroll','v93-on',
+      'v90-more-r','v90-more-l','ur-theory','v94-theory',
+      'sheet-theory','sheet-theory-ur','ms-let','kx-scroll');
+    c.removeAttribute('style');
+    c.innerHTML=html;
+    var nx=c.nextElementSibling;
+    if(nx&&nx.classList&&nx.classList.contains('v90-bar'))nx.remove();
+    window.__v120.tables++;
+    window.__v120.cells+=total;
+   });
+  }catch(e){}
+ }
+ function queue(){if(!queued){queued=true;queueMicrotask(scan);}}
+ scan();
+ if(typeof MutationObserver!=='undefined'){
+  new MutationObserver(queue).observe(document.documentElement,
+   {childList:true,subtree:true});
+ }
+})();
+</script>
 </body></html>
