@@ -21981,7 +21981,7 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
   if(window.__v106Vibration)return; window.__v106Vibration=true;
   var stats=window.__v106={runs:0,fit:0,long:0,normal:0,restored:0,
     barsRemoved:0,barsAdded:0,scrollMarked:0,deadRemoved:0,errors:0,
-    owner:'v117',disabledLayers:['v81-align','v81-fit','v85-fit',
+    owner:'v118',disabledLayers:['v81-align','v81-fit','v85-fit',
     'v87-align','v90-scroll','v92','v96','v93-observer','v91-interval',
     'v89-interval','v88-interval','v87-interval','v106-interval']};
   window.__v108=stats;window.__v110=stats;window.__v111=stats;window.__v112=stats;window.__v113=stats;
@@ -22567,7 +22567,7 @@ window.__v112Susti={pdfDelayMs:10000,poll99Ms:1000,
 <script>
 window.__v113Deep={paginateCache:48,searchDebounceMs:120,qAlwaysShow:true,
   htmlFullStored:false,fontsHookOnce:true,qRestored:0};
-(function(){ /* v113: strip par Q hamesha show, foran */
+(function(){ return; /* v118 band: aik hi nizam, malik v118 hai */ /* v113: strip par Q hamesha show, foran */
  var last='';
  function fixQ(){
   var where=document.querySelector('#stripThin .where');
@@ -22723,7 +22723,7 @@ body:not(.urdu) .qpage-title h2{font-size:21px!important;line-height:1.3!importa
 </style>
 <script>
 window.__v115={qProtected:0,qRestored:0,cardsCentred:0};
-(function(){ /* v115: Q vibration band + list centred/top compact */
+(function(){ return; /* v118 band: aik hi nizam, malik v118 hai */ /* v115: Q vibration band + list centred/top compact */
  var queued=false;
  function keep(el){
   if(el&&!el.hasAttribute('data-keep-q')){
@@ -22848,7 +22848,7 @@ body.urdu h1,body.urdu h2,body.urdu h3{line-height:1.9!important}
 </style>
 <script>
 window.__v116={unitCards:0,headCards:0,lastCards:0};
-(function(){ /* v116: unit list centred (CSS ke saath inline pakka) */
+(function(){ return; /* v118 band: aik hi nizam, malik v118 hai */ /* v116: unit list centred (CSS ke saath inline pakka) */
  var queued=false;
  function imp(el,prop,val){
   if(el.style.getPropertyValue(prop)!==val||
@@ -22946,7 +22946,7 @@ body:not(.urdu) .qpb-title,body:not(.urdu) .qpb-sub{text-align:left!important}
 </style>
 <script>
 window.__v117={unitCards:0,headCards:0,lastCards:0,qCards:0,ineq:0,side:''};
-(function(){ /* v117: Urdu right, English left (inline pakka) */
+(function(){ return; /* v118 band: aik hi nizam, malik v118 hai */ /* v117: Urdu right, English left (inline pakka) */
  var queued=false;
  function imp(el,prop,val){
   if(el.style.getPropertyValue(prop)!==val||
@@ -23021,6 +23021,133 @@ window.__v117={unitCards:0,headCards:0,lastCards:0,qCards:0,ineq:0,side:''};
  if(typeof MutationObserver!=='undefined'){
   new MutationObserver(queue).observe(document.documentElement,
    {childList:true,subtree:true});
+  new MutationObserver(queue).observe(document.documentElement,
+   {attributes:true,attributeFilter:['class','dir','lang','data-theme']});
+  if(document.body)new MutationObserver(queue).observe(document.body,
+   {attributes:true,attributeFilter:['class','dir','lang','data-theme']});
+ }
+})();
+</script>
+
+<!-- ===== BLOCK ms-v118 =====
+     Aik hi nizam (owner 2026-12-28 "Aik hi nzam rkh du"):
+     v113/v115/v116/v117 ki JS band, list side + Q + Urdu
+     inequality ka aik hi malik ye block hai. Urdu right,
+     English left, math apni LTR jagah. Equation malik v108,
+     table/Let/font v114 waisay hi. Data nahi badla. -->
+<style id="ms-v118-css">
+/* sawal list header: centred nahi, side par */
+body.urdu .qpage-head{text-align:right!important}
+body.urdu .qpage-title{justify-content:flex-start!important}
+body.urdu .qpage-sub{text-align:right!important}
+body.urdu .alp-bar{justify-content:flex-start!important}
+body:not(.urdu) .qpage-head{text-align:left!important}
+body:not(.urdu) .qpage-title{justify-content:flex-start!important}
+body:not(.urdu) .qpage-sub{text-align:left!important}
+body:not(.urdu) .alp-bar{justify-content:flex-start!important}
+</style>
+<script>
+window.__v118={owner:'list+q+ineq',side:'',scans:0,qRestored:0,
+ qProtected:0,ineq:0,disabled:['v113-q','v115-centre','v116-centre',
+ 'v117-side']};
+(function(){ /* v118: aik hi nizam — list side + Q + ineq */
+ var queued=false;
+ function imp(el,prop,val){
+  if(el.style.getPropertyValue(prop)!==val||
+     el.style.getPropertyPriority(prop)!=='important')
+   el.style.setProperty(prop,val,'important');
+ }
+ function keep(el){
+  if(el&&!el.hasAttribute('data-keep-q')){
+   el.setAttribute('data-keep-q','1');window.__v118.qProtected++;
+  }
+ }
+ function fixQ(){
+  var where=document.querySelector('#stripThin .where');
+  if(!where)return;
+  keep(document.getElementById('stripThin'));keep(where);
+  var cur=where.querySelector('.cur');
+  if(cur){
+   var t=cur.textContent;
+   if(/^\s*\d/.test(t)){
+    cur.textContent=t.replace(/^(\s*)(\d)/,'$1Q$2');
+    window.__v118.qRestored++;
+   }
+  }else{
+   var w=where.textContent;
+   var fixed=w.replace(/·\s*(\d+)(\s*\(|\s*$)/,'· Q$1$2');
+   if(fixed!==w){where.textContent=fixed;window.__v118.qRestored++;}
+  }
+ }
+ function scan(){
+  queued=false;window.__v118.scans++;
+  try{
+   fixQ();
+   var side=(document.body&&document.body.classList.contains('urdu'))
+     ?'right':'left';
+   window.__v118.side=side;
+   document.querySelectorAll('.bk-unit').forEach(function(c){
+    imp(c,'justify-content','normal');
+    imp(c,'grid-template-columns','36px minmax(0,1fr) 14px');
+    var t=c.querySelector('.bk-utxt h3'),p=c.querySelector('.bk-utxt p');
+    if(t)imp(t,'text-align',side);
+    if(p)imp(p,'text-align',side);
+   });
+   document.querySelectorAll('.bk-head').forEach(function(c){
+    imp(c,'justify-content','flex-start');
+    imp(c,'text-align',side);
+    var d=c.querySelector(':scope > div:not(.bk-mini)');
+    if(d){imp(d,'flex','1 1 auto');imp(d,'text-align',side);}
+    var h=c.querySelector('h2'),p=c.querySelector('p');
+    if(h)imp(h,'text-align',side);
+    if(p)imp(p,'text-align',side);
+   });
+   document.querySelectorAll('.continue,.cs-resume').forEach(function(c){
+    imp(c,'justify-content','flex-start');
+    var b=c.querySelector('.c-body,.cs-body');
+    if(b){imp(b,'flex','1 1 auto');imp(b,'text-align',side);}
+   });
+   document.querySelectorAll('.qcard').forEach(function(c){
+    keep(c);
+    imp(c,'justify-content','flex-start');
+    imp(c,'min-height','68px');
+    imp(c,'padding','7px 12px');
+    imp(c,'gap','12px');
+    var mid=c.querySelector(':scope > .qpb-mid');
+    if(mid){
+     imp(mid,'flex','1 1 auto');
+     imp(mid,'text-align',side);
+     imp(mid,'align-items','flex-start');
+     var t=mid.querySelector('.qpb-title'),
+         sub=mid.querySelector('.qpb-sub');
+     if(t)imp(t,'text-align',side);
+     if(sub)imp(sub,'text-align',side);
+    }
+   });
+   document.querySelectorAll('.qgrid,.qpb-list').forEach(function(g){
+    imp(g,'gap','7px');
+   });
+   document.querySelectorAll('.steps > .tstep').forEach(function(c){
+    if(c.dataset.v117ineq)return;
+    var t=(c.textContent||'').replace(/\s+/g,' ').trim();
+    var m=t.match(/^([\u0600-\u06FF ]+?)\s*([<>])\s*([0-9]+)$/);
+    if(!m)return;
+    c.dataset.v117ineq='1';
+    c.classList.add('v117-ineq');
+    c.classList.remove('v87-eq','v94-mixed','cont','sheet-split',
+      'v85-split','lhs-label-step');
+    c.innerHTML='<span class="v117-ineq-ur" dir="rtl">'+m[1].trim()+
+      '</span> <span class="v117-ineq-math" dir="ltr">'+
+      (m[2]==='>'?'&gt;':'&lt;')+' '+m[3]+'</span>';
+    window.__v118.ineq++;
+   });
+  }catch(e){}
+ }
+ function queue(){if(!queued){queued=true;queueMicrotask(scan);}}
+ scan();
+ if(typeof MutationObserver!=='undefined'){
+  new MutationObserver(queue).observe(document.documentElement,
+   {childList:true,subtree:true,characterData:true});
   new MutationObserver(queue).observe(document.documentElement,
    {attributes:true,attributeFilter:['class','dir','lang','data-theme']});
   if(document.body)new MutationObserver(queue).observe(document.body,
