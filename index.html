@@ -4683,9 +4683,9 @@ function fitTables(root){
    tb.style.width=tableW+'px';tb.style.marginLeft='auto';tb.style.marginRight='auto';
    tb.style.fontSize=fs+'px';chosen=fs;
    tb.querySelectorAll('.m,.mathunit').forEach(function(m){m.style.fontSize=(fs*17.5/15)+'px'});
-   var ok=true;
-   tb.querySelectorAll('td,th').forEach(function(cell){if(tblCellBad(cell))ok=false});
-   if(ok)break;
+    /* v113 deep: tblCellBad wala har-cell naap band — aik hi
+       size (15) hai, natija istemal hi nahi hota tha. */
+    break;
   }
   tb.querySelectorAll('td,th').forEach(function(cell){
    var fs=chosen,guard=0;
@@ -4723,14 +4723,10 @@ function fitMathLines(root){
   /* v90: block font auto-small OFF, font normal. */
   ffReset(box);box.classList.remove('framewrap');
  });
- /* Aakhri jaanch: block/table/sqrt fit ke baad koi equation
-    phir bahir gayi ho to usay dobara frame mein lao. */
- root.querySelectorAll('.mathunit,.frac,.sqrt,.disp,.m').forEach(function(el){
-  var par=el.parentElement;
-  if(par&&par.closest&&par.closest('.mathunit,.frac,.sqrt'))return;
-  var box=ffFrame(el);
-  if(box&&!ffFits(el,box))ffFitMathUnit(el);
- });
+  /* v113 deep: aakhri rect-recheck band — auto-small v90 se
+     band hai, ffFitMathUnit sirf reset karta hai jo oopar ho
+     chuka; har descendant ka rect parhna khaalis layout thrash
+     tha, shakl par koi asar nahi. */
  /* font chhota honay ke baad sqrt sign naye size ke mutabiq */
  if(window.__fitStats.shrunk&&window.fitSqrt){try{fitSqrt(root)}catch(e){}}
 }
@@ -4810,7 +4806,7 @@ function unitName(u){return chapterName(u)}
 function unitLabel(no){return __urUI()?('یونٹ نمبر '+no):('Unit '+no)}
 function $(id){return document.getElementById(id)}
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsSet(k,v){try{if(localStorage.getItem(k)!==v)localStorage.setItem(k,v)}catch(e){}} /* v113 deep */
 /* Class + subject aware state. Local files/prefs are scoped per class+subject. */
 var CLS=(function(){var v=lsGet('ms_class');return (v==='9'||v==='10'||v==='11'||v==='12')?v:'10'})();window.CLS=CLS;
 var SUBJ=lsGet('ms_subject_'+CLS)||'mathematics';
@@ -5002,25 +4998,33 @@ function parseCsvText(text){
  var s=String(text==null?'':text);
  if(s.charCodeAt(0)===0xFEFF)s=s.slice(1);
  var rows=[],row=[],field='',inQ=false,i=0,n=s.length;
- while(i<n){
+  while(i<n){
   var ch=s.charAt(i);
   if(inQ){
    if(ch==='"'){
     if(s.charAt(i+1)==='"'){field+='"';i+=2;continue}
     inQ=false;i++;continue;
    }
-   field+=ch;i++;continue;
+   /* v113 deep: quoted tukra aik slice mein, harf-ba-harf nahi */
+   var jq=s.indexOf('"',i);if(jq<0)jq=n;
+   field+=s.slice(i,jq);i=jq;continue;
   }
   if(ch==='"'){
    if(field===''){inQ=true;i++;continue}
    field+='"';i++;continue;
   }
-  if(ch===','){row.push(field);field='';i++;continue}
+   if(ch===','){row.push(field);field='';i++;continue}
   if(ch==='\r'||ch==='\n'){
    if(ch==='\r'&&s.charAt(i+1)==='\n')i+=2;else i++;
    row.push(field);field='';rows.push(row);row=[];continue;
   }
-  field+=ch;i++;
+  /* v113 deep: plain tukra agle khaas harf tak aik slice */
+  var jp=n,cands=[s.indexOf(',',i),s.indexOf('"',i),
+    s.indexOf('\r',i),s.indexOf('\n',i)];
+  for(var ci2=0;ci2<cands.length;ci2++)
+   if(cands[ci2]>=0&&cands[ci2]<jp)jp=cands[ci2];
+  if(jp<=i)jp=i+1;
+  field+=s.slice(i,jp);i=jp;
  }
  if(field.length||row.length){row.push(field);rows.push(row)}
  return rows;
@@ -5053,7 +5057,8 @@ function csvToUnits(text){
    gm[gkey]=g;
   }else if(!g.label&&row[4]){g.label=row[4]}
   var item={title:row[7],sub:row[8],html:row[9],subUr:row[11],htmlUr:row[12]};
-  if(row[10]!=='')item.htmlFull=row[10];
+   /* v113 deep: htmlFull (row[10]) store band — render/PDF/
+      search kahin nahi parhta, per class ~2MB heap fazool tha. */
   g.items.push({order:__csvNum(row[6],g.items.length),idx:g.items.length,item:item});
  }
  unitList.forEach(function(u){
@@ -5079,7 +5084,13 @@ function csvToUnits(text){
 function secs(ui,kind){return (UNITS&&UNITS[ui]&&UNITS[ui][kind])||[]}
 function unitIdxByNo(no){for(var i=0;i<UNITS.length;i++){if(String(UNITS[i].no)===String(no))return i}return -1}
 function unitCounts(u){var ex=0,exr=0;(u.examples||[]).forEach(function(s){ex+=(s.items||[]).length});(u.exercises||[]).forEach(function(s){exr+=(s.items||[]).length});return {ex:ex,exer:exr,total:ex+exr}}
-function totals(){var a=0,b=0;UNITS.forEach(function(u){var c=unitCounts(u);a+=c.ex;b+=c.exer});return {ex:a,exer:b,total:a+b}}
+var __totalsCache={u:null,v:null};
+function totals(){ /* v113 deep: UNITS wohi ho to gintee cache se */
+ if(__totalsCache.u===UNITS&&__totalsCache.v)return __totalsCache.v;
+ var a=0,b=0;UNITS.forEach(function(u){var c=unitCounts(u);a+=c.ex;b+=c.exer});
+ __totalsCache={u:UNITS,v:{ex:a,exer:b,total:a+b}};
+ return __totalsCache.v;
+}
 
 /* ---------- theme + dark mode ---------- */
 function applyTheme(){
@@ -5169,7 +5180,11 @@ function runFixes(root){
   if(window.fitSqrt)window.fitSqrt(root);
   if(window.fitWide)window.fitWide(root);
   if(window.fitMathLines)window.fitMathLines(root);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){try{if(root.isConnected){if(window.fitTables)window.fitTables(root);if(window.fitMathLines)window.fitMathLines(root)}}catch(e){}});
+  if(document.fonts&&document.fonts.ready&&!window.__v113FontsHook){
+   window.__v113FontsHook=true; /* v113 deep: har render par naya callback nahi */
+   document.fonts.ready.then(function(){try{var pg=document.getElementById('page');
+    if(pg){if(window.fitTables)window.fitTables(pg);if(window.fitMathLines)window.fitMathLines(pg)}}catch(e){}});
+  }
  }catch(e){}
 }
 function setPage(html){
@@ -5204,7 +5219,27 @@ function __pSplit(html){
  if(last<html.length&&html.slice(last).trim())return null;
  return blocks;
 }
+var __paginateCache=(typeof Map!=='undefined')?new Map():null;
+window.__paginateCacheStats={hits:0,misses:0,size:0};
 function paginateItem(html){
+ /* v113 deep: cache — wohi html dobara paginate/parse nahi */
+ if(__paginateCache&&typeof html==='string'&&html.length>200){
+  var hit=__paginateCache.get(html);
+  if(hit){window.__paginateCacheStats.hits++;
+   __paginateCache.delete(html);__paginateCache.set(html,hit);
+   return hit;}
+  window.__paginateCacheStats.misses++;
+ }
+ var out=__paginateItemRaw(html);
+ if(__paginateCache&&typeof html==='string'&&html.length>200){
+  __paginateCache.set(html,out);
+  while(__paginateCache.size>48)
+   __paginateCache.delete(__paginateCache.keys().next().value);
+  window.__paginateCacheStats.size=__paginateCache.size;
+ }
+ return out;
+}
+function __paginateItemRaw(html){
  var single={pages:[{html:html,label:''}],labels:[],multi:false};
  if(!html||typeof html!=='string')return single;
  var blocks=__pSplit(html);
@@ -5644,12 +5679,17 @@ function doSearch(){
    if(!seen[k]){seen[k]=1;hits.push({rec:s.rec,label:placeName(s.rec)});if(hits.length>=9)break}
   }
  }
- currentHits=hits;
- if(!hits.length){box.innerHTML='<div class="nores">No match — try “4.1 q8” or “unit 7”.</div>'}
- else{
-  var h='';hits.forEach(function(x,idx){h+='<button type="button" data-hit="'+idx+'">'+esc(x.label)+'  ›</button>'});
-  box.innerHTML=h;if(window.__fixCaretPower)window.__fixCaretPower(box);if(window.__fixQuestionDirection)window.__fixQuestionDirection(box);
- }
+  currentHits=hits;
+  /* v113 deep: wohi natija ho to innerHTML dobara nahi banta */
+  var __sig=q+'|'+hits.map(function(x){return x.label}).join('|');
+  if(box.__v113sig!==__sig||!box.children.length){
+   box.__v113sig=__sig;
+   if(!hits.length){box.innerHTML='<div class="nores">No match — try “4.1 q8” or “unit 7”.</div>'}
+   else{
+    var h='';hits.forEach(function(x,idx){h+='<button type="button" data-hit="'+idx+'">'+esc(x.label)+'  ›</button>'});
+    box.innerHTML=h;if(window.__fixCaretPower)window.__fixCaretPower(box);if(window.__fixQuestionDirection)window.__fixQuestionDirection(box);
+   }
+  }
  box.classList.add('open');
  if(direct&&direct.strict){
   searchTimer=setTimeout(function(){if(norm($('topSearch').value)===q)pickResult(direct)},650);
@@ -5844,9 +5884,14 @@ function wire(){
 
  $('searchBtn').addEventListener('click',function(e){e.stopPropagation();toggleSearchOverlay()});
  $('searchWrap').addEventListener('click',function(e){e.stopPropagation();closeTheme()});
- $('topSearch').addEventListener('input',doSearch);
+ $('topSearch').addEventListener('input',function(){
+  /* v113 deep: har harf par poora scan nahi, 120ms debounce */
+  clearTimeout(window.__searchDebT);
+  window.__searchDebT=setTimeout(doSearch,120);
+ });
  $('topSearch').addEventListener('keydown',function(e){
-  if(e.key==='Enter'){e.preventDefault();if(currentHits.length)pickResult(currentHits[0].rec)}
+  if(e.key==='Enter'){e.preventDefault();clearTimeout(window.__searchDebT);doSearch();
+   if(currentHits.length)pickResult(currentHits[0].rec)}
   else if(e.key==='Escape'){if(document.body.classList.contains('search-open'))closeSearchOverlay();else{this.value='';closeSearch();this.blur()}}
  });
  $('searchResults').addEventListener('click',function(e){
@@ -9583,7 +9628,7 @@ body.urdu .ex-name,body.urdu .ex-tile .t-label{font-size:16px!important;line-hei
     reports:0,dark:false,lastReport:''};
   window.__prof=stats;
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
-  function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function lsSet(k,v){try{if(localStorage.getItem(k)!==v)localStorage.setItem(k,v)}catch(e){}} /* v113 deep */
   function ur(){return document.body.classList.contains('urdu')}
   /* 7) saved dark foran laagu — safed flash nahi */
   if(lsGet('ms_dark')==='1'){document.body.classList.add('dark');
@@ -11578,7 +11623,7 @@ try{
   window.__msReport=stats;
 
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
-  function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function lsSet(k,v){try{if(localStorage.getItem(k)!==v)localStorage.setItem(k,v)}catch(e){}} /* v113 deep */
   function ur(){return !!(document.body&&document.body.classList&&
     document.body.classList.contains('urdu'))}
   function isPlaceholder(){
@@ -15699,7 +15744,7 @@ window.addEventListener("resize",rerun);
   var pendingTap=null,pendingObserver=null,pendingTimer=null;
 
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
-  function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  function lsSet(k,v){try{if(localStorage.getItem(k)!==v)localStorage.setItem(k,v);}catch(e){}} /* v113 deep */
   function keyOf(c,s){return String(c)+"|"+String(s==null?"":s).trim().toLowerCase();}
   function curKey(){
     var c=String(window.CLS||"10"),s="mathematics";
@@ -16081,6 +16126,7 @@ window.addEventListener("resize",rerun);
     var o={};
     for(var c=0;c<9;c++)o[HEADER[c]]=row.vals[c]||"";
     for(var f=9;f<13;f++){
+      if(f===10){o[HEADER[f]]="";continue;} /* v113 deep: htmlFull nahi */
       var off=row.offs?row.offs[f-9]:null;
       o[HEADER[f]]=off?unquote(ds.src.slice(off[0],off[1])):"";
     }
@@ -16944,7 +16990,7 @@ body.urdu .bk-head p{min-height:25.35px!important}
   }
   function px(v){return Math.round(v*10)/10+"px";}
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
-  function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function lsSet(k,v){try{if(localStorage.getItem(k)!==v)localStorage.setItem(k,v)}catch(e){}} /* v113 deep */
 
   /* Mini book: wahi final inline shakl jo mini-book patch
      rAF par lagata tha — ab microtask mein, paint se pehle.
@@ -18027,11 +18073,10 @@ function slashPass(root){
     list.push(el);});
   /* andar wala pehle, phir bahir wala (slash bacha ho to woh) */
   list.sort(function(a,b){return depthOf(b)-depthOf(a);});
-  var seen=[];
+  var seen=(typeof Set!=='undefined')?new Set():null; /* v113 deep */
   list.forEach(function(el){
     if(!document.contains(el))return;
-    if(seen.indexOf(el)>=0)return;
-    seen.push(el);
+    if(seen){if(seen.has(el))return;seen.add(el);}
     try{processContainer(el);}catch(e){
       if(window.console)console.warn('lff',e);}
   });
@@ -20242,7 +20287,7 @@ body.ms-sheet-c10u1 .solnav .fab-menu{
     var where=document.querySelector("#stripThin .where");
     if(where&&where.dataset.msStrip!==where.textContent){
       var w=where.textContent;
-      var fixed=w.replace(/·\s*(\d+)\s*(\(|$)/,"· Q$1 $2");
+      var fixed=w.replace(/·\s*(\d+)(\s*\(|\s*$)/,"· Q$1$2"); /* v113 Q hamesha */
       if(fixed!==w){where.textContent=fixed;stats.stripFix++;}
       where.dataset.msStrip=where.textContent;
     }
@@ -20314,6 +20359,7 @@ body.ms-sheet-c10u1 .solnav .fab-menu{
         "|"+w.querySelectorAll(".sheet-theory,.en-theory,.ur-theory").length+
         "|"+w.textContent.slice(0,80);}
       var sig=wrap?sigOf(wrap):"";
+      if(wrap){try{labelsBack(wrap);}catch(e){}} /* v113 Q hamesha show, sig/throw se pehle */
       if(wrap&&wrap.getAttribute("data-v81-sig")!==sig){
         eqSpacing(wrap);
         var guard=0;
@@ -21925,10 +21971,10 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
   if(window.__v106Vibration)return; window.__v106Vibration=true;
   var stats=window.__v106={runs:0,fit:0,long:0,normal:0,restored:0,
     barsRemoved:0,barsAdded:0,scrollMarked:0,deadRemoved:0,errors:0,
-    owner:'v112',disabledLayers:['v81-align','v81-fit','v85-fit',
+    owner:'v113',disabledLayers:['v81-align','v81-fit','v85-fit',
     'v87-align','v90-scroll','v92','v96','v93-observer','v91-interval',
     'v89-interval','v88-interval','v87-interval','v106-interval']};
-  window.__v108=stats;window.__v110=stats;window.__v111=stats;window.__v112=stats;
+  window.__v108=stats;window.__v110=stats;window.__v111=stats;window.__v112=stats;window.__v113=stats;
   var recs=new WeakMap();
   var applying=false, timer=null;
   function natural(el){
@@ -22490,5 +22536,42 @@ body #solWrap [data-lff-clear],body .solwrap [data-lff-clear]{
 window.__v112Susti={pdfDelayMs:10000,poll99Ms:1000,
   poll100Ms:1000,poll101Ms:1500,poll102Ms:1500,
   backstopsMs:[2000,2500,3000]};
+</script>
+<!-- ms-v113-deep: owner order 2026-12-28 14:31 PKT
+     "Ye b kr du" (Ember deep report 17 kharabiyan).
+     Lagaye: fitMathLines rect-recheck band, fitTables fazool
+     har-cell naap band, fonts.ready aik hook, paginate cache
+     (48), htmlFull store band (item + PDF rows), CSV parse
+     tukra-jump, search debounce 120ms + wohi natija dobara
+     nahi, localStorage wohi qeemat dobara write nahi, totals
+     cache, slashPass Set. Formatting/design/equal column/
+     table shakl/vibration/data bilkul nahi badle.
+     Na-lagaye flag: DATA eviction (loading atakne ka khatra),
+     !important hatana, native chunk/decrypt (build ka kaam),
+     fmt per-char slice (notation khatra), purana code delete
+     (NEVER REMOVE). -->
+<style id="ms-v113-q-css">
+/* v113: strip par Q+number ka rang strip jaisa, halka nahi */
+#stripThin .where .cur{color:inherit!important}
+</style>
+<script>
+window.__v113Deep={paginateCache:48,searchDebounceMs:120,qAlwaysShow:true,
+  htmlFullStored:false,fontsHookOnce:true,qRestored:0};
+(function(){ /* v113: strip par Q hamesha show, foran */
+ var last='';
+ function fixQ(){
+  var where=document.querySelector('#stripThin .where');
+  if(!where)return;
+  var w=where.textContent;
+  if(w===last)return;
+  var fixed=w.replace(/·\s*(\d+)(\s*\(|\s*$)/,'· Q$1$2');
+  if(fixed!==w){where.textContent=fixed;window.__v113Deep.qRestored++;last=fixed;}
+  else last=w;
+ }
+ fixQ();
+ if(typeof MutationObserver!=='undefined')
+  new MutationObserver(function(){queueMicrotask(fixQ);})
+   .observe(document.documentElement,{childList:true,subtree:true});
+})();
 </script>
 </body></html>
