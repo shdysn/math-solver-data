@@ -22107,7 +22107,7 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
           var lhs=s.querySelector(':scope > .v87-lhs');
           var rhs=s.querySelector(':scope > .v87-rhs');
           var lw=natural(lhs),rw=natural(rhs);
-          var avail=s.clientWidth-34-8;
+          var avail=s.clientWidth-16-8;
           return {s:s,lhs:lhs,rhs:rhs,lw:lw,rw:rw,avail:avail,
             fit:!!rhs&&lw<=cap+64&&lw+1+20+rw+1<=avail-8};
         });
@@ -22124,14 +22124,15 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
             var col=Math.max(x.lw+1,
               Math.min(aligned+1,x.avail-20-(x.rw+1)));
             col=Math.max(2,Math.ceil(col));
-            rec={mode:'fit',col:col,padL:'34px',padR:'8px',
+            rec={mode:'fit',col:col,padL:'16px',padR:'8px',
               grid:col+'px 20px minmax(0px, 1fr)'};
-          }else if(x.lw>cap-16){
-            rec={mode:'long',col:22,padL:'40px',padR:'12px',
+          }else if(x.lw>x.avail*0.72){
+            rec={mode:'long',col:22,padL:'16px',padR:'12px',
               grid:'22px minmax(0px, 1fr)'};
           }else{
-            var colN=Math.max(2,Math.ceil(Math.max(x.lw,alignedN)));
-            rec={mode:'normal',col:colN,padL:'40px',padR:'12px',
+            var colN=Math.max(2,Math.ceil(Math.min(
+              Math.max(x.lw,alignedN),x.avail-22-70)));
+            rec={mode:'normal',col:colN,padL:'16px',padR:'12px',
               grid:colN+'px 22px minmax(0px, 1fr)'};
           }
           recs.set(x.s,rec);
@@ -22141,8 +22142,9 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
             var cutL=x.lhs&&x.lhs.scrollWidth>x.lhs.clientWidth+2;
             var cutR=x.rhs&&x.rhs.scrollWidth>x.rhs.clientWidth+2;
             if(cutL||cutR){
-              rec={mode:'long',col:22,padL:'40px',padR:'12px',
-                grid:'22px minmax(0px, 1fr)'};
+              var colC=Math.max(2,Math.ceil(Math.min(x.lw,x.avail-22-70)));
+              rec={mode:'normal',col:colC,padL:'16px',padR:'12px',
+                grid:colC+'px 22px minmax(0px, 1fr)'};
               recs.set(x.s,rec);applyRec(x.s,rec);
               [x.lhs,x.rhs].forEach(function(el){
                 if(el&&el.scrollWidth>el.clientWidth+2)
@@ -22238,4 +22240,102 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
      v96, v93 observer, aur v87/v88/v89/v91/v106 intervals.
      Content layers barqarar: chain/sheet split, KaTeX v89/v94,
      power v88, theory, v93 drag sahulat. Data nahi badla. -->
+<!-- ms-v109-sheet-centre: owner order 2026-12-28 12:16 PKT
+     "Ye aik trf ja rhi h, is ko centred kro thorhi brhao".
+     Sheet centred, dono kinare barabar, thodi chaudi.
+     Gutter wali right padding solution par nahi lagegi,
+     theory/step ka left hashiya kam, dono taraf barabar.
+     v108 aik formatting owner barqarar, data nahi badla. -->
+<style id="ms-v109-sheet-centre-style">
+body.on-solution .content,body.ms-sheet-c10u1 .content{
+  padding-left:6px!important;padding-right:6px!important;
+  box-sizing:border-box!important}
+body.on-solution .page,body.ms-sheet-c10u1 .page{
+  padding-left:0!important;padding-right:0!important;
+  box-sizing:border-box!important}
+body .solcard{width:100%!important;max-width:100%!important;
+  margin-left:auto!important;margin-right:auto!important;
+  box-sizing:border-box!important}
+body #solWrap.solwrap{width:100%!important;max-width:100%!important;
+  margin-left:auto!important;margin-right:auto!important;
+  padding:12px 8px 16px 8px!important;box-sizing:border-box!important}
+body #solWrap .steps > .sheet-theory,
+body #solWrap .steps > .en-theory,
+body #solWrap .steps > .ur-theory,
+body #solWrap .steps > .tnote,
+body.urdu #solWrap .steps > .sheet-theory-ur{
+  margin:8px 8px!important}
+body #solWrap .steps > .tstep.v87-eq,
+body #solWrap .steps > .step.v87-eq{
+  padding:6px 12px 8px 16px!important}
+body #solWrap .steps > .parthead{
+  padding:12px 16px 6px 16px!important}
+body #solWrap .steps > .tstep:not(.v87-eq):not(.sheet-theory):not(.en-theory):not(.ur-theory):not(.tnote),
+body #solWrap .steps > .step:not(.v87-eq):not(.sheet-theory):not(.en-theory):not(.ur-theory):not(.tnote){
+  padding:10px 12px 10px 16px!important}
+body #solWrap .qbar{margin-left:0!important;margin-right:0!important}
+/* Conjugate bar: KaTeX apni line khud banata hai, purani CSS
+   .overline/[class*=overline] par border-top bhi laga deti thi,
+   is liye aik bar teen lakeerein ban jata tha (Q5 v double bar
+   book p21 se verify: sirf do lakeerein). KaTeX ke andar extra
+   border band, asal .over wali bar waisi hi. */
+body #solWrap .katex .overline,body #solWrap .katex [class*="overline"],
+body .solwrap .katex .overline,body .solwrap .katex [class*="overline"]{
+  border-top:none!important;padding-top:0!important}
+/* Table: jagah khaali ho to table poori chaudi, font saaf
+   (owner Ex2.1 Q5i "itni jagah khali h table phr b khrab h") */
+body #solWrap table:not(.mat table):not(.detmat table){
+  width:100%!important;max-width:100%!important;
+  margin-left:auto!important;margin-right:auto!important;
+  font-size:15px!important}
+body #solWrap table:not(.mat table):not(.detmat table) td,
+body #solWrap table:not(.mat table):not(.detmat table) th{
+  padding:6px 8px!important}
+body #solWrap .tblwrap,body #solWrap .lf-tblwrap,
+body #solWrap .v90-tblscroll{width:100%!important;max-width:100%!important}
+/* Jzr: plain √ par MathRoot font pakka, KaTeX sqrt sign mota
+   taake jzr saaf nazar aaye (owner Ex2.1 Q4ii) */
+body #solWrap .root-sign,body .solwrap .root-sign{
+  font-family:'MathRoot',Georgia,serif!important;
+  font-size:1.15em!important;font-style:normal!important}
+body #solWrap .katex .sqrt .hide-tail svg path,
+body .solwrap .katex .sqrt .hide-tail svg path{
+  stroke:currentColor;stroke-width:16}
+</style>
+<script>
+(function(){
+  "use strict";
+  if(window.__v109Centre)return; window.__v109Centre=true;
+  /* Gutter JS content par inline right padding 48px laga deta
+     hai; solution sheet par dono kinare barabar 6px rakho.
+     Sirf tab likho jab farq ho, taake observer na jage. */
+  function centre(){
+    if(!document.getElementById('solWrap'))return;
+    var el=document.getElementById('content');
+    if(el){
+      if(el.style.getPropertyValue('padding-left')!=='6px')
+        el.style.setProperty('padding-left','6px','important');
+      if(el.style.getPropertyValue('padding-right')!=='6px')
+        el.style.setProperty('padding-right','6px','important');
+    }
+    var pg=document.getElementById('page');
+    if(pg){
+      if(pg.style.getPropertyValue('padding-left')!=='0px')
+        pg.style.setProperty('padding-left','0px','important');
+      if(pg.style.getPropertyValue('padding-right')!=='0px')
+        pg.style.setProperty('padding-right','0px','important');
+    }
+  }
+  var timer=null;
+  function queue(){
+    if(timer)return;
+    timer=setTimeout(function(){timer=null;centre();},40);
+  }
+  new MutationObserver(queue).observe(document.body,
+    {childList:true,subtree:true,attributes:true,
+     attributeFilter:['class']});
+  window.addEventListener('resize',queue);
+  centre(); if(document.fonts&&document.fonts.load)document.fonts.load('16px MathRoot','√'); setTimeout(centre,300); setTimeout(centre,1200);
+})();
+</script>
 </body></html>
