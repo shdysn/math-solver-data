@@ -21971,7 +21971,7 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
   if(window.__v106Vibration)return; window.__v106Vibration=true;
   var stats=window.__v106={runs:0,fit:0,long:0,normal:0,restored:0,
     barsRemoved:0,barsAdded:0,scrollMarked:0,deadRemoved:0,errors:0,
-    owner:'v114',disabledLayers:['v81-align','v81-fit','v85-fit',
+    owner:'v115',disabledLayers:['v81-align','v81-fit','v85-fit',
     'v87-align','v90-scroll','v92','v96','v93-observer','v91-interval',
     'v89-interval','v88-interval','v87-interval','v106-interval']};
   window.__v108=stats;window.__v110=stats;window.__v111=stats;window.__v112=stats;window.__v113=stats;
@@ -22690,6 +22690,98 @@ window.__v114={tblFixed:0,letFixed:0,fontPx:16};
  if(typeof MutationObserver!=='undefined')
   new MutationObserver(queue)
    .observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
+<!-- ===== BLOCK ms-v115 =====
+     Q number vibration band (strip/qcard Q mehfooz, purani
+     qSeries se ladai khatam), sawal list centred + top compact.
+     Data, formatting, equal column, table nahi badle. -->
+<style id="ms-v115-css">
+.qpage-head{margin:0 0 2px!important;text-align:center}
+.qpage-back{padding:5px 12px!important;min-height:32px!important}
+.qpage-title{justify-content:center!important;align-items:center!important;
+  margin:6px 2px 2px!important;gap:8px!important}
+.qpage-title h2{font-size:23px!important;line-height:1.55!important}
+body:not(.urdu) .qpage-title h2{font-size:21px!important;line-height:1.3!important}
+.qpage-sub{text-align:center!important;margin:0 2px 2px!important;
+  line-height:1.7!important}
+.alp-bar{justify-content:center!important;margin:6px 0 2px!important}
+.qpb-stats{margin:8px 0!important}
+.qpb-stats div{padding:6px 8px 5px!important}
+.page:has(.qpage-head){padding-top:8px!important}
+</style>
+<script>
+window.__v115={qProtected:0,qRestored:0,cardsCentred:0};
+(function(){ /* v115: Q vibration band + list centred/top compact */
+ var queued=false;
+ function keep(el){
+  if(el&&!el.hasAttribute('data-keep-q')){
+   el.setAttribute('data-keep-q','1');window.__v115.qProtected++;
+  }
+ }
+ function imp(el,prop,val){
+  if(el.style.getPropertyValue(prop)!==val||
+     el.style.getPropertyPriority(prop)!=='important')
+   el.style.setProperty(prop,val,'important');
+ }
+ function fixQ(){
+  var where=document.querySelector('#stripThin .where');
+  if(!where)return;
+  keep(document.getElementById('stripThin'));keep(where);
+  var cur=where.querySelector('.cur');
+  if(cur){
+   var t=cur.textContent;
+   if(/^\s*\d/.test(t)){
+    cur.textContent=t.replace(/^(\s*)(\d)/,'$1Q$2');
+    window.__v115.qRestored++;
+   }
+  }else{
+   var w=where.textContent;
+   var fixed=w.replace(/·\s*(\d+)(\s*\(|\s*$)/,'· Q$1$2');
+   if(fixed!==w){where.textContent=fixed;window.__v115.qRestored++;}
+  }
+ }
+ function centreList(){
+  document.querySelectorAll('.qcard').forEach(function(c){
+   keep(c);
+   imp(c,'justify-content','center');
+   imp(c,'min-height','68px');
+   imp(c,'padding','7px 12px');
+   imp(c,'gap','12px');
+   var mid=c.querySelector(':scope > .qpb-mid');
+   if(mid){
+    imp(mid,'flex','0 1 auto');
+    imp(mid,'text-align','center');
+    imp(mid,'align-items','center');
+    var t=mid.querySelector('.qpb-title'),sub=mid.querySelector('.qpb-sub');
+    if(t)imp(t,'text-align','center');
+    if(sub)imp(sub,'text-align','center');
+   }
+   window.__v115.cardsCentred++;
+  });
+  document.querySelectorAll('.qgrid,.qpb-list').forEach(function(g){
+   imp(g,'gap','7px');
+  });
+ }
+ function scan(){
+  queued=false;
+  try{fixQ();}catch(e){}
+  try{centreList();}catch(e){}
+ }
+ function queue(){if(!queued){queued=true;queueMicrotask(scan);}}
+ scan();
+ if(typeof MutationObserver!=='undefined'){
+  new MutationObserver(queue).observe(document.documentElement,
+   {childList:true,subtree:true,characterData:true});
+  /* language/dark toggle par qpage layer card style reset karti
+     hai — usi pal dobara centre (style attr subtree nahi dekhte,
+     bojh/loop nahi) */
+  new MutationObserver(queue).observe(document.documentElement,
+   {attributes:true,attributeFilter:['class','dir','lang','data-theme']});
+  if(document.body)new MutationObserver(queue).observe(document.body,
+   {attributes:true,attributeFilter:['class','dir','lang','data-theme']});
+ }
 })();
 </script>
 </body></html>
