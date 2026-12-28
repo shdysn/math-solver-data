@@ -23155,4 +23155,88 @@ window.__v118={owner:'list+q+ineq',side:'',scans:0,qRestored:0,
  }
 })();
 </script>
+
+<!-- ===== BLOCK ms-v119 =====
+     Sample space table shakl (owner 2026-12-28 23:19 PKT
+     screenshot Class 10 Mashq 12.1 Q11 Urdu, "Sample space
+     ko table ki shkl mn likhi ja skti h?" / "Is ko kr du").
+     S = {(1,1),...,(6,6)} lambi line scroll hoti thi.
+     Ab har aisi sample-space step (Class 10 Ex 12.1 Q6/Q11,
+     Ex 12.2 Q4/Q5/Q7, EN+UR) saaf table hai: pehla number
+     row, doosra column, tamam 36 joray maujood, kuch remove
+     nahi, data nahi badla. Aik hi nizam v118 waisa hi. -->
+<style id="ms-v119-css">
+.steps > .tstep.v119-sample-step{
+ display:block!important;text-align:center!important;
+ overflow:visible!important;white-space:normal!important;
+}
+.v119-sample{display:block;width:100%;max-width:360px;
+ margin:2px auto;text-align:center;direction:ltr}
+.v119-sample-head{font-weight:700;margin:0 0 6px;text-align:center}
+table.v119-sample-table{
+ width:100%!important;max-width:360px!important;margin:0 auto!important;
+ border-collapse:collapse!important;table-layout:fixed!important;
+ direction:ltr!important}
+table.v119-sample-table td{
+ border:1px solid #b9c6d8!important;padding:5px 1px!important;
+ text-align:center!important;font-size:14px!important;
+ line-height:1.35!important;white-space:nowrap!important;
+ background:#f7faff!important;color:inherit!important}
+</style>
+<script>
+window.__v119={owner:'sample-space-table',tables:0,cells:0};
+(function(){ /* v119: sample space table shakl */
+ var queued=false;
+ function scan(){
+  queued=false;
+  try{
+   document.querySelectorAll('.steps > .tstep').forEach(function(c){
+    if(c.dataset.v119sample)return;
+    if(c.querySelector('table'))return;
+    var t=(c.textContent||'').replace(/\s+/g,' ').trim();
+    var m=t.match(/^S\s*=\s*\{(.*)\}$/);
+    if(!m)return;
+    var pairs=[],re=/\(\s*(\d+)\s*,\s*(\d+)\s*\)/g,pm;
+    while((pm=re.exec(m[1]))!==null)pairs.push([pm[1],pm[2]]);
+    if(pairs.length<12)return;
+    /* darmiyan mein joron ke ilawa kuch aur ho to chhero mat */
+    var rest=m[1].replace(/\(\s*\d+\s*,\s*\d+\s*\)/g,'')
+                 .replace(/[,\s]/g,'');
+    if(rest)return;
+    var rows=[],byFirst={};
+    pairs.forEach(function(p){
+     if(!byFirst[p[0]]){byFirst[p[0]]=[];rows.push(p[0]);}
+     byFirst[p[0]].push(p);
+    });
+    var html='<div class="v119-sample" dir="ltr">'+
+      '<div class="v119-sample-head">S =</div>'+
+      '<table class="v119-sample-table"><tbody>';
+    rows.forEach(function(k){
+     html+='<tr>';
+     byFirst[k].forEach(function(p){
+      html+='<td>('+p[0]+', '+p[1]+')</td>';
+     });
+     html+='</tr>';
+    });
+    html+='</tbody></table></div>';
+    c.dataset.v119sample='1';
+    c.classList.add('v119-sample-step');
+    c.classList.remove('v87-eq','v94-mixed','cont','sheet-split',
+      'v85-split','lhs-label-step','v106-fit','v106-long',
+      'v106-normal');
+    c.removeAttribute('style');
+    c.innerHTML=html;
+    window.__v119.tables++;
+    window.__v119.cells+=pairs.length;
+   });
+  }catch(e){}
+ }
+ function queue(){if(!queued){queued=true;queueMicrotask(scan);}}
+ scan();
+ if(typeof MutationObserver!=='undefined'){
+  new MutationObserver(queue).observe(document.documentElement,
+   {childList:true,subtree:true});
+ }
+})();
+</script>
 </body></html>
