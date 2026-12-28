@@ -18074,7 +18074,20 @@ function gutterPass(){
               document.querySelector('main')||
               document.querySelector('.page');
   if(!btn||!content)return;
-  if(document.body.classList.contains("ms-sheet-c10u1")){content.style.setProperty("padding-right","0px","important");content.style.setProperty("padding-left","0px","important");return;} /* v74 sheet full width */
+  /* v111: solution screen par gutter band -- width ki ladai
+     (gutter 48px vs centre 6px) hi horizontal vibration thi.
+     Padding dono taraf pakki 6px, clearance asar saaf. */
+  if(document.getElementById('solWrap')||
+     document.body.classList.contains('on-solution')||
+     document.body.classList.contains('ms-sheet-c10u1')){
+    if(content.style.getPropertyValue('padding-left')!=='6px')
+      content.style.setProperty('padding-left','6px','important');
+    if(content.style.getPropertyValue('padding-right')!=='6px')
+      content.style.setProperty('padding-right','6px','important');
+    clearClearance();
+    stats.gutter=0;lastFabSig='v111-solution';
+    return;
+  }
   var r=btn.getBoundingClientRect();
   var visible=r.width>0&&r.height>0&&
     (!wrap||getComputedStyle(wrap).display!=='none')&&
@@ -18119,6 +18132,11 @@ function clearClearance(){
   stats.clearance=0;
 }
 function clearancePass(side,btnRect){
+  /* v111: solution par clearance band, sirf saaf karo */
+  if(document.getElementById('solWrap')||
+     document.body.classList.contains('on-solution')){
+    clearClearance();return;
+  }
   clearClearance();
   var els=[];
   document.querySelectorAll('.lf-tblwrap,table.tbl,.tstep,.step,'+
@@ -19260,8 +19278,8 @@ body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important
           c0.style.removeProperty("padding-right");c0.removeAttribute("data-sheet-pad");}
         return;}
       var content=document.getElementById("content");
-      if(content){content.style.setProperty("padding-left","0px","important"); /* v74 */
-        content.style.setProperty("padding-right","0px","important"); /* v74 */
+      if(content){content.style.setProperty("padding-left","6px","important"); /* v111: centre se aik qeemat */
+        content.style.setProperty("padding-right","6px","important"); /* v111 */
         content.setAttribute("data-sheet-pad","1");}
       var wrap=document.getElementById("solWrap");
       wrap.querySelectorAll(".ans").forEach(function(a){
@@ -21890,10 +21908,10 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
   if(window.__v106Vibration)return; window.__v106Vibration=true;
   var stats=window.__v106={runs:0,fit:0,long:0,normal:0,restored:0,
     barsRemoved:0,barsAdded:0,scrollMarked:0,deadRemoved:0,errors:0,
-    owner:'v110',disabledLayers:['v81-align','v81-fit','v85-fit',
+    owner:'v111',disabledLayers:['v81-align','v81-fit','v85-fit',
     'v87-align','v90-scroll','v92','v96','v93-observer','v91-interval',
     'v89-interval','v88-interval','v87-interval','v106-interval']};
-  window.__v108=stats;window.__v110=stats;
+  window.__v108=stats;window.__v110=stats;window.__v111=stats;
   var recs=new WeakMap();
   var applying=false, timer=null;
   function natural(el){
@@ -22422,5 +22440,25 @@ body .solwrap .qpart.v90-scroll.v93-on{
   touch-action:pan-x pan-y!important;
   overscroll-behavior-x:contain!important;
   overscroll-behavior-y:auto!important}
+</style>
+<!-- ms-v111-vibration: owner order 2026-12-28 13:13 PKT
+     "Haan, patch v111 live kar do" (Class 11 Ex13.1
+     horizontal vibration, v110 ke baad bhi waisi hi).
+     Asal wajah width ki ladai thi: gutter layer content
+     padding ~48px + steps par margin/max-width lagati thi,
+     v109 centre layer padding wapas 6px kar deti thi, sheet
+     side-to-side hilti thi. Ab solution screen par gutter
+     band, clearance saaf, padding dono taraf pakki 6px.
+     Equal column/table/power barqarar, data nahi badla. -->
+<style id="ms-v111-vibration-style">
+/* Solution par content padding pakki 6px dono taraf --
+   gutter wali 48px kabhi na lage, sheet na hile. */
+body.on-solution .content,body.ms-sheet-c10u1 .content{
+  padding-left:6px!important;padding-right:6px!important;
+  box-sizing:border-box!important}
+/* Purana clearance asar solution ke andar kabhi na rahe. */
+body #solWrap [data-lff-clear],body .solwrap [data-lff-clear]{
+  margin-left:0!important;margin-right:0!important;
+  max-width:100%!important}
 </style>
 </body></html>
