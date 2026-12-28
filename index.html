@@ -480,7 +480,7 @@
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
-    window.__shareSheetDelayMs=3000;
+    window.__shareSheetDelayMs=10000; /* v112 susti: 3s->10s */
   var stats=window.__harSawal={
     observers:0,fastObservers:0,queued:0,coalesced:0,flushed:0,
     slices:0,maxSliceMs:0,errors:0,records:0,fastRuns:0,
@@ -734,8 +734,8 @@
     var tries=0;
     var iv=setInterval(function(){
       tries++;
-      if(startEarly()||tries>400)clearInterval(iv);
-    },10);
+      if(startEarly()||tries>80)clearInterval(iv);
+    },50); /* v112 susti */
   }
 })();
 </script>
@@ -828,8 +828,8 @@
     var tries=0;
     var iv=setInterval(function(){
       tries++;
-      if(wrapGuard()||tries>400)clearInterval(iv);
-    },10);
+      if(wrapGuard()||tries>80)clearInterval(iv);
+    },50); /* v112 susti */
   }
 
   /* Khulna ginna: book/class tap capture mein (base handler se
@@ -6751,7 +6751,7 @@ wire();
     if(!document.body) return;
     var sig=(isUrduMode()?"ur":"en")+"|"+(isDarkMode()?"dark":"light")+"|"+document.body.children.length;
     if(sig!==lastSig) run();
-  },900);
+  },2500); /* v112 susti backstop */
   window.__msBookTitleWhite={run:run,isUrduMode:isUrduMode,isDarkMode:isDarkMode};
 })();
 </script>
@@ -7620,7 +7620,7 @@ wire();
     pending=setTimeout(function(){pending=null;run();},60);
   }).observe(document.documentElement,{childList:true,subtree:true});
   /* theme/mode badle to bhi white barqarar */
-  setInterval(run,1200);
+  setInterval(run,3000); /* v112 susti backstop */
 })();
 </script>
 <!-- PATCH-SIZE-SAME-FULL-APP (owner orders 2026-12-19 09:17 PKT "Size same ni h",
@@ -7887,7 +7887,7 @@ body.urdu .ex-name,body.urdu .ex-tile .t-label{font-size:16px!important;line-hei
     window.__sizeSameWhiteFixed=fixed;
   }
   run();
-  setInterval(run,400);
+  setInterval(run,2000); /* v112 susti backstop */
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);
   var t=null;
   new MutationObserver(function(){
@@ -13511,7 +13511,7 @@ try{
                       "aria-pressed"]});
   /* Theme/dark toggle bina DOM badlay bhi ho sakta hai: backstop.
      Farq na ho to kuch nahi likhta, is liye mehnga nahi. */
-  setInterval(run,600);
+  setInterval(run,2500); /* v112 susti backstop */
 })();
 </script>
 
@@ -14271,12 +14271,13 @@ body #solWrap .steps > .tstep.cont.lhs-label-step,body .solwrap .steps > .tstep.
  /* KaTeX/sheet se pehle lagaya gaya hai; poll sirf naye sawal
     par, signature badle to, taake koi race baqi na rahe. */
  var lastSig='';
- setInterval(function(){
+ setInterval(function(){ /* v112 susti: 60ms text scan band */
+  if(document.hidden)return;
   var w=document.getElementById('solWrap');
   if(!w)return;
-  var sig=w.querySelectorAll('.steps > .tstep,.steps > .step').length+'|'+(w.textContent||'').length+'|'+(w.textContent||'').slice(0,60);
+  var sig=w.querySelectorAll('.steps > .tstep,.steps > .step').length+'|'+w.childElementCount;
   if(sig!==lastSig){lastSig=sig;fix();}
- },60);
+ },1000);
  var queued=false;
  function queue(){
   if(queued)return;queued=true;
@@ -14343,11 +14344,18 @@ body.urdu .ans .frac>.den{display:block;padding:0 .25em;line-height:1.25}
  }
  window.__v100Run=fix;
  var lastSig='';
+ /* v112 susti: 50ms poll band, observer foran chalega */
+ var q100=false;
+ new MutationObserver(function(){
+  if(q100)return;q100=true;
+  queueMicrotask(function(){q100=false;fix();});
+ }).observe(document.documentElement,{childList:true,subtree:true});
  setInterval(function(){
+  if(document.hidden)return;
   var w=document.getElementById('solWrap');if(!w)return;
-  var sig=w.querySelectorAll('.steps > .tstep').length+'|'+(w.textContent||'').length;
+  var sig=w.querySelectorAll('.steps > .tstep').length+'|'+w.childElementCount;
   if(sig!==lastSig){lastSig=sig;fix();}
- },50);
+ },1000);
  fix();
  [200,700,1800].forEach(function(ms){setTimeout(fix,ms);});
 })();
@@ -14370,7 +14378,15 @@ document.querySelectorAll('[data-uq="chain"]').forEach(function(e){
  var words=(e.textContent||'').match(/[\u0621-\u06d3]+/g)||[];
  if(words.length>=5){e.classList.add('v101-prose');st.chain++;}
 });}
-window.__v101Run=fix;setInterval(fix,120);fix();[300,900,2000].forEach(function(m){setTimeout(fix,m);});})();
+window.__v101Run=fix;
+ /* v112 susti: 120ms scan band, observer + sust backstop */
+ var q101=false;
+ new MutationObserver(function(){
+  if(q101)return;q101=true;
+  queueMicrotask(function(){q101=false;fix();});
+ }).observe(document.documentElement,{childList:true,subtree:true});
+ setInterval(function(){if(!document.hidden)fix();},1500);
+ fix();[300,900,2000].forEach(function(m){setTimeout(fix,m);});})();
 </script>
 <!-- ms-v103-log-ans-owner: Class9 Ex2.3 Q4(v) owner correction 2026-12-22, log x=0.3561, x=2.2710. Behaviour v102 same, sirf version marker. -->
 <!-- ms-v102-log-ans: log sawal Urdu label tartib guard. -->
@@ -14391,11 +14407,12 @@ window.__v101Run=fix;setInterval(fix,120);fix();[300,900,2000].forEach(function(
   }
   window.__v102Run=run;
   var last='';
-  setInterval(function(){
+  setInterval(function(){ /* v112 susti: innerHTML scan band */
+    if(document.hidden)return;
     var w=document.getElementById('solWrap');
-    var sig=document.body?document.body.children.length+'|'+(w?w.innerHTML.length:0):'';
+    var sig=document.body?document.body.children.length+'|'+(w?w.childElementCount+'|'+w.querySelectorAll('.tstep,.step,.ans').length:0):'';
     if(sig!==last){last=sig;try{run()}catch(e){}}
-  },900);
+  },1500);
 })();
 </script>
 <!-- ms-v89-katex: owner order 2026-12-21 20:28 PKT "Good ye app pr apply kr du".
@@ -18221,7 +18238,7 @@ function start(){
           :window.innerWidth-r.right+r.width+6)+':'+window.innerWidth)
       :'hidden';
     if(sig!==lastFabSig)gutterPass();
-  },1200);
+  },3000); /* v112 susti backstop */
 }
 if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',start);
@@ -20427,8 +20444,8 @@ function wrapPopup(){
 wrapPopup();
 var popupTries=0;
 var popupTimer=setInterval(function(){
- if(wrapPopup()||++popupTries>100)clearInterval(popupTimer);
-},100);
+ if(wrapPopup()||++popupTries>40)clearInterval(popupTimer);
+},250); /* v112 susti */
 
 /* ---------- 2) ALP header gintee ---------- */
 var UNIT_OFF=[27,45,49,32,21,38,32,25,32,21,31,38];
@@ -20486,7 +20503,7 @@ document.addEventListener('click',function(e){
  if(e.target.closest&&e.target.closest('#alpToggle'))queue();
 },true);
 queue();
-setInterval(function(){try{updateCounts()}catch(e){}},600);
+setInterval(function(){if(!document.hidden)try{updateCounts()}catch(e){}},2500); /* v112 susti */
 
 /* ---------- 3) sawal click par loading nishan ---------- */
 /* Asal click roka nahi jata (rok kar dobara chalane se navigation
@@ -20743,7 +20760,7 @@ body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!impo
     cleanExamples();
     if(document.getElementById('solWrap'))clearLoading();
   }).observe(document.documentElement,{childList:true,subtree:true});
-  setInterval(cleanExamples,400);
+  setInterval(function(){if(!document.hidden)cleanExamples();},2000); /* v112 susti */
   cleanExamples();
   window.__v85Run=run;
   var timer=null;
@@ -21908,10 +21925,10 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
   if(window.__v106Vibration)return; window.__v106Vibration=true;
   var stats=window.__v106={runs:0,fit:0,long:0,normal:0,restored:0,
     barsRemoved:0,barsAdded:0,scrollMarked:0,deadRemoved:0,errors:0,
-    owner:'v111',disabledLayers:['v81-align','v81-fit','v85-fit',
+    owner:'v112',disabledLayers:['v81-align','v81-fit','v85-fit',
     'v87-align','v90-scroll','v92','v96','v93-observer','v91-interval',
     'v89-interval','v88-interval','v87-interval','v106-interval']};
-  window.__v108=stats;window.__v110=stats;window.__v111=stats;
+  window.__v108=stats;window.__v110=stats;window.__v111=stats;window.__v112=stats;
   var recs=new WeakMap();
   var applying=false, timer=null;
   function natural(el){
@@ -22461,4 +22478,17 @@ body #solWrap [data-lff-clear],body .solwrap [data-lff-clear]{
   margin-left:0!important;margin-right:0!important;
   max-width:100%!important}
 </style>
+<!-- ms-v112-susti: owner order 2026-12-28 14:14 PKT
+     "Thk h, fix kr k mazeed check kro".
+     Susti ka hal: PDF prebuild 3s se 10s, 50/60/120ms walay
+     lagatar DOM scan polls band/sust (v100/v101 par observer
+     lagaya, naya sawal foran theek hoga), innerHTML wala
+     900ms scan band, backstop intervals 2000-3000ms.
+     Formatting, design, equal column, table, vibration fix
+     aur data bilkul nahi badle. -->
+<script>
+window.__v112Susti={pdfDelayMs:10000,poll99Ms:1000,
+  poll100Ms:1000,poll101Ms:1500,poll102Ms:1500,
+  backstopsMs:[2000,2500,3000]};
+</script>
 </body></html>
