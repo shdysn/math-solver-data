@@ -21971,7 +21971,7 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
   if(window.__v106Vibration)return; window.__v106Vibration=true;
   var stats=window.__v106={runs:0,fit:0,long:0,normal:0,restored:0,
     barsRemoved:0,barsAdded:0,scrollMarked:0,deadRemoved:0,errors:0,
-    owner:'v113',disabledLayers:['v81-align','v81-fit','v85-fit',
+    owner:'v114',disabledLayers:['v81-align','v81-fit','v85-fit',
     'v87-align','v90-scroll','v92','v96','v93-observer','v91-interval',
     'v89-interval','v88-interval','v87-interval','v106-interval']};
   window.__v108=stats;window.__v110=stats;window.__v111=stats;window.__v112=stats;window.__v113=stats;
@@ -22571,6 +22571,124 @@ window.__v113Deep={paginateCache:48,searchDebounceMs:120,qAlwaysShow:true,
  fixQ();
  if(typeof MutationObserver!=='undefined')
   new MutationObserver(function(){queueMicrotask(fixQ);})
+   .observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
+<!-- ===== BLOCK ms-v114 =====
+     Moment/Volume determinant LHS dabna band (app code, har
+     jagah), Let/فرض line aik shakl centre, font chhota/bara
+     floating A-/A+ overlay (question mein jagah nahi leta).
+     Data, equal column, table data-shakl nahi badli. -->
+<style id="ms-v114-css">
+:root{--msf:16px}
+.solwrap .tstep.ms-tblstep{display:flex!important;flex-wrap:wrap!important;
+  align-items:center!important;justify-content:center!important;
+  column-gap:6px;row-gap:4px}
+.solwrap .tstep.ms-tblstep .ms-tbllhs,
+.solwrap .tstep.ms-tblstep .ms-tblrhs{white-space:nowrap;flex:0 0 auto;max-width:100%}
+body.urdu .solwrap .tstep.ms-tblstep .ms-tbllhs{white-space:normal;text-align:center}
+body #solWrap .tstep.ms-tblstep .lf-tblwrap{flex:0 1 auto!important;
+  width:fit-content!important;max-width:100%!important;overflow-x:auto}
+body #solWrap .tstep.ms-tblstep table.tbl{width:fit-content!important;
+  table-layout:auto!important;margin:0 auto!important}
+body #solWrap .tstep.ms-tblstep table.tbl td,
+body #solWrap .tstep.ms-tblstep table.tbl th{padding:2px 9px!important;
+  width:auto!important;min-width:0!important}
+.solwrap .tstep.ms-let{display:block!important;text-align:center!important;
+  white-space:normal!important;width:auto!important;max-width:100%!important}
+body.urdu .solwrap .tstep.ms-let{text-align:right!important}
+body.ms-fontset #solWrap .tstep,
+body.ms-fontset .qstem{font-size:var(--msf)!important}
+body.ms-fontset #solWrap table.tbl td,
+body.ms-fontset #solWrap table.tbl th{font-size:calc(var(--msf) - 1px)!important}
+#msFontCtl{position:fixed;left:10px;bottom:14px;z-index:9999;display:none;
+  gap:2px;background:rgba(255,255,255,.94);border:1px solid #d8c9a8;
+  border-radius:999px;padding:3px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+#msFontCtl.ms-show{display:flex}
+#msFontCtl button{border:0;background:transparent;cursor:pointer;
+  font:600 13px system-ui,Arial,sans-serif;padding:5px 10px;
+  border-radius:999px;color:#5b4300;-webkit-tap-highlight-color:transparent}
+#msFontCtl button:active{background:#f3e5c3}
+</style>
+<script>
+window.__v114={tblFixed:0,letFixed:0,fontPx:16};
+(function(){ /* v114: Moment/Volume table LHS + Let line + font ctl */
+ var queued=false;
+ function wrapNodes(step,nodes,cls){
+  if(!nodes.length)return;
+  var txt=nodes.map(function(n){return n.textContent||''}).join('').trim();
+  if(!txt)return;
+  var sp=document.createElement('span');sp.className=cls;
+  step.insertBefore(sp,nodes[0]);
+  nodes.forEach(function(n){sp.appendChild(n)});
+ }
+ function fixStep(step){
+  if(step.dataset.v114)return;
+  var txt=(step.textContent||'').replace(/\s+/g,' ').trim();
+  if(/^(Let\b|Let:|فرض)/.test(txt)){
+   step.classList.add('ms-let');window.__v114.letFixed++;
+  }
+  var tbl=step.querySelector('table.tbl:not(.tblfit)');
+  if(tbl){
+   var holder=tbl;
+   while(holder.parentElement&&holder.parentElement!==step)holder=holder.parentElement;
+   if(holder.parentElement===step){
+    var kids=[].slice.call(step.childNodes);
+    var i=kids.indexOf(holder);
+    var lhs=kids.slice(0,i),rhs=kids.slice(i+1);
+    var lhsTxt=lhs.map(function(n){return n.textContent||''}).join('').trim();
+    var rhsTxt=rhs.map(function(n){return n.textContent||''}).join('').trim();
+    if(lhsTxt||rhsTxt||/border-left/.test(tbl.getAttribute('style')||'')){
+     wrapNodes(step,lhs,'ms-tbllhs');
+     wrapNodes(step,rhs,'ms-tblrhs');
+     step.classList.add('ms-tblstep');window.__v114.tblFixed++;
+    }
+   }
+  }
+  step.dataset.v114='1';
+ }
+ function scan(){
+  queued=false;
+  document.querySelectorAll('.solwrap .tstep:not([data-v114])')
+   .forEach(function(st){try{fixStep(st)}catch(e){}});
+  var ctl=document.getElementById('msFontCtl');
+  if(ctl)ctl.classList.toggle('ms-show',
+   !!document.querySelector('.solwrap .tstep'));
+ }
+ function queue(){if(!queued){queued=true;queueMicrotask(scan)}}
+ /* font chhota/bara: floating overlay, jagah nahi leta */
+ function applyFont(px,save){
+  px=Math.max(14,Math.min(20,px));
+  window.__v114.fontPx=px;
+  document.documentElement.style.setProperty('--msf',px+'px');
+  document.body.classList.toggle('ms-fontset',px!==16);
+  if(save){try{localStorage.setItem('msFontPx',String(px))}catch(e){}}
+  try{window.dispatchEvent(new Event('resize'))}catch(e){}
+  setTimeout(function(){try{window.dispatchEvent(new Event('resize'))}catch(e){}},300);
+ }
+ function buildCtl(){
+  if(document.getElementById('msFontCtl'))return;
+  var ctl=document.createElement('div');ctl.id='msFontCtl';
+  ctl.innerHTML='<button type="button" id="msFontMinus" aria-label="Font chhota">A\u2212</button>'+
+   '<button type="button" id="msFontPlus" aria-label="Font bara">A+</button>';
+  ctl.addEventListener('click',function(e){e.stopPropagation()});
+  document.body.appendChild(ctl);
+  document.getElementById('msFontMinus').addEventListener('click',function(){
+   applyFont(window.__v114.fontPx-1,true)});
+  document.getElementById('msFontPlus').addEventListener('click',function(){
+   applyFont(window.__v114.fontPx+1,true)});
+  var saved=16;
+  try{saved=parseInt(localStorage.getItem('msFontPx')||'16',10)||16}catch(e){}
+  if(saved!==16)applyFont(saved,false);
+  queue();
+ }
+ if(document.readyState==='loading')
+  document.addEventListener('DOMContentLoaded',buildCtl);
+ else buildCtl();
+ queue();
+ if(typeof MutationObserver!=='undefined')
+  new MutationObserver(queue)
    .observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
