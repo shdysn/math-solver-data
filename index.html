@@ -23725,4 +23725,130 @@ window.__v123={owner:'ashkal-length',labels:0,graphs:0,opts:0,merged:0,spread:0}
  }
 })();
 </script>
+
+<!-- ===== BLOCK ms-v124 =====
+     Full book graph point/label
+     (owner 2026-12-29 12:07 PKT screenshot Class 9
+     Mashq 10.1 Q1(ii) y=-2x+8 "Graph mn abi b point
+     ni lgai", phir "Full book").
+     v123 mein svg text ka font/rang badla tha lekin
+     phone par graph ke tick number, x/y, point
+     (0,8)/(4,0) aur equation label phir bhi ghayab
+     thay, halanke data mein sab maujood hai aur
+     doosri ashkal ke label nazar aate hain. Is liye
+     ab graph (fffdf0 background, viewBox 340x260)
+     ke tamam label SVG text ke bajaye HTML overlay
+     mein aate hain: tick number, x, y, O, point
+     coordinates, equation - sab. Jagah viewBox ke
+     hisaab se % mein, font container ke hisaab se
+     (cqw) taake har screen par graph ke saath bare/
+     chhote hon. Asal svg text overlay banne ke baad
+     chhupa diya jata hai taake dohra na dikhe.
+     Points (circle) bare, safed kinare ke saath.
+     Poori book: Class 9/10/11 ke tamam graph
+     (English + Urdu), Class 12 mein graph nahi,
+     code wahan bhi chalega agar aayen.
+     Kuch remove nahi, data nahi badla, aik hi nizam
+     v118, table v119/v120, scale v121, Ch9 v122,
+     ashkal/length v123 barqarar. -->
+<style>
+.v124-gwrap{position:relative!important;display:block!important;
+  width:100%!important;container-type:inline-size;
+  direction:ltr!important}
+.v124-gwrap>svg{display:block!important;width:100%!important;
+  max-width:none!important;height:auto!important;margin:0!important}
+.v124-gwrap svg text{visibility:hidden!important}
+.v124-lab{position:absolute!important;z-index:3!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-style:normal!important;line-height:1!important;
+  white-space:nowrap!important;pointer-events:none!important;
+  direction:ltr!important;unicode-bidi:isolate!important;
+  text-shadow:0 0 3px #fffdf0,0 0 3px #fffdf0,0 0 3px #fffdf0}
+.v124-lab.v124-pt{background:rgba(255,255,255,.88)!important;
+  border:1px solid rgba(17,24,39,.25)!important;
+  border-radius:.35em!important;padding:.08em .3em!important;
+  text-shadow:none!important}
+@media print{.v124-lab{-webkit-print-color-adjust:exact;
+  print-color-adjust:exact}}
+</style>
+<script>
+window.__v124={owner:'graph-labels-full-book',graphs:0,labels:0,points:0};
+(function(){ /* v124: graph label HTML overlay, poori book */
+ var queued=false;
+ function fixGraph(svg){
+  if(svg.getAttribute('data-v124'))return;
+  var style=svg.getAttribute('style')||'';
+  if(!/fffdf0/i.test(style))return;
+  var vb=(svg.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number);
+  if(vb.length!==4||!vb[2]||!vb[3])return;
+  var texts=[].slice.call(svg.querySelectorAll('text'));
+  if(!texts.length)return;
+  svg.setAttribute('data-v124','1');
+  var wrap=document.createElement('div');
+  wrap.className='v124-gwrap';
+  svg.parentNode.insertBefore(wrap,svg);
+  wrap.appendChild(svg);
+  texts.forEach(function(t){
+   var txt=(t.textContent||'').trim();
+   if(!txt)return;
+   var x=parseFloat(t.getAttribute('x')||'0');
+   var y=parseFloat(t.getAttribute('y')||'0');
+   var fs=parseFloat(t.getAttribute('font-size')||'10')||10;
+   var anchor=(t.getAttribute('text-anchor')||'start').toLowerCase();
+   var fill=(t.getAttribute('fill')||'#111827').toLowerCase();
+   if(fill==='#333'||fill==='#333333')fill='#111827';
+   var isAxis=/^[xyXY]$/.test(txt);
+   var isPoint=/\(/.test(txt)||/^[A-Z]\s*\(/.test(txt);
+   if(isAxis)fs=Math.max(fs,14);
+   else if(isPoint)fs=Math.max(fs,11.5);
+   else fs=Math.max(fs,10.5);
+   var lab=document.createElement('span');
+   lab.className='v124-lab'+(isPoint?' v124-pt':'');
+   lab.textContent=txt;
+   lab.style.left=((x-vb[0])/vb[2]*100)+'%';
+   lab.style.top=((y-vb[1])/vb[3]*100)+'%';
+   var tx=anchor==='middle'?'-50%':(anchor==='end'?'-100%':'0');
+   lab.style.transform='translate('+tx+',-88%)';
+   lab.style.fontSize=(fs*1.15)+'px';
+   lab.style.fontSize=(fs/vb[2]*100)+'cqw';
+   lab.style.color=fill;
+   lab.style.fontWeight=(isAxis||isPoint)?'700':'600';
+   wrap.appendChild(lab);
+   window.__v124.labels++;
+  });
+  /* kinare se bahir label andar rakho */
+  try{
+   var wr=wrap.getBoundingClientRect();
+   if(wr.width>0)wrap.querySelectorAll('.v124-lab').forEach(function(l){
+    var r=l.getBoundingClientRect();var dx=0,dy=0;
+    if(r.right>wr.right-2)dx=wr.right-2-r.right;
+    if(r.left+dx<wr.left+2)dx=wr.left+2-r.left;
+    if(r.bottom>wr.bottom-1)dy=wr.bottom-1-r.bottom;
+    if(r.top+dy<wr.top+1)dy=wr.top+1-r.top;
+    if(dx||dy)l.style.transform+=' translate('+dx+'px,'+dy+'px)';
+   });
+  }catch(e){}
+  svg.querySelectorAll('circle').forEach(function(c){
+   var r=parseFloat(c.getAttribute('r')||'0');
+   if(r&&r<4.5)c.setAttribute('r','4.5');
+   c.setAttribute('stroke','#ffffff');
+   c.setAttribute('stroke-width','1.4');
+   window.__v124.points++;
+  });
+  window.__v124.graphs++;
+ }
+ function scan(){
+  queued=false;
+  try{
+   document.querySelectorAll('svg:not([data-v124])').forEach(fixGraph);
+  }catch(e){}
+ }
+ function queue(){if(!queued){queued=true;queueMicrotask(scan);}}
+ scan();
+ if(typeof MutationObserver!=='undefined'){
+  new MutationObserver(queue).observe(document.documentElement,
+   {childList:true,subtree:true});
+ }
+})();
+</script>
 </body></html>
