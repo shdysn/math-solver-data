@@ -477,6 +477,371 @@
 (function(){
   "use strict";
   if(window.__harSawal)return;
+  /* ===== ms-v125 MARHALA 2 (owner 2026-12-29
+     "Baqi step wise khud kr du mujy Kehna na prhy
+     aur apply b kr dena"): timer aur nigran ek
+     markazi nizam mein. Ye hissa isi BLOCK 0 tah
+     ke andar hai, nayi tah nahi bani, purana code
+     neeche waisa hi maujood hai, kuch remove nahi.
+     Tareeqa: asal (native) MutationObserver sirf
+     EK, asal timer sirf EK (backstop scheduler).
+     Baqi tamam tahen virtual nigran/timer leti
+     hain; markazi nigran tabdeeli ko har virtual
+     ki sharton (target/subtree/type/filter) se
+     chhan kar deta hai. BLOCK 0 ka purana fast/
+     slow flush nizam is ke oopar waisa hi chalta
+     hai, is liye formatting ki tartib nahi badli.
+     Chhupe hue page (document.hidden) par nigran
+     callback, interval aur timeout nahi chalte;
+     tabdeelian jama rehti hain aur page dikhte hi
+     pehle nigran, phir overdue timer chalte hain.
+     Backstop interval (period >= 1000ms, v112
+     wale signature/scan check): agar pichle run
+     ke baad koi tabdeeli/click/scroll/resize na
+     hua ho to tick skip, lekin har 30s mein ek
+     dafa lazmi run (koi haal reh na jaye). Tez
+     retry interval (<1000ms: bridge/resume/popup
+     intezar) hamesha chalte hain jab page dikhe.
+     Data nahi badla, formatting nahi badli. */
+  (function(){
+    var NativeMO125=window.MutationObserver;
+    if(!NativeMO125||window.__msV125)return;
+    var nSetTimeout=window.setTimeout.bind(window);
+    var nClearTimeout=window.clearTimeout.bind(window);
+    var stats125=window.__msV125={
+      owner:'central-observer-timer',nativeObservers:1,
+      virtualObservers:0,activeVirtualObservers:0,
+      nativeTimerActive:0,virtualIntervals:0,virtualTimeouts:0,
+      intervalRuns:0,intervalSkippedClean:0,timeoutRuns:0,
+      mutationBatches:0,recordsIn:0,recordsDispatched:0,
+      hiddenBufferedBatches:0,hiddenResumes:0,errors:0
+    };
+    function now125(){return (window.performance&&performance.now)
+      ?performance.now():Date.now();}
+    var dirtyStamp=1;var lastMarkAt=0;
+    function markDirty(){
+      dirtyStamp++;
+      /* bahir ka waqia: soye hue backstop ko un ke
+         waqt par jagao (scroll par har dafa nahi) */
+      var n=now125();
+      if(typeof timers!=='undefined'&&timers&&
+         n-lastMarkAt>200){lastMarkAt=n;scheduleCentral();}
+    }
+    /* Backstop sirf ghair-DOM tabdeeli ke liye hai;
+       DOM tabdeeli par nigran khud chalata hai. Is
+       liye stamp sirf bahir ke waqiat se badalta hai,
+       warna har fixer ki likhai agle tick ko jaga
+       deti aur idle scan band na hota. */
+    ['click','pointerdown','touchstart','wheel','keydown',
+     'input','change','resize','orientationchange',
+     'animationend','transitionend','storage','hashchange',
+     'popstate','focus','pageshow','load'].forEach(function(ev){
+      window.addEventListener(ev,markDirty,true);
+    });
+    document.addEventListener('scroll',markDirty,
+      {passive:true,capture:true});
+    try{
+      var mq=window.matchMedia('(prefers-color-scheme: dark)');
+      if(mq&&mq.addEventListener)mq.addEventListener('change',markDirty);
+    }catch(e){}
+    try{
+      if(document.fonts&&document.fonts.ready)
+        document.fonts.ready.then(markDirty);
+    }catch(e){}
+
+    /* ---------- ek markazi nigran ---------- */
+    var virtuals=[];var nextVid=1;
+    var hiddenRecs=[];
+    function normOpts(o){
+      o=o||{};
+      var r={childList:!!o.childList,subtree:!!o.subtree,
+        attributes:!!o.attributes,characterData:!!o.characterData,
+        attributeFilter:o.attributeFilter?o.attributeFilter.slice():null,
+        attributeOldValue:!!o.attributeOldValue,
+        characterDataOldValue:!!o.characterDataOldValue};
+      if(r.attributeFilter||r.attributeOldValue)r.attributes=true;
+      if(r.characterDataOldValue)r.characterData=true;
+      return r;
+    }
+    function centralOpts(){
+      var need={childList:false,attributes:false,characterData:false,
+        attributeOldValue:false,characterDataOldValue:false};
+      var filters=null,filterless=false;
+      virtuals.forEach(function(v){
+        v.regs.forEach(function(reg){
+          var o=reg.opts;
+          if(o.childList)need.childList=true;
+          if(o.characterData)need.characterData=true;
+          if(o.characterDataOldValue)need.characterDataOldValue=true;
+          if(o.attributes){
+            need.attributes=true;
+            if(o.attributeOldValue)need.attributeOldValue=true;
+            if(o.attributeFilter){
+              filters=filters||{};
+              o.attributeFilter.forEach(function(a){filters[a]=1;});
+            }else filterless=true;
+          }
+        });
+      });
+      var opts={childList:need.childList,subtree:true,
+        attributes:need.attributes,characterData:need.characterData};
+      if(need.attributeOldValue)opts.attributeOldValue=true;
+      if(need.characterDataOldValue)opts.characterDataOldValue=true;
+      if(need.attributes&&!filterless&&filters)
+        opts.attributeFilter=Object.keys(filters);
+      if(!opts.childList&&!opts.attributes&&!opts.characterData)
+        opts.childList=true;
+      return opts;
+    }
+    var central=null;
+    function refreshCentral(){
+      if(!central)return;
+      var opts=centralOpts();
+      try{central.observe(document,opts);}catch(e){stats125.errors++;}
+      var seen=[];
+      virtuals.forEach(function(v){
+        v.regs.forEach(function(reg){
+          if(reg.target&&reg.target!==document&&
+             seen.indexOf(reg.target)<0){
+            seen.push(reg.target);
+            /* target document se bahir ho jaye tab bhi
+               tabdeeli mile; dohre record dispatch par
+               chhan diye jate hain. */
+            try{central.observe(reg.target,opts);}
+            catch(e){stats125.errors++;}
+          }
+        });
+      });
+      var active=0;
+      virtuals.forEach(function(v){if(v.regs.length)active++;});
+      stats125.activeVirtualObservers=active;
+    }
+    var nodeIds=(typeof WeakMap!=='undefined')?new WeakMap():null;
+    var nextNodeId=1;
+    function nodeId(n){
+      if(!n||(typeof n!=='object'&&typeof n!=='function'))return 'x';
+      if(!nodeIds)return 'x';
+      var id=nodeIds.get(n);
+      if(!id){id=nextNodeId++;nodeIds.set(n,id);}
+      return id;
+    }
+    function dedupe(recs){
+      var seen={},out=[];
+      for(var i=0;i<recs.length;i++){
+        var r=recs[i];
+        var k=r.type+'|'+nodeId(r.target)+'|'+(r.attributeName||'')+
+          '|'+(r.addedNodes?r.addedNodes.length:0)+
+          ':'+(r.addedNodes&&r.addedNodes.length?nodeId(r.addedNodes[0]):0)+
+          ':'+(r.addedNodes&&r.addedNodes.length?nodeId(r.addedNodes[r.addedNodes.length-1]):0)+
+          '|'+(r.removedNodes?r.removedNodes.length:0)+
+          ':'+(r.removedNodes&&r.removedNodes.length?nodeId(r.removedNodes[0]):0)+
+          ':'+(r.removedNodes&&r.removedNodes.length?nodeId(r.removedNodes[r.removedNodes.length-1]):0)+
+          '|'+nodeId(r.previousSibling)+'|'+nodeId(r.nextSibling)+
+          '|'+(r.oldValue==null?'':String(r.oldValue).length+':'+r.oldValue);
+        if(seen[k])continue;
+        seen[k]=1;out.push(r);
+      }
+      return out;
+    }
+    function regMatches(reg,r){
+      var o=reg.opts;
+      if(r.type==='childList'&&!o.childList)return false;
+      if(r.type==='attributes'){
+        if(!o.attributes)return false;
+        if(o.attributeFilter&&
+           o.attributeFilter.indexOf(r.attributeName)<0)return false;
+      }
+      if(r.type==='characterData'&&!o.characterData)return false;
+      if(reg.target===r.target)return true;
+      if(!o.subtree)return false;
+      try{return !!(reg.target&&reg.target.contains&&
+        reg.target.contains(r.target));}catch(e){return false;}
+    }
+    function dispatch(recs){
+      recs=dedupe(recs);
+      stats125.recordsDispatched+=recs.length;
+      virtuals.slice().forEach(function(v){
+        if(!v.regs.length)return;
+        var matched=null;
+        for(var i=0;i<recs.length;i++){
+          for(var j=0;j<v.regs.length;j++){
+            if(regMatches(v.regs[j],recs[i])){
+              (matched=matched||[]).push(recs[i]);break;
+            }
+          }
+        }
+        if(matched&&matched.length){
+          try{v.cb.call(v.obj,matched,v.obj);}
+          catch(e){stats125.errors++;}
+        }
+      });
+    }
+    central=new NativeMO125(function(recs){
+      stats125.mutationBatches++;
+      stats125.recordsIn+=recs.length;
+      if(document.hidden){
+        stats125.hiddenBufferedBatches++;
+        for(var i=0;i<recs.length&&hiddenRecs.length<10000;i++)
+          hiddenRecs.push(recs[i]);
+        return;
+      }
+      dispatch(recs);
+    });
+    function VirtualMO(cb){
+      if(typeof cb!=='function')return new NativeMO125(cb);
+      stats125.virtualObservers++;
+      var v={id:nextVid++,cb:cb,regs:[],obj:null};
+      var obj=Object.create(NativeMO125.prototype);
+      v.obj=obj;
+      obj.observe=function(target,opts){
+        if(!target)throw new TypeError('observe target lazmi hai');
+        var o=normOpts(opts);
+        if(!o.childList&&!o.attributes&&!o.characterData)
+          throw new TypeError('observe options mein type lazmi hai');
+        var found=null;
+        v.regs.forEach(function(reg){
+          if(reg.target===target)found=reg;});
+        if(found)found.opts=o;
+        else v.regs.push({target:target,opts:o});
+        refreshCentral();
+      };
+      obj.disconnect=function(){
+        v.regs=[];refreshCentral();
+      };
+      obj.takeRecords=function(){
+        /* markazi record foran dispatch hote hain;
+           chhupe page ke jama record wapas nahi diye
+           jate taake dikhne par formatting lazmi lage. */
+        return [];
+      };
+      virtuals.push(v);
+      return obj;
+    }
+    VirtualMO.prototype=NativeMO125.prototype;
+    window.MutationObserver=VirtualMO;
+    refreshCentral();
+
+    /* ---------- ek markazi timer ---------- */
+    var timers={};var nextTid=1000000;var seq=0;
+    var centralTimerId=null;
+    function recountTimers(){
+      var iv=0,to=0;
+      Object.keys(timers).forEach(function(k){
+        if(timers[k].interval)iv++;else to++;
+      });
+      stats125.virtualIntervals=iv;
+      stats125.virtualTimeouts=to;
+    }
+    function scheduleCentral(){
+      if(centralTimerId!=null){
+        nClearTimeout(centralTimerId);centralTimerId=null;
+        stats125.nativeTimerActive=0;
+      }
+      if(document.hidden)return;
+      var next=Infinity;
+      Object.keys(timers).forEach(function(k){
+        var t=timers[k];var d=t.due;
+        /* saaf backstop ko tick par mat jagao; sirf
+           30s wali lazmi daud par ya bahir ke waqie
+           par (markDirty dobara schedule karta hai) */
+        if(t.interval&&t.ms>=1000&&t.stamp===dirtyStamp)
+          d=Math.max(d,t.lastRun+30000);
+        if(d<next)next=d;
+      });
+      if(next===Infinity)return;
+      var wait=Math.max(0,next-now125());
+      centralTimerId=nSetTimeout(fireCentral,wait);
+      stats125.nativeTimerActive=1;
+    }
+    function fireCentral(){
+      centralTimerId=null;stats125.nativeTimerActive=0;
+      if(document.hidden)return;
+      var now=now125();
+      var due=Object.keys(timers).map(function(k){return timers[k];})
+        .filter(function(t){return t.due<=now;})
+        .sort(function(a,b){return a.due-b.due||a.seq-b.seq;});
+      due.forEach(function(t){
+        if(!timers[t.id])return;
+        if(document.hidden)return;
+        if(t.interval){
+          var backstop=t.ms>=1000;
+          if(backstop&&t.stamp===dirtyStamp&&
+             now-t.lastRun<30000){
+            stats125.intervalSkippedClean++;
+            t.due=now+t.ms;
+            return;
+          }
+          t.lastRun=now;t.stamp=dirtyStamp;
+          t.due=t.due+t.ms;
+          if(t.due<=now)t.due=now+t.ms;
+          stats125.intervalRuns++;
+          try{
+            if(typeof t.cb==='function')t.cb.apply(window,t.args);
+            else eval(String(t.cb));
+          }catch(e){stats125.errors++;}
+        }else{
+          delete timers[t.id];
+          stats125.timeoutRuns++;
+          try{
+            if(typeof t.cb==='function')t.cb.apply(window,t.args);
+            else eval(String(t.cb));
+          }catch(e){stats125.errors++;}
+        }
+      });
+      recountTimers();
+      scheduleCentral();
+    }
+    function addTimer(cb,ms,args,interval){
+      ms=+ms||0;
+      if(ms<0)ms=0;
+      if(interval&&ms<1)ms=1;
+      var id=nextTid++;
+      timers[id]={id:id,cb:cb,ms:ms,args:args,interval:interval,
+        due:now125()+ms,seq:seq++,lastRun:now125(),stamp:dirtyStamp};
+      recountTimers();
+      scheduleCentral();
+      return id;
+    }
+    window.setInterval=function(cb,ms){
+      return addTimer(cb,ms,[].slice.call(arguments,2),true);
+    };
+    window.setTimeout=function(cb,ms){
+      return addTimer(cb,ms,[].slice.call(arguments,2),false);
+    };
+    function clearVirtual(id){
+      if(timers[id]){
+        delete timers[id];recountTimers();scheduleCentral();
+        return true;
+      }
+      return false;
+    }
+    var nClearInterval=window.clearInterval.bind(window);
+    window.clearInterval=function(id){
+      if(!clearVirtual(id))nClearInterval(id);
+    };
+    window.clearTimeout=function(id){
+      if(!clearVirtual(id))nClearTimeout(id);
+    };
+    stats125.flushTimersNow=function(){fireCentral();};
+    stats125.dirtyStamp=function(){return dirtyStamp;};
+
+    document.addEventListener('visibilitychange',function(){
+      if(document.hidden){
+        if(centralTimerId!=null){
+          nClearTimeout(centralTimerId);centralTimerId=null;
+          stats125.nativeTimerActive=0;
+        }
+        return;
+      }
+      stats125.hiddenResumes++;
+      markDirty();
+      if(hiddenRecs.length){
+        var recs=hiddenRecs;hiddenRecs=[];
+        dispatch(recs);
+      }
+      scheduleCentral();
+    });
+  })();
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
