@@ -877,6 +877,23 @@
     disabledDuties:["css-v115", "css-v116", "css-v92", "css-v96", "v109-centre", "v81-fracsup", "v81-repeatlhs", "v81-split", "v81-strip", "v85-fitline", "v90-pipeline-call", "v99-split"],
     runs:0,errors:0
   };
+  /* ===== ms-v132 MARHALA 5 (owner 2026-12-29
+     "5"): KaTeX ka ek rasta.
+     Malik v94 segmentize/processStep hai; English
+     jumla aur math ki pehchan ek hi usool se hoti
+     hai, kasr/jazr/taqat/matrix sab isi engine se
+     bante hain. v89 converter band hai (code
+     maujood, delete marhala 6 alag ijazat se),
+     qpart bhi malik se banta hai. Khaalis math ki
+     purani shakl ke liye malik ke andar plain mode
+     hai. Nayi tah nahi, kuch remove nahi, data
+     nahi badla, formatting nahi badli. */
+  window.__msV132={
+    owner:'katex-single-path-v94',
+    band:['v89-converter-run'],
+    plainMode:'khaalis-math-purani-shakl',
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -15230,7 +15247,9 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       if(!parent)return;
       var avail=parent.getBoundingClientRect().width;
       if(!avail)return;
-      k.style.fontSize='';
+      if(k.style.fontSize)k.style.fontSize='';
+      /* ms-v132: khaali fontSize dobara likhne se mutation
+         loop banta tha, sirf lagi ho to saaf karo */
       var inner=k.querySelector('.katex-html')||k; if(Math.max(k.scrollWidth,inner.scrollWidth,inner.getBoundingClientRect().width)>avail+2)need=true;
     });
     if(need&&!el.dataset.kxScroll){
@@ -15240,6 +15259,8 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     }
   }
   function run(){
+    return; /* ms-v132 band: KaTeX malik v94 ek rasta hai,
+       ye converter code maujood hai, delete marhala 6 mein */
     if(!window.katex)return;
     stats.runs++;
     document.querySelectorAll('.solwrap .steps > .tstep,.solwrap .steps > .step').forEach(function(step){
@@ -15279,6 +15300,8 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     });
   }
   window.__v89Run=run;
+  window.__v89Fit=fit;window.__v89RootTex=v100RootTex;
+  /* ms-v132: fit/root malik v94 istemal karega */
   var t=null;
   function queue(ms){clearTimeout(t);t=setTimeout(run,ms||750);}
   new MutationObserver(function(){queue(0);}) /* v90 flash band */
@@ -15699,7 +15722,8 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
   "use strict";
   if(window.__v94MathEnglish)return; window.__v94MathEnglish=true;
   var stats=window.__v94={runs:0,fallbackSeen:0,fixed:0,theory:0,mixed:0,
-    label:0,figureSkip:0,tableSkip:0,emptyHidden:0,fail:0,errors:0};
+    label:0,figureSkip:0,tableSkip:0,emptyHidden:0,fail:0,errors:0,
+    plain:0,qparts:0,qconverted:0,owner:'v94-single-path'};
   var FUNCS={sin:1,cos:1,tan:1,sec:1,csc:1,cot:1,log:1,ln:1,lim:1,max:1,
     min:1,det:1,exp:1,arg:1,gcd:1,lcm:1,arcsin:1,arccos:1,arctan:1,
     sinh:1,cosh:1,tanh:1,cosec:1};
@@ -15737,12 +15761,53 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
     '⁷':'7','⁸':'8','⁹':'9','⁻':'-','ⁿ':'n'};
   var SUBU={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6',
     '₇':'7','₈':'8','₉':'9','₋':'-'};
-  function textTex(s){
+  /* ms-v132 plain mode: khaalis math ka purana v89 lafz-usool,
+     isi ek engine ke andar. FUNCS89 mein cosec nahi (woh mixed
+     raste se csc banta tha), UNITS89 chhoti fehrist hai. */
+  var FUNCS89={sin:1,cos:1,tan:1,sec:1,csc:1,cot:1,log:1,ln:1,lim:1,
+    max:1,min:1,det:1,exp:1,arg:1,gcd:1,lcm:1,arcsin:1,arccos:1,
+    arctan:1,sinh:1,cosh:1,tanh:1};
+  var UNITS89={cm:1,mm:1,km:1,kg:1,mg:1,ml:1,rad:1,deg:1,units:1,
+    unit:1,rs:1};
+  function pureText89(t){
+    if(/[\u0600-\u06FF]/.test(t))return false;
+    var words=t.match(/[A-Za-z]{3,}/g)||[];
+    for(var i=0;i<words.length;i++){
+      var lw=words[i].toLowerCase();
+      if(FUNCS89[lw]||UNITS89[lw]||lw==='and')continue;
+      if(window.__v90TheoryWords&&window.__v90TheoryWords[lw])continue;
+      return false;
+    }
+    return true;
+  }
+  function plainEligible(el){
+    if(!el)return false;
+    if(el.querySelector('svg,.figbox,.fig,img,iframe,video,'+
+       'audio,canvas,input,select,textarea,button'))return false;
+    var tbls=el.querySelectorAll('table');
+    for(var ti=0;ti<tbls.length;ti++){
+      if(!tbls[ti].closest('.mat,.detmat')&&
+         !tbls[ti].classList.contains('eqsys')&&
+         !tbls[ti].classList.contains('subsys'))return false;
+    }
+    var ans=el.querySelectorAll('.ans');
+    if(ans.length>1)return false;
+    if(ans.length&&ans[0].parentElement!==el)return false;
+    /* v89 gate har text node par tha: m + overline AG alag
+       node hain, poora text mila kar mag lafz ban jata hai */
+    var tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),tn;
+    while(tn=tw.nextNode()){
+      if(!pureText89(tn.nodeValue))return false;
+    }
+    return true;
+  }
+  function textTex(s,plain){
     s=String(s).replace(/ /g,' ');
         var out='';
     for(var i=0;i<s.length;i++){
       var ch=s[i];
-      if(SYM[ch]){out+=SYM[ch];continue;}
+      if(SYM[ch]&&!(plain&&'∨∧¬⊕⊗'.indexOf(ch)>=0)){
+        out+=SYM[ch];continue;}
       if(ch==='%'){out+='\\%';continue;}
       if(ch==='#'){out+='\\#';continue;}
       if(ch==='&'){out+='\\&';continue;}
@@ -15750,7 +15815,7 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
       if(ch==='{'){out+='\\{';continue;}
       if(ch==='}'){out+='\\}';continue;}
       if(ch==='$'){out+='\\$';continue;}
-      if(ch==='\\'){out+='\\';continue;}
+      if(ch==='\\'){out+=plain?'\\backslash ':'\\';continue;}
       out+=ch;
     }
     s=out;out='';
@@ -15765,8 +15830,22 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       return '_{'+o+'}';});
     s=s.replace(/∛\s*(\d+|[A-Za-z])/g,'\\sqrt[3]{$1}');
     s=s.replace(/√\s*(\d+|[A-Za-z])/g,'\\sqrt{$1}');
-    s=s.replace(/√/g,'\\sqrt{}');s=s.replace(/∛/g,'\\sqrt[3]{}');
+    if(!plain){s=s.replace(/√/g,'\\sqrt{}');
+      s=s.replace(/∛/g,'\\sqrt[3]{}');}
     out=s;
+    if(plain){
+      out=out.replace(/[A-Za-z]{2,}/g,function(w){
+        var lw=w.toLowerCase();
+        if(FUNCS89[lw])return '\\'+lw+' ';
+        if(UNITS89[lw])return '\\ \\mathrm{'+w+'}';
+        if(lw==='or'||lw==='and'||lw==='if')
+          return '\\ \\text{'+lw+'}\\ ';
+        if(window.__v90TheoryWords&&window.__v90TheoryWords[lw])
+          return '\\text{'+w+'}\\ ';
+        return w;
+      });
+      return out;
+    }
     out=out.replace(/(?<![A-Za-z\\])[A-Za-z]+(?:-[A-Za-z]+)*/g,function(w){
       var lw=w.toLowerCase();
       if(FUNCS[lw])return '\\'+(lw==='cosec'?'csc':lw)+' ';
@@ -15782,11 +15861,11 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     });
     return out;
   }
-  function kidsTex(el,depth){
+  function kidsTex(el,depth,plain){
     var out='';
     for(var i=0;i<el.childNodes.length;i++){
       var cn=el.childNodes[i];
-      if(cn.nodeType===3&&/^[\s\u200b\u00a0]*[√∛][\s\u200b\u00a0]*$/.test(cn.nodeValue)&&
+      if(!plain&&cn.nodeType===3&&/^[\s\u200b\u00a0]*[√∛][\s\u200b\u00a0]*$/.test(cn.nodeValue)&&
          i+1<el.childNodes.length){
         var k2=i+1;
         while(k2<el.childNodes.length&&el.childNodes[k2].nodeType===3&&
@@ -15794,13 +15873,13 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
         var nx2=el.childNodes[k2];
         if(nx2&&nx2.nodeType===1&&typeof nx2.className==='string'&&
            (' '+nx2.className+' ').indexOf(' over ')>=0){
-          var rt2=kidsTex(nx2,depth+1);
+          var rt2=kidsTex(nx2,depth+1,plain);
           if(rt2===null)return null;
           out+=(cn.nodeValue.indexOf('∛')>=0?'\\sqrt[3]{':'\\sqrt{')+
             rt2.trim()+'}';i=k2;continue;
         }
       }
-      if(cn.nodeType===1&&typeof cn.className==='string'&&
+      if(!plain&&cn.nodeType===1&&typeof cn.className==='string'&&
          (' '+cn.className+' ').indexOf(' root-sign ')>=0&&
          i+1<el.childNodes.length){
         var k=i+1;
@@ -15809,18 +15888,18 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
         var nx=el.childNodes[k];
         if(nx&&nx.nodeType===1&&typeof nx.className==='string'&&
            (' '+nx.className+' ').indexOf(' over ')>=0){
-          var rt=kidsTex(nx,depth+1);
+          var rt=kidsTex(nx,depth+1,plain);
           if(rt===null)return null;
           out+='\\sqrt{'+rt.trim()+'}';i=k;continue;
         }
       }
-      var t=nodeTex(cn,depth);
+      var t=nodeTex(cn,depth,plain);
       if(t===null)return null;
       out+=t;
     }
     return out;
   }
-  function tableTex(tb,env){
+  function tableTex(tb,env,plain){
     var rows=tb.querySelectorAll('tr'),out=[];
     for(var i=0;i<rows.length;i++){
       var cells=rows[i].querySelectorAll('td,th'),cs=[];
@@ -15833,39 +15912,41 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     }
     return '\\begin{'+env+'}'+out.join(' \\\\ ')+'\\end{'+env+'}';
   }
-  function nodeTex(n,depth){
+  function nodeTex(n,depth,plain){
     depth=depth||0;
-    if(n.nodeType===3)return textTex(n.nodeValue);
+    if(n.nodeType===3){
+      if(plain&&!pureText89(n.nodeValue))return null;
+      return textTex(n.nodeValue,plain);}
     if(n.nodeType!==1)return '';
     var tag=n.tagName.toLowerCase(),cls=n.className||'';
     if(typeof cls!=='string')cls='';
     var has=function(c){return (' '+cls+' ').indexOf(' '+c+' ')>=0;};
     if(tag==='br')return ' \\\\ ';
-    if(tag==='sup'){var a=kidsTex(n,depth+1);return a===null?null:'^{'+a.trim()+'}';}
-    if(tag==='sub'){var b=kidsTex(n,depth+1);return b===null?null:'_{'+b.trim()+'}';}
+    if(tag==='sup'){var a=kidsTex(n,depth+1,plain);return a===null?null:'^{'+a.trim()+'}';}
+    if(tag==='sub'){var b=kidsTex(n,depth+1,plain);return b===null?null:'_{'+b.trim()+'}';}
     if(has('frac')){
       var num=n.querySelector(':scope > .num'),den=n.querySelector(':scope > .den');
       if(!num||!den)return null;
-      var nt=kidsTex(num,depth+1),dt=kidsTex(den,depth+1);
+      var nt=kidsTex(num,depth+1,plain),dt=kidsTex(den,depth+1,plain);
       if(nt===null||dt===null)return null;
       return (depth>1?'\\frac':'\\dfrac')+'{'+nt.trim()+'}{'+dt.trim()+'}';
     }
     if(has('sqrt')){
       var rad=n.querySelector(':scope > .rad');
-      if(rad){var rt=kidsTex(rad,depth+1);return rt===null?null:'\\sqrt{'+rt.trim()+'}';}
-      return kidsTex(n,depth+1);
+      if(rad){var rt=kidsTex(rad,depth+1,plain);return rt===null?null:'\\sqrt{'+rt.trim()+'}';}
+      return kidsTex(n,depth+1,plain);
     }
-    if(has('over')){var o=kidsTex(n,depth+1);return o===null?null:'\\overline{'+o.trim()+'}';}
-    if(has('mat')){var tb=n.querySelector('table');return tb?tableTex(tb,'bmatrix'):null;}
-    if(has('detmat')){var tb2=n.querySelector('table');return tb2?tableTex(tb2,'vmatrix'):null;}
+    if(has('over')){var o=kidsTex(n,depth+1,plain);return o===null?null:'\\overline{'+o.trim()+'}';}
+    if(has('mat')){var tb=n.querySelector('table');return tb?tableTex(tb,'bmatrix',plain):null;}
+    if(has('detmat')){var tb2=n.querySelector('table');return tb2?tableTex(tb2,'vmatrix',plain):null;}
     if(has('binom')){
       var sub=n.querySelector('sub');if(!sub)return null;
       var top='',seen=false;
       for(var i=0;i<n.childNodes.length;i++){
         if(n.childNodes[i]===sub){seen=true;continue;}
-        if(!seen){var tt=nodeTex(n.childNodes[i],depth+1);if(tt===null)return null;top+=tt;}
+        if(!seen){var tt=nodeTex(n.childNodes[i],depth+1,plain);if(tt===null)return null;top+=tt;}
       }
-      var bt=kidsTex(sub,depth+1);
+      var bt=kidsTex(sub,depth+1,plain);
       return bt===null?null:'\\binom{'+top.replace(/[()]/g,'').trim()+'}{'+bt.trim()+'}';
     }
     if(has('cases')){
@@ -15873,32 +15954,33 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       for(var j=0;j<n.childNodes.length;j++){
         var cn=n.childNodes[j];
         if(cn.nodeType===1&&cn.tagName==='BR'){parts.push(cur);cur='';continue;}
-        var ct=nodeTex(cn,depth+1);if(ct===null)return null;cur+=ct;
+        var ct=nodeTex(cn,depth+1,plain);if(ct===null)return null;cur+=ct;
       }
       parts.push(cur);
       return '\\begin{cases}'+parts.map(function(p){return p.trim();}).join(' \\\\ ')+'\\end{cases}';
     }
     if(has('lbrace'))return '';
-    if(has('abs')){var ab=kidsTex(n,depth+1);
+    if(has('abs')){var ab=kidsTex(n,depth+1,plain);
       return ab===null?null:'\\left|'+ab.replace(/^\s*\||\|\s*$/g,'').trim()+'\\right|';}
-    if(has('bracket')){var br=kidsTex(n,depth+1);
+    if(has('bracket')){var br=kidsTex(n,depth+1,plain);
       return br===null?null:'\\left['+br.replace(/^\s*\[|\]\s*$/g,'').trim()+'\\right]';}
     if(has('ans'))return null;
     if(tag==='table'){
-      if(has('eqsys')||has('subsys'))return tableTex(n,'aligned');
+      if(has('eqsys')||has('subsys'))return tableTex(n,'aligned',plain);
       return null;
     }
     if(tag==='svg'||has('figbox')||has('fig')||has('figcap'))return null;
-    if(tag==='b'||tag==='strong'){var bd=kidsTex(n,depth+1);
+    if(tag==='b'||tag==='strong'){var bd=kidsTex(n,depth+1,plain);
       return bd===null?null:'\\mathbf{'+bd.trim()+'}';}
-    if(tag==='i'||tag==='em'){var it=kidsTex(n,depth+1);
+    if(tag==='i'||tag==='em'){var it=kidsTex(n,depth+1,plain);
       return it===null?null:'\\mathit{'+it.trim()+'}';}
-    if(tag==='u'){var un=kidsTex(n,depth+1);
+    if(tag==='u'){var un=kidsTex(n,depth+1,plain);
       return un===null?null:'\\underline{'+un.trim()+'}';}
-    return kidsTex(n,depth);
+    return kidsTex(n,depth,plain);
   }
-  function renderTex(tex,el){
+  function renderTex(tex,el,plain){
     try{
+      if(plain&&window.__v89RootTex)tex=window.__v89RootTex(tex);
       window.katex.render(tex,el,{throwOnError:true,strict:false,
         trust:false,output:'html'});
       return true;
@@ -15976,7 +16058,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     });
     return merged;
   }
-  function segmentize(container){
+  function segmentize(container,plain){
     var segs=[];
     function pushMathTex(tex){
       if(tex===null)return false;
@@ -15994,10 +16076,16 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     }
     function walk(node){
       if(node.nodeType===3){
+        if(plain){
+          /* khaalis math: poora text node ek tex, v89 jaisa;
+             X + macron jaisi jodi tokenize se na toote */
+          if(!pureText89(node.nodeValue))return false;
+          return pushMathTex(textTex(node.nodeValue,true));
+        }
         var ok=true;
         tokenize(node.nodeValue).forEach(function(s){
           if(s.type==='prose')pushProse(s.text);
-          else if(!pushMathTex(textTex(s.text)))ok=false;
+          else if(!pushMathTex(textTex(s.text,plain)))ok=false;
         });
         return ok;
       }
@@ -16011,19 +16099,28 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       if(has('ans')){
         /* v99: Urdu ya lafzon wala ans asal shakl mein,
            KaTeX tartib/space tor deta hai (Profitpercentage) */
-        if(/[\u0600-\u06FF]/.test(node.textContent||'')||
-           /[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(node.textContent||'')){
+        if(!plain&&(/[\u0600-\u06FF]/.test(node.textContent||'')||
+           /[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(node.textContent||''))){
           segs.push({type:'node',node:node.cloneNode(true)});
           return true;
         }
-        var at=kidsTex(node,0);
+        var at=kidsTex(node,0,plain);
         if(at===null)return false;
         segs.push({type:'ans',tex:at.trim()});
         return true;
       }
-      if(node.tagName==='BR'){pushProse(' ');return true;}
+      if(node.tagName==='BR'){
+        if(plain)return pushMathTex(' \\\\ ');
+        pushProse(' ');return true;}
       var mathCls=['frac','sqrt','mat','detmat','binom','cases','abs',
         'bracket','over','m'].some(has);
+      if(plain&&(node.tagName==='B'||node.tagName==='STRONG'||
+         node.tagName==='I'||node.tagName==='EM'||
+         node.tagName==='U'||has('lbrace')||
+         (node.tagName==='TABLE'&&(has('eqsys')||has('subsys')))))
+        return pushMathTex(nodeTex(node,0,plain));
+      /* plain mein underline/bold/italic v89 jaisa barqarar;
+         mixed mein purana segmentize bartao waisa hi */
       if(has('frac')&&/[\u0600-\u06FF]/.test(node.textContent||'')){
         /* v99: Urdu kasar KaTeX mein tooti thi (= CP munafa);
            asal frac shakl node ke tor par barqarar */
@@ -16038,7 +16135,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
         return true;
       }
       if(mathCls||node.tagName==='SUP'||node.tagName==='SUB')
-        return pushMathTex(nodeTex(node,0));
+        return pushMathTex(nodeTex(node,0,plain));
       if(node.tagName==='SVG'||has('figbox')||has('fig')||
          (node.tagName==='TABLE'&&has('tbl')))return false;
       for(var i=0;i<node.childNodes.length;i++)
@@ -16047,17 +16144,35 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     }
     for(var i=0;i<container.childNodes.length;i++)
       if(!walk(container.childNodes[i]))return null;
-    return segs.filter(function(s,idx){
+    var outSegs=segs.filter(function(s,idx){
       return s.type!=='prose'||s.text.trim()||
         (idx>0&&idx<segs.length-1);
     });
+    if(plain){
+      /* khaalis math: theory lafz/nishan wale prose tukre
+         purani shakl mein math ke andar (\text{Write} waghera) */
+      var merged2=[];
+      outSegs.forEach(function(sg){
+        if(sg.type==='prose'){
+          var t=textTex(sg.text,true);
+          if(!t)return;
+          sg={type:'math',tex:t};
+        }
+        if(sg.type==='math'&&merged2.length&&
+           merged2[merged2.length-1].type==='math')
+          merged2[merged2.length-1].tex+=' '+sg.tex;
+        else merged2.push(sg);
+      });
+      return merged2;
+    }
+    return outSegs;
   }
-  function renderSegments(container,segs){
+  function renderSegments(container,segs,plain){
     if(!segs||!segs.length)return false;
     var probe=document.createElement('span');
     for(var i=0;i<segs.length;i++){
       if(segs[i].type!=='prose'&&segs[i].tex&&
-         !renderTex(segs[i].tex,probe)){stats.lastFailTex=segs[i].tex;(stats.failTexList=stats.failTexList||[]).length<5&&stats.failTexList.push(segs[i].tex);return false;}
+         !renderTex(segs[i].tex,probe,plain)){stats.lastFailTex=segs[i].tex;(stats.failTexList=stats.failTexList||[]).length<5&&stats.failTexList.push(segs[i].tex);return false;}
     }
     var frag=document.createDocumentFragment();
     segs.forEach(function(s,idx){
@@ -16074,8 +16189,10 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
         frag.appendChild(s.node);
       }else{
         var k=document.createElement('span');
-        k.className=s.type==='ans'?'ans kx-ans v94-kx':'kx v94-kx';
-        renderTex(s.tex,k);
+        k.className=s.type==='ans'
+          ?(plain?'ans kx-ans':'ans kx-ans v94-kx')
+          :(plain?'kx':'kx v94-kx');
+        renderTex(s.tex,k,plain);
         frag.appendChild(k);
       }
     });
@@ -16083,9 +16200,11 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     container.appendChild(frag);
     return true;
   }
-  function processPart(el){
-    return renderSegments(el,segmentize(el));
+  function processPart(el,plain){
+    return renderSegments(el,segmentize(el,plain),plain);
   }
+  /* plain pass fix() mein pehle, mixed/theory pass baad mein:
+     ek malik, ek tartib, purani shakl barqarar */
   function processStep(step){
     if(step.dataset.v94)return;
     var text=step.textContent||'';
@@ -16095,12 +16214,12 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       stats.emptyHidden++;return;
     }
     if(step.querySelector('svg,.figbox,.fig')){
-      step.dataset.v94='figure';stats.figureSkip++;return;
+      step.dataset.kxDone='0';step.dataset.v94='figure';stats.figureSkip++;return;
     }
     var _tbls=step.querySelectorAll('table');
     for(var _ti=0;_ti<_tbls.length;_ti++){
       if(!_tbls[_ti].closest('.mat,.detmat')){
-        step.dataset.v94='table';stats.tableSkip++;return;
+        step.dataset.kxDone='0';step.dataset.v94='table';stats.tableSkip++;return;
       }
     }
     var words=englishWords(text);
@@ -16170,13 +16289,87 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       step.classList.add(theory?'v94-theory':'v94-mixed');
       if(theory)stats.theory++;else stats.mixed++;
       stats.fixed++;
+      if(window.__v89Fit){
+        var fl=step.querySelector(':scope > .v87-lhs'),
+            fr=step.querySelector(':scope > .v87-rhs');
+        if(fl&&fr){window.__v89Fit(fl);window.__v89Fit(fr);}
+        else window.__v89Fit(step);
+      }
     }else{
+      step.dataset.kxDone='0';
       step.dataset.v94='fail';stats.fail++;
     }
+  }
+  var lastFitAll=0;
+  function fitStep(step){
+    if(!window.__v89Fit)return;
+    var l=step.querySelector(':scope > .v87-lhs'),
+        r=step.querySelector(':scope > .v87-rhs');
+    if(l&&r){window.__v89Fit(l);window.__v89Fit(r);}
+    else window.__v89Fit(step);
   }
   function fix(){
     if(!window.katex)return;
     stats.runs++;
+    if(window.__msV132)window.__msV132.runs++;
+    var fitAll=Date.now()-lastFitAll>500;
+    if(fitAll)lastFitAll=Date.now();
+    /* PASS 1 plain (khaalis math, purana v89 faisla):
+       theory class nishan, lhs/rhs ya poora step plain,
+       na bane to kxDone=0. PASS 2 mixed/theory sirf
+       kxDone 0/theory par, purana v94 faisla. Ek malik
+       fix(), ek engine, tartib tay hai. */
+    document.querySelectorAll(
+      '.solwrap .steps > .tstep,.solwrap .steps > .step'
+    ).forEach(function(step){
+      if(step.dataset.kxDone==='1'){
+        if(fitAll)fitStep(step);
+        return;
+      }
+      if(step.dataset.kxDone)return;
+      if(step.classList.contains('sheet-theory')||
+         step.classList.contains('en-theory')||
+         step.classList.contains('ur-theory')||
+         step.classList.contains('tnote')||
+         step.classList.contains('parthead')||
+         step.classList.contains('qhead')){
+        step.dataset.kxDone='theory';return;
+      }
+      var lhs=step.querySelector(':scope > .v87-lhs'),
+          rhs=step.querySelector(':scope > .v87-rhs');
+      stats.fallbackSeen++;
+      var ok=false;
+      if(lhs&&rhs){
+        var a=lhs.textContent.trim()
+          ?(plainEligible(lhs)&&processPart(lhs,true)):true;
+        var b=rhs.textContent.trim()
+          ?(plainEligible(rhs)&&processPart(rhs,true)):true;
+        ok=!!a&&!!b;
+      }else{
+        ok=plainEligible(step)&&processPart(step,true);
+      }
+      if(ok){
+        stats.plain++;stats.fixed++;stats.mixed++;
+        step.dataset.v94='mixed';
+        fitStep(step);
+      }
+      step.dataset.kxDone=ok?'1':'0';
+      if(ok)step.dataset.v87='1';
+    });
+    document.querySelectorAll('.solwrap .qpart,.qbar .qpart')
+    .forEach(function(q){
+      if(q.dataset.kxDone){
+        if(fitAll&&window.__v89Fit)window.__v89Fit(q);
+        return;
+      }
+      q.dataset.kxDone='1';
+      stats.qparts++;
+      if(plainEligible(q)&&processPart(q,true)){
+        stats.qconverted++;
+        if(window.__v89Fit)window.__v89Fit(q);
+      }
+    });
+    /* PASS 2 mixed/theory */
     document.querySelectorAll(
       '.solwrap .steps > .tstep[data-kx-done="0"],'+
       '.solwrap .steps > .step[data-kx-done="0"],'+
@@ -16190,7 +16383,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       if(step.dataset.kxDone==='theory'&&
          !step.querySelector('.frac,.sqrt,.mat,.detmat,.m,sup,sub')&&
          !/[=<>≤≥≠≈√]/.test(step.textContent))return;
-      stats.fallbackSeen++;processStep(step);
+      processStep(step);
     });
   }
   window.__v94Run=fix;
@@ -16203,7 +16396,10 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
   var queued=false;
   function queue(){
     if(queued)return;queued=true;
-    queueMicrotask(function(){queued=false;fix();});
+    setTimeout(function(){queued=false;fix();},0);
+    /* ms-v132: microtask queue mutation loop mein phans
+       sakti thi (C10 Review 7 Q4 Urdu); v89 wala
+       setTimeout(0) waqt rakha hai */
   }
   new MutationObserver(queue)
     .observe(document.documentElement,{childList:true,subtree:true});
