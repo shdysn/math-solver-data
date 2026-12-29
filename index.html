@@ -913,6 +913,24 @@
       'centred-css-declarations'],
     runs:0,errors:0
   };
+  /* ===== ms-v134 URDU TARTIB (owner 2026-12-29
+     screenshot Class 10 Mashq 12.3 Q4 Urdu
+     "Thk kro"): Urdu theory jumle ke tukray ulti
+     tartib mein thay. Wajah unicode-bidi:plaintext
+     Urdu prose step aur andar .v94-prose dono par;
+     direction rtl ke bawajood tukray ultay lagte
+     thay. Hal maujooda usoolon mein: prose step
+     isolate, andar ke tukray normal, Urdu theory
+     seedh right, theory/mixed seedh start.
+     Nayi tah nahi bani, data nahi badla.
+     Wapsi: patch v133. */
+  window.__msV134={
+    owner:'urdu-theory-tartib',
+    fix:['urdu-prose-isolate','step-r-isolate',
+      'v94-prose-normal','v94-theory-rtl-right',
+      'v94-seedh-start'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -2693,8 +2711,8 @@ body.dark .tab.jump.on{color:var(--green3)}
 .data-btn{width:100%;min-height:48px;margin-top:var(--ms3-fasla-12);border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:var(--ms3-fs-12-5);box-shadow:var(--card-sh);display:flex;align-items:center;justify-content:center;gap:var(--ms3-fasla-6)}
 /* Urdu prose right/rtl, inline math isolate LTR; pure math stays left/LTR. */
 body.urdu .tstep.urdu-prose,body.urdu .step.urdu-prose,body.urdu .urdu-prose,
-body.urdu .step.urdu-step,body.urdu .urdu-step{direction:rtl;text-align:right;unicode-bidi:plaintext}
-body.urdu .ans.urdu-prose{direction:rtl;text-align:right;unicode-bidi:plaintext}
+body.urdu .step.urdu-step,body.urdu .urdu-step{direction:rtl;text-align:right;unicode-bidi:isolate}
+body.urdu .ans.urdu-prose{direction:rtl;text-align:right;unicode-bidi:isolate}
 body.urdu .qpart{direction:rtl;text-align:right}
 /* Inline math unit: base + sup/sub aik hi LTR isolate (inverse ulta na ho). */
 .mathunit{display:inline;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
@@ -2924,7 +2942,7 @@ body.dark .steppers .arrowbtn{color:var(--ink)}
 .solwrap .steps > .step:not(.qhead):not(.parthead):not(.step-r),
 .solwrap .steps > .tstep:not(.qhead):not(.parthead):not(.step-r){padding-left:36px!important;padding-right:var(--ms3-fasla-8)!important;direction:ltr!important;text-align:left!important}
 .solwrap .steps > .step.step-r:not(.qhead):not(.parthead),
-.solwrap .steps > .tstep.step-r:not(.qhead):not(.parthead){padding-right:36px!important;padding-left:var(--ms3-fasla-8)!important;direction:rtl!important;text-align:right!important;unicode-bidi:plaintext!important}
+.solwrap .steps > .tstep.step-r:not(.qhead):not(.parthead){padding-right:36px!important;padding-left:var(--ms3-fasla-8)!important;direction:rtl!important;text-align:right!important;unicode-bidi:isolate!important}
 .solwrap .steps > .step:not(.qhead):not(.parthead)::before,
 .solwrap .steps > .tstep:not(.qhead):not(.parthead)::before{content:counter(mstep)!important;position:absolute!important;left:0!important;right:auto!important;top:8px!important;width:26px!important;height:26px!important;border-radius:50%;background:var(--card)!important;border:1.5px solid var(--line)!important;color:var(--muted)!important;font-size:var(--ms3-fs-11)!important;font-weight:800!important;display:grid;place-items:center;font-family:system-ui,sans-serif!important;font-style:normal!important;z-index:1!important;direction:ltr!important}
 .solwrap .steps > .step.step-r:not(.qhead):not(.parthead)::before,
@@ -15376,9 +15394,9 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
   white-space:normal!important;overflow:visible!important;
   background:rgba(238,242,245,.9);border-radius:10px;
   padding:var(--ms3-fasla-6) var(--ms3-fasla-10)!important;text-align:left!important;line-height:1.85;display:block!important}
-#solWrap .v94-theory[dir="rtl"],.solwrap .v94-theory[dir="rtl"]{text-align:right}
+#solWrap .v94-theory[dir="rtl"],.solwrap .v94-theory[dir="rtl"]{text-align:right!important}
 #solWrap .v94-mixed,.solwrap .v94-mixed{white-space:normal!important;text-align:left!important;display:block!important}
-#solWrap .v94-prose,.solwrap .v94-prose{unicode-bidi:plaintext;white-space:pre-wrap}
+#solWrap .v94-prose,.solwrap .v94-prose{unicode-bidi:normal;white-space:pre-wrap}
 #solWrap .v94-label,.solwrap .v94-label{
   display:inline-block;background:rgba(238,242,245,.95);
   border-radius:8px;padding:0 var(--ms3-fasla-7);margin-inline-end:var(--ms3-fasla-6);font-style:italic}
@@ -15386,7 +15404,7 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
 #solWrap .v94-theory .kx,#solWrap .v94-mixed .kx{white-space:nowrap}
 #solWrap .steps>.tstep.v94-theory,#solWrap .steps>.tstep.v94-mixed,
 .solwrap .steps>.tstep.v94-theory,.solwrap .steps>.tstep.v94-mixed{
-  display:block!important;justify-content:flex-start!important;text-align:left!important}
+  display:block!important;justify-content:flex-start!important;text-align:start!important}
 #solWrap .v94-empty,.solwrap .v94-empty{display:none!important}
 </style>
 <script>
@@ -19603,7 +19621,7 @@ body.ms-sheet-c10u1 .solwrap .tstep{direction:ltr!important;text-align:left!impo
 body.ms-sheet-c10u1 .solwrap .tstep::before{display:none!important;content:none!important}
 body.ms-sheet-c10u1 .solwrap .tstep{padding-left:var(--ms3-fasla-12)!important}
 body.ms-sheet-c10u1 .solwrap .steps > .tstep.step-r:not(.qhead):not(.parthead){direction:ltr!important;text-align:left!important;padding-left:var(--ms3-fasla-12)!important;padding-right:var(--ms3-fasla-2)!important} /* v76 matrix step left */
-body.urdu.ms-sheet-c10u1 .solwrap .steps > .tstep.sheet-theory-ur.step-r:not(.qhead):not(.parthead){direction:rtl!important;text-align:right!important} /* v76 urdu theory rtl barqarar */
+body.urdu.ms-sheet-c10u1 .solwrap .steps > .tstep.sheet-theory-ur.step-r:not(.qhead):not(.parthead),body.urdu.ms-sheet-c10u1 .solwrap .steps > .tstep.urdu-prose.step-r:not(.qhead):not(.parthead){direction:rtl!important;text-align:right!important} /* v76 urdu theory rtl barqarar, v134 chhoti Urdu label line bhi */
 body.ms-sheet-c10u1 .solwrap .mat table,body.ms-sheet-c10u1 .solwrap .detmat table{width:auto!important;font-size:var(--ms3-fs-16)!important;line-height:1.35!important} /* v76 */
 body.ms-sheet-c10u1 .solwrap .mat td,body.ms-sheet-c10u1 .solwrap .detmat td{padding:var(--ms3-fasla-1) var(--ms3-fasla-7)!important;font-size:var(--ms3-fs-16)!important;white-space:nowrap!important;overflow-wrap:normal!important} /* v76 */
 body.ms-sheet-c10u1 .solwrap .mat,body.ms-sheet-c10u1 .solwrap .detmat{vertical-align:middle!important;max-width:100%!important} /* v76 */
