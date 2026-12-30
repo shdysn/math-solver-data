@@ -950,6 +950,23 @@
       'v94-pure-math-theory','label-tnote-fasla'],
     runs:0,errors:0
   };
+  /* ===== ms-v136 C9 EX1.1 FORMATTING (hourly schedule
+     2026-12-30, pehli exercise): qbar label (i)2.35 chipka
+     tamam sawal EN+Urdu; theory lafz chipka (b then,
+     (i) from), If capital ghayab, Q5(vi) Either bold/plain;
+     Q1(vii) jawab KaTeX mein chipka + 360 kata; chhota
+     Urdu jawab baayein; Q2 nathr step =1. alag line.
+     Hal maujooda malikon ke andar: plain converter label/
+     theory fasla, either theory, ans lafz hifazat, classify
+     chhota Urdu jawab, v85 split hadd 4. Nayi tah nahi,
+     data nahi badla, kuch remove nahi. Wapsi: patch v135. */
+  window.__msV136={
+    owner:'c9-ex11-formatting',
+    fix:['label-theory-fasla','either-theory',
+      'ans-lafz-hifazat','urdu-chhota-jawab',
+      'nathr-split-hadd'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -15140,7 +15157,7 @@ html:not(.ms-kx-ready) .solwrap .steps{visibility:hidden!important}
   /* Theory lafz jo math ke saath aatay hain: converter inhein
      \\text mein alag rakhe, math KaTeX mein (C12 Ex3.1 Q3(ix)
      "Write" wala masla). Lambay jumlay is list mein nahi. */
-  window.__v90TheoryWords={write:1,let:1,put:1,then:1,thus:1,hence:1,
+  window.__v90TheoryWords={write:1,let:1,put:1,then:1,thus:1,hence:1,either:1, /* ms-v136 Q5(vi) */
     therefore:1,given:1,since:1,now:1,here:1,for:1,from:1,using:1,
     use:1,substitute:1,substituting:1,differentiate:1,differentiating:1,
     integrate:1,integrating:1,multiply:1,multiplying:1,subtract:1,
@@ -15545,14 +15562,22 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       s=s.replace(/∛/g,'\\sqrt[3]{}');}
     out=s;
     if(plain){
-      out=out.replace(/[A-Za-z]{2,}/g,function(w){
+      /* ms-v136: roman label (i)/(vii) ke baad wala space
+         mehfooz, jab aage math ho ya node khatam ho */
+      out=out.replace(/\((i{1,3}|iv|v|vi{1,3}|ix|x{1,3}(?:i{1,3}|iv|v|vi{1,3}|ix)?)\)\s+(?=$|[0-9(\-\u2212\\]|[a-z](?![A-Za-z]))/g,
+        '($1)\\kern0.35em ');
+      out=out.replace(/[A-Za-z]{2,}/g,function(w,off,str){
         var lw=w.toLowerCase();
         if(FUNCS89[lw])return '\\'+lw+' ';
         if(UNITS89[lw])return '\\ \\mathrm{'+w+'}';
         if(lw==='or'||lw==='and'||lw==='if')
-          return '\\ \\text{'+lw+'}\\ ';
-        if(window.__v90TheoryWords&&window.__v90TheoryWords[lw])
-          return '\\text{'+w+'}\\ ';
+          return '\\ \\text{'+w+'}\\ ';
+        if(window.__v90TheoryWords&&window.__v90TheoryWords[lw]){
+          /* ms-v136: source mein lafz se pehle space tha to
+             aage bhi fasla (b then, (i) from) */
+          var lead=(off>0&&/\s/.test(str.charAt(off-1)))?'\\ ':'';
+          return lead+'\\text{'+w+'}\\ ';
+        }
         return w;
       });
       return out;
@@ -15788,6 +15813,11 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     function walk(node){
       if(node.nodeType===3){
         if(plain){
+          /* ms-v136: math tukron ke darmiyan space node
+             mehfooz (Urdu label (iii) x-x) */
+          if(/^\s+$/.test(node.nodeValue)&&segs.length&&
+             segs[segs.length-1].type==='math')
+            return pushMathTex('\\kern0.35em');
           /* khaalis math: poora text node ek tex, v89 jaisa;
              X + macron jaisi jodi tokenize se na toote */
           if(!pureText89(node.nodeValue))return false;
@@ -15811,7 +15841,10 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
         /* v99: Urdu ya lafzon wala ans asal shakl mein,
            KaTeX tartib/space tor deta hai (Profitpercentage) */
         if(!plain&&(/[\u0600-\u06FF]/.test(node.textContent||'')||
-           /[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(node.textContent||''))){
+           /[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(node.textContent||'')||
+           /* ms-v136: dash/+/= wala jumla bhi asal shakl
+              (Irrational - rational + irrational = ...) */
+           /[A-Za-z]{3,}/.test((node.textContent||'').replace(/\b(sin|cos|tan|sec|csc|cot|log|ln|lim|max|min|det|exp|arg|gcd|lcm|units?|rad|deg)\b/gi,'')))){
           segs.push({type:'node',node:node.cloneNode(true)});
           return true;
         }
@@ -19759,7 +19792,7 @@ body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important
     var t=(step.textContent||"").replace(/\s+/g," ").trim();
     var urWords=(t.match(/[\u0600-\u06FF]{2,}/g)||[]).length;
     var enWords=(t.match(/[A-Za-z]{3,}/g)||[]).length;
-    if(urWords>=3){step.classList.add("sheet-theory","sheet-theory-ur");}
+    if(urWords>=3||(urWords>=2&&step.querySelector(".ans")&&t.indexOf("=")<0)){step.classList.add("sheet-theory","sheet-theory-ur");} /* ms-v136 chhota Urdu jawab daayein */
     else if(enWords>=3&&!/^(L\.H\.S|R\.H\.S)\b/.test(t)){step.classList.add("sheet-theory");}
   }
   function run(){
@@ -21005,7 +21038,7 @@ body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!impo
     if(s.querySelector(".ans"))return splitAns(s);
     var t=txt(s);
     if((t.match(/=/g)||[]).length<2)return 0;
-    var theory=isTheory(s)||words(t)>=8;
+    var theory=isTheory(s)||words(t)>=4; /* ms-v136 nathr jumla = par na toote */
     var sp=findSplit(s);
     if(!sp)return 0;
     if(theory&&sp.kind!=="reason")return 0;
