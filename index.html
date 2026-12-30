@@ -1143,6 +1143,18 @@
     fix:['qausain-barabar-chain-nahi'],
     runs:0,errors:0
   };
+  /* ===== ms-v153 C9 EX2.4 (hourly check 2026-12-30):
+     and/aur assignment alag mukammal line, tlog fasla,
+     hazaar comma bracket se pehle chipka, Anti log
+     KaTeX, ln cube-root index, kasr ans line-height.
+     Nayi tah nahi, data nahi badla, kuch remove nahi.
+     Wapsi: patch v152. ===== */
+  window.__msV153={
+    owner:'c9-ex24-hourly',
+    fix:['and-aur-assignment','tlog-fasla','hazaar-comma-bracket',
+      'anti-log-katex','ln-root-index','ans-kasr-line-height'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -15708,7 +15720,7 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
     max:1,min:1,det:1,exp:1,arg:1,gcd:1,lcm:1,arcsin:1,arccos:1,
     arctan:1,sinh:1,cosh:1,tanh:1};
   var UNITS89={cm:1,mm:1,km:1,ms:1,kg:1,mg:1,ml:1,rad:1,deg:1,units:1, /* ms-v150 */
-    unit:1,rs:1};
+    unit:1,rs:1,anti:1}; /* ms-v153 Anti log jawab KaTeX (C9 Ex2.4 Q5/Q8) */
   function pureText89(t){
     if(/[\u0600-\u06FF]/.test(t))return false;
     var words=t.match(/[A-Za-z]{3,}/g)||[];
@@ -15779,10 +15791,12 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
        (Q6 hissa i sup tha, ii/iii saada italic;
        plain aur mixed dono route) */
     out=out.replace(/(\d)(st|nd|rd|th)(?=\s|$)/g,'$1^{$2}');
+    /* ms-v153: akela harf + function chipka na ho (tlog, C9 Ex2.4 Q7) */
+    out=out.replace(/(^|[^A-Za-z\\])([A-Za-z])(log|ln|sin|cos|tan)(?=[^A-Za-z]|$)/g,'$1$2 $3');
     /* ms-v140: hazaar wala comma chipka (9,60,000),
        coordinate (2,3) waisa hi */
     for(var ci=0;ci<3;ci++)
-      out=out.replace(/(\d),(\d{2,3})(?=[,\s\)\]\}+\-\u2212=<>\u00d7]|$)/g,'$1{,}$2');
+      out=out.replace(/(\d),(\d{2,3})(?=[,\s\(\)\]\}+\-\u2212=<>\u00d7]|$)/g,'$1{,}$2'); /* ms-v153 bracket se pehle bhi chipka (100,000(1.05)) */
     /* ms-v140: digit/) ke baad akela m unit hai,
        variable nahi (sqrt18 m, (2+sqrt18) m) */
     out=out.replace(/(\d|\))\s+m(?=[\s\)\]\}.,:;]|$)/g,'$1\\ \\mathrm{m}');
@@ -15864,6 +15878,20 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
           var rt=kidsTex(nx,depth+1,plain);
           if(rt===null)return null;
           out+='\\sqrt{'+rt.trim()+'}';i=k;continue;
+        }
+      }
+      /* ms-v153: log/ln ke baad sup-index + root = root ka
+         index, function ki power nahi (C9 Ex2.4 Q3v ln cube-root) */
+      if(cn.nodeType===1&&cn.tagName==='SUP'&&/^[0-9]+$/.test((cn.textContent||'').trim())&&
+         /\\(log|ln)(\s|_|$)/.test(out.slice(-24))&&i+2<el.childNodes.length){
+        var rn=el.childNodes[i+1],ro=el.childNodes[i+2];
+        if(rn&&rn.nodeType===3&&/^\s*[√∛]\s*$/.test(rn.nodeValue)&&
+           ro&&ro.nodeType===1&&typeof ro.className==='string'&&
+           (' '+ro.className+' ').indexOf(' over ')>=0){
+          var rtx=kidsTex(ro,depth+1,plain);
+          if(rtx===null)return null;
+          out+='\\sqrt['+(cn.textContent||'').trim()+']{'+rtx.trim()+'}';
+          i+=2;continue;
         }
       }
       var t=nodeTex(cn,depth,plain);
@@ -16177,10 +16205,10 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
         /* v99: Urdu ya lafzon wala ans asal shakl mein,
            KaTeX tartib/space tor deta hai (Profitpercentage) */
         if(!plain&&(/[\u0600-\u06FF]/.test(node.textContent||'')||
-           /[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(node.textContent||'')||
+           /[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test((node.textContent||'').replace(/\bAnti\s+log\b/gi,''))|| /* ms-v153 */
            /* ms-v136: dash/+/= wala jumla bhi asal shakl
               (Irrational - rational + irrational = ...) */
-           /[A-Za-z]{3,}/.test((node.textContent||'').replace(/\b(sin|cos|tan|sec|csc|cot|log|ln|lim|max|min|det|exp|arg|gcd|lcm|units?|rad|deg)\b/gi,'')))){
+           /[A-Za-z]{3,}/.test((node.textContent||'').replace(/\b(sin|cos|tan|sec|csc|cot|log|ln|lim|max|min|det|exp|arg|gcd|lcm|units?|rad|deg|anti)\b/gi,'')))){ /* ms-v153 */
           var ansClone=node.cloneNode(true);
           /* ms-v140: dohra jawab (6,225 Rs - Tax amount =
              Rs. 6,225): dash se pehle wali qeemat baad
@@ -21422,6 +21450,7 @@ body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .m,
 body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!important}
 .v85-line{display:block}
 .ans .v85-line{display:block}
+.ans:has(.mfrac){line-height:2.5!important} /* ms-v153 kasrein wrap par overlap na hon (C9 Ex2.4 Q7) */
 /* v84 loading kharabi fix: pointer-events none se tap ka click ruk jata tha */
 .qcard.ms-v84-loading,.ex-tile.ms-v84-loading{pointer-events:auto!important}
 </style>
@@ -21452,7 +21481,7 @@ body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!impo
     while((optM=optRe.exec(flat))){if(optM.index>0&&/(^|\s)[A-C]:\s/.test(flat.slice(0,optM.index))){opt=optM;break;}}
     if(opt&&(flat.match(/\b[A-D]:\s/g)||[]).length>=2)return at(opt.index+1,"option");
     var om=flat.match(/\s+(or|\u06CC\u0627)\s+/);
-    if(!om){var am=flat.match(/\s+اور\s+/);if(am&&flat.slice(0,am.index).indexOf("=")>-1&&/^\s*[A-Za-z\u0600-\u06FF][A-Za-z0-9_\']*\s*=/.test(flat.slice(am.index+am[0].length)))om=am;}
+    if(!om){var am=flat.match(/\s+(?:اور|and)\s+/);if(am&&flat.slice(0,am.index).indexOf("=")>-1&&/^\s*[A-Za-z\u0600-\u06FF][A-Za-z0-9_\'\u0001]*\s*=/.test(flat.slice(am.index+am[0].length)))om=am;} /* ms-v153 and/aur assignment, subscript LHS bhi (C9 Ex2.4 Q6/Q8) */
     if(om&&om.index>0)return at(om.index+om[0].length,"or");
     var seenEq=0,seenComma=false,depth=0;
     for(var j=0;j<flat.length;j++){
@@ -21513,7 +21542,7 @@ body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!impo
     }
     (function(){var w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT),last=null,nn;
       while(nn=w.nextNode())if(nn.nodeValue.trim())last=nn;
-      if(last)last.nodeValue=last.nodeValue.replace(/[\s,;،]+$/,"");})();
+      if(last)last.nodeValue=last.nodeValue.replace(/\s+(?:and|or|اور|یا)[\s,;،]*$/,"").replace(/[\s,;،]+$/,"");})(); /* ms-v153 trailing and/aur nahi */
     s.parentNode.insertBefore(d,s.nextSibling);
     if(sp.kind==="chain")stats.chainSplit++;
     else if(sp.kind==="comma")stats.commaSplit++;
