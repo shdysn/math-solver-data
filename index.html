@@ -1016,6 +1016,16 @@
       'plain-year-unit','prose-times','apostrophe-token','apostrophe-prose','dohra-ans'],
     runs:0,errors:0
   };
+  /* ===== ms-v141 KASR WALI TAQAT CHHOTI (owner
+     2026-12-30, full solver): sup/sub mein kasr ho to
+     scriptscriptstyle, power chhoti superscript jaisi.
+     Converter malik ke andar, nayi tah nahi, data nahi
+     badla, kuch remove nahi. Wapsi: pichla patch. */
+  window.__msV141={
+    owner:'fractional-power-chhoti-full-solver',
+    fix:['sup-kasr-chhoti','bracket-height-kasr'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -15763,8 +15773,8 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     if(typeof cls!=='string')cls='';
     var has=function(c){return (' '+cls+' ').indexOf(' '+c+' ')>=0;};
     if(tag==='br')return ' \\\\ ';
-    if(tag==='sup'){var a=kidsTex(n,depth+2,plain);return a===null?null:'^{'+a.trim()+'}';} /* ms-v139 sup kasr script size, dfrac nahi */
-    if(tag==='sub'){var b=kidsTex(n,depth+2,plain);return b===null?null:'_{'+b.trim()+'}';}
+    if(tag==='sup'){var a=kidsTex(n,depth+2,plain);if(a===null)return null;a=a.trim();if(a.indexOf('\\frac')>=0||a.indexOf('\\dfrac')>=0)a='\\scriptscriptstyle '+a;return '^{'+a+'}';} /* ms-v141 kasr wali taqat chhoti superscript, full solver */
+    if(tag==='sub'){var b=kidsTex(n,depth+2,plain);if(b===null)return null;b=b.trim();if(b.indexOf('\\frac')>=0||b.indexOf('\\dfrac')>=0)b='\\scriptscriptstyle '+b;return '_{'+b+'}';}
     if(has('frac')){
       var num=n.querySelector(':scope > .num'),den=n.querySelector(':scope > .den');
       if(!num||!den)return null;
@@ -15821,6 +15831,39 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
   }
   function renderTex(tex,el,plain){
     try{
+      /* ms-v141: kasr/taqat walay bracket height ke barabar
+         (chhota bracket kasr ke sath chori nahi lagta tha) */
+      tex=(function(t){
+        if(t.indexOf('\\frac')<0&&t.indexOf('\\dfrac')<0)return t;
+        var stack=[],marks={};
+        for(var i=0;i<t.length;i++){
+          var c=t.charAt(i);
+          if(c==='\\'){i++;continue;}
+          if(c==='('||c==='[')stack.push(i);
+          else if(c===')'||c===']'){
+            for(var j=stack.length-1;j>=0;j--){
+              var o=stack[j],oc=t.charAt(o);
+              if((oc==='('&&c===')')||(oc==='['&&c===']')){
+                var inside=t.slice(o+1,i);
+                if(/\\[dt]?frac/.test(inside)&&
+                   !/\\left\s*$/.test(t.slice(Math.max(0,o-6),o))){
+                  marks[o]=1;marks[i]=1;
+                }
+                stack.splice(j,1);break;
+              }
+            }
+          }
+        }
+        if(!Object.keys(marks).length)return t;
+        var out='';
+        for(var k=0;k<t.length;k++){
+          if(marks[k]&&(t.charAt(k)==='('||t.charAt(k)==='['))
+            out+='\\left'+t.charAt(k);
+          else if(marks[k])out+='\\right'+t.charAt(k);
+          else out+=t.charAt(k);
+        }
+        return out;
+      })(tex);
       if(plain&&window.__v89RootTex)tex=window.__v89RootTex(tex);
       window.katex.render(tex,el,{throwOnError:true,strict:false,
         trust:false,output:'html'});
