@@ -1110,6 +1110,18 @@
     fix:['matrix-bracket-bigg'],
     runs:0,errors:0
   };
+  /* ===== ms-v150 C9 EX2.1 (hourly schedule
+     2026-12-30): aashari nuqta simt Urdu wapas
+     (RHS/LHS nahi) + ms-1 unit fasla. Nayi tah
+     nahi, data nahi badla, kuch remove nahi.
+     Wapsi: patch v149. ===== */
+  window.__msV150={
+    owner:'c9-ex21-hourly',
+    fix:['aashari-simt-wapas','aashari-simt-converter',
+      'ms-unit-fehrist','ms-unit-fehrist89',
+      'unit-space-fasla'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -9313,6 +9325,14 @@ body.urdu .ex-name,body.urdu .ex-tile .t-label{font-size:var(--ms3-fs-16)!import
       if((c.kind==="urduL"||c.kind==="urduR")&&GEO_UR.test(after)){
         if(countSkips)audit.skippedGeometry++;continue;
       }
+      /* ms-v150: aashari nuqta harkat simt hai,
+         equation side nahi (C9 Ex2.1 Q3-Q6) */
+      if((c.kind==="urduL"||c.kind==="urduR")&&
+         (/مقامات\s*$/.test(v.slice(0,m.index))||
+          (/اعشاری/.test(tn.parentNode?tn.parentNode.textContent||"":"")&&
+           /منتقل/.test(tn.parentNode?tn.parentNode.textContent||"":"")))){
+        if(countSkips)audit.skippedGeometry++;continue;
+      }
       if(m.index>last)
         frag.appendChild(document.createTextNode(v.slice(last,m.index)));
       frag.appendChild(makeLabel(c.side));
@@ -15161,7 +15181,10 @@ window.__v101Run=fix;
   function run(){
     document.querySelectorAll('.ans,.tstep,.step').forEach(function(el){
       var t=el.textContent||'';
-      if(!/اعشاریہ|ہندس/.test(t))return;
+      /* ms-v150: aashari nuqtay ki harkat simt hai,
+         equation side nahi (C9 Ex2.1 Q3-Q6) */
+      if(!(/اعشاریہ|ہندس/.test(t)||
+           (/اعشاری/.test(t)&&/مقامات|منتقل/.test(t))))return;
       el.querySelectorAll('*').forEach(function(sp){
         if(sp.children.length)return;
         var s=(sp.textContent||'').trim();
@@ -15634,7 +15657,7 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
   var FUNCS={sin:1,cos:1,tan:1,sec:1,csc:1,cot:1,log:1,ln:1,lim:1,max:1,
     min:1,det:1,exp:1,arg:1,gcd:1,lcm:1,arcsin:1,arccos:1,arctan:1,
     sinh:1,cosh:1,tanh:1,cosec:1};
-  var UNITS={cm:1,mm:1,km:1,kg:1,mg:1,ml:1,rad:1,deg:1,unit:1,units:1,
+  var UNITS={cm:1,mm:1,km:1,ms:1,kg:1,mg:1,ml:1,rad:1,deg:1,unit:1,units:1, /* ms-v150 ms-1 unit */
     rs:1,hour:1,hours:1,hr:1,hrs:1,min:1,mins:1,sec:1,secs:1,
     glasses:1,litre:1,litres:1,meter:1,metre:1,meters:1,metres:1,
     rupees:1,students:1,anti:1};
@@ -15674,7 +15697,7 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
   var FUNCS89={sin:1,cos:1,tan:1,sec:1,csc:1,cot:1,log:1,ln:1,lim:1,
     max:1,min:1,det:1,exp:1,arg:1,gcd:1,lcm:1,arcsin:1,arccos:1,
     arctan:1,sinh:1,cosh:1,tanh:1};
-  var UNITS89={cm:1,mm:1,km:1,kg:1,mg:1,ml:1,rad:1,deg:1,units:1,
+  var UNITS89={cm:1,mm:1,km:1,ms:1,kg:1,mg:1,ml:1,rad:1,deg:1,units:1, /* ms-v150 */
     unit:1,rs:1};
   function pureText89(t){
     if(/[\u0600-\u06FF]/.test(t))return false;
@@ -15788,7 +15811,8 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       if(FUNCS[lw])return '\\'+(lw==='cosec'?'csc':lw)+' ';
       if(lw==='anti')return '\\text{Anti} ';
       if(UNITS[lw]||lw==='year'||lw==='years')
-        return lead140+'\\text{'+w+'}'+trail140;
+        /* ms-v150: source space wala unit chipka na ho */
+        return (lead140||(off>0&&/\s/.test(str.charAt(off-1))?'\ ':''))+'\\text{'+w+'}'+trail140;
       if(w.length>=3&&!/^[A-Z]+$/.test(w))
         return lead140+'\\text{'+w+'}'+trail140;
       if(w.indexOf('-')>0){
