@@ -1026,6 +1026,16 @@
     fix:['sup-kasr-chhoti','bracket-height-kasr'],
     runs:0,errors:0
   };
+  /* ===== ms-v142 KASR WALI TAQAT OOPAR (owner mock
+     approved 2026-12-30, full solver): base mein kasr
+     na ho to power kasr bracket se thodi oopar,
+     raisebox 0.25em converter malik ke andar. Nayi tah
+     nahi, data nahi badla, kuch remove nahi. */
+  window.__msV142={
+    owner:'fractional-power-oopar-full-solver',
+    fix:['sup-kasr-oopar'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -15773,7 +15783,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     if(typeof cls!=='string')cls='';
     var has=function(c){return (' '+cls+' ').indexOf(' '+c+' ')>=0;};
     if(tag==='br')return ' \\\\ ';
-    if(tag==='sup'){var a=kidsTex(n,depth+2,plain);if(a===null)return null;a=a.trim();if(a.indexOf('\\frac')>=0||a.indexOf('\\dfrac')>=0)a='\\scriptscriptstyle '+a;return '^{'+a+'}';} /* ms-v141 kasr wali taqat chhoti superscript, full solver */
+    if(tag==='sup'){var a=kidsTex(n,depth+2,plain);if(a===null)return null;a=a.trim();if(a.indexOf('\\frac')>=0||a.indexOf('\\dfrac')>=0)a='\\raisebox{0.25em}{$\\scriptscriptstyle '+a+'$}';return '^{'+a+'}';} /* ms-v142 kasr wali taqat bracket se thodi oopar, full solver */
     if(tag==='sub'){var b=kidsTex(n,depth+2,plain);if(b===null)return null;b=b.trim();if(b.indexOf('\\frac')>=0||b.indexOf('\\dfrac')>=0)b='\\scriptscriptstyle '+b;return '_{'+b+'}';}
     if(has('frac')){
       var num=n.querySelector(':scope > .num'),den=n.querySelector(':scope > .den');
