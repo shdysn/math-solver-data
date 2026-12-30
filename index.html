@@ -931,6 +931,25 @@
       'v94-seedh-start'],
     runs:0,errors:0
   };
+  /* ===== ms-v135 C10 EX1.1 Q3 FORMATTING (owner
+     2026-12-30 "formating mn Kuch khrabian h"):
+     (iii) qpart bold/plain tha, wajah pureText89
+     roman label ko lafz samajhta tha; xycols linein
+     plain + kinare khari lakeer; en/ur-theory cont
+     khaalis math line barabar column se bahir chipki
+     hui; qbar label (i)(2x chipka; Urdu tnote
+     masawaat(ii)mein fasla ghayab. Hal maujooda
+     malikon ke andar: roman gate, xycol plain pass,
+     sheet border band, v87+v94 pure-math rasta,
+     label/tnote fasla. Nayi tah nahi, data nahi
+     badla, kuch remove nahi. Wapsi: patch v134. */
+  window.__msV135={
+    owner:'c10-ex11-q3-formatting',
+    fix:['roman-label-gate','xycol-plain-pass',
+      'xycol-border-band','v87-pure-math-theory',
+      'v94-pure-math-theory','label-tnote-fasla'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -15465,6 +15484,8 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
     for(var i=0;i<words.length;i++){
       var lw=words[i].toLowerCase();
       if(FUNCS89[lw]||UNITS89[lw]||lw==='and')continue;
+      /* ms-v135: (iii)/(vii)/(viii) roman label lafz nahi */
+      if(/^(i{1,3}|iv|v|vi{1,3}|ix|x{1,3}(i{1,3}|iv|v|vi{1,3}|ix)?)$/.test(lw))continue;
       if(window.__v90TheoryWords&&window.__v90TheoryWords[lw])continue;
       return false;
     }
@@ -16010,19 +16031,25 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
        kxDone 0/theory par, purana v94 faisla. Ek malik
        fix(), ek engine, tartib tay hai. */
     document.querySelectorAll(
-      '.solwrap .steps > .tstep,.solwrap .steps > .step'
+      '.solwrap .steps > .tstep,.solwrap .steps > .step,'+
+      '.solwrap .xycol > .tstep' /* ms-v135 xy linein bhi malik se */
     ).forEach(function(step){
       if(step.dataset.kxDone==='1'){
         if(fitAll)fitStep(step);
         return;
       }
       if(step.dataset.kxDone)return;
-      if(step.classList.contains('sheet-theory')||
+      /* ms-v135: khaalis math theory line plain pass se,
+         barabar column barqarar (C10 Ex1.1 Q3) */
+      var pureMath135=step.textContent.indexOf('=')>=0&&
+        !englishWords(step.textContent).length&&
+        !/[\u0600-\u06FF]/.test(step.textContent);
+      if((step.classList.contains('sheet-theory')||
          step.classList.contains('en-theory')||
          step.classList.contains('ur-theory')||
          step.classList.contains('tnote')||
          step.classList.contains('parthead')||
-         step.classList.contains('qhead')){
+         step.classList.contains('qhead'))&&!pureMath135){
         step.dataset.kxDone='theory';return;
       }
       var lhs=step.querySelector(':scope > .v87-lhs'),
@@ -19653,7 +19680,7 @@ body.ms-sheet-c10u1 .solwrap .lf-tblwrap{width:100%!important;max-width:100%!imp
 body.ms-sheet-c10u1 .solwrap .steps > .tstep.step-r:not(.qhead):not(.parthead):has(table),
 body.ms-sheet-c10u1 .solwrap .steps > .tstep:not(.qhead):not(.parthead):has(table){padding-left:var(--ms3-fasla-2)!important;padding-right:var(--ms3-fasla-2)!important}
 body.ms-sheet-c10u1 .solwrap .xycols,
-body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important}
+body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important;border-right:0!important}
 @media(max-width:430px){
   body.ms-sheet-c10u1 .solcard .solwrap{padding-left:var(--ms3-fasla-12)!important;padding-right:var(--ms3-fasla-8)!important}
   body.ms-sheet-c10u1 .solwrap .tstep{font-size:var(--ms3-fs-18)!important}
@@ -20372,6 +20399,9 @@ body.ms-sheet-c10u1 .solwrap .qpart{display:inline-block!important;vertical-alig
 body.ms-sheet-c10u1 .solwrap .qpart.v81-wide{display:block!important;padding-right:0!important}
 body.ms-sheet-c10u1 .solwrap .parthead{display:inline-flex!important}
 .qbar .frac{margin:0 var(--ms3-fasla-1)!important}
+/* ms-v135: (i) (2x label fasla; Urdu tnote math fasla */
+.qbar .qpart .katex .mclose+.mopen{margin-left:.35em}
+body.urdu .tnote .mathunit{margin:0 .18em}
 /* lim upright, subscript neeche */
 .limbox{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;
   line-height:1.05;margin:0 var(--ms3-fasla-2);font-style:normal}
@@ -21218,7 +21248,12 @@ body #solWrap.solwrap{background:var(--ms3-rang-fdfdfc)!important;border-top:3px
   }
   function splitStep(step){
     if(step.dataset.v87)return;
-    if(isTheory(step)||step.classList.contains('sheet-split')||step.classList.contains('lhs-label-step')||step.classList.contains('expr-repeat-step')||step.classList.contains('cont')){step.dataset.v87='1';return;}
+    /* ms-v135: khaalis math line par theory/cont nishan ho
+       tab bhi barabar column mein aaye (C10 Ex1.1 Q3) */
+    var pureMath135=step.textContent.indexOf('=')>=0&&
+      !/[\u0600-\u06FF]/.test(step.textContent)&&
+      !/[A-Za-z]{3,}/.test(step.textContent.replace(/\((?:i{1,3}|iv|v|vi{1,3}|ix|x{1,3})\)/g,''));
+    if((isTheory(step)||step.classList.contains('sheet-split')||step.classList.contains('lhs-label-step')||step.classList.contains('expr-repeat-step')||step.classList.contains('cont'))&&!pureMath135){step.dataset.v87='1';return;}
     if(step.querySelector('table,svg,.figbox')){step.dataset.v87='1';return;}
     var f=findEq(step);
     if(!f)return;
