@@ -1087,6 +1087,18 @@
       'prose-ans-wrap','proved-dash-operator-fasla'],
     runs:0,errors:0
   };
+  /* ===== ms-v148 BRACKETS DONO (owner screenshots
+     2026-12-30): fraction bracket font wapas
+     (KaTeX_Size, Urdu font rule dabaa raha tha) +
+     Urdu darmian bracket harf badal kar seedha.
+     Nayi tah nahi, data nahi badla, kuch remove
+     nahi. Wapsi: patch v147. ===== */
+  window.__msV148={
+    owner:'brackets-dono',
+    fix:['fraction-bracket-font-wapas',
+      'urdu-bracket-harf-badlo'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -4982,13 +4994,15 @@ function fixUrduMath(root){
      if(/^[()\[\]{}]$/.test(part)){
       var sp=document.createElement('span');
       sp.className='ms138br';
-      sp.style.cssText='font-family:Georgia,serif;direction:ltr;unicode-bidi:isolate;display:inline-block;transform:scaleX(-1)';
-      /* mirrored glyph transform se: logical ( right
-         side par ) shakl, logical ) left side par (
-         shakl — phone font fallback se ult na ho.
-         Text logical hi rehta hai, baad wala converter
-         textContent parhe to bracket ult na hon. */
-      sp.textContent=part;
+      sp.style.cssText='font-family:Georgia,serif;direction:ltr;unicode-bidi:isolate;display:inline-block';
+      /* ms-v148: scaleX(-1) phone par ult shakl de
+         raha tha (owner 2026-12-30, C9 Ex1.1 Q1ii).
+         Ab bracket ka harf hi badal do: logical (
+         right side par ) shakl, logical ) left side
+         par ( shakl. Font/transform par munhasir
+         nahi, guard se dobara nahi badle ga. */
+      sp.textContent={'(' : ')',')' : '(','[' : ']',
+        ']' : '[','{' : '}','}' : '{'}[part]||part;
       frag.appendChild(sp);
      }else if(part){
       frag.appendChild(document.createTextNode(part));
@@ -22986,6 +23000,17 @@ html body.urdu table *:not(.katex):not(.katex *):not(.kx):not(.kx *)
 .solwrap .ur-txt,.solwrap [dir='rtl'],
 .solwrap [dir='rtl'] *:not(.katex):not(.katex *):not(.kx):not(.kx *){
   font-family:'Mehr Nastaliq Web','MathRoot',Georgia,serif!important}
+/* ms-v148: oopar walay Urdu font rule ka selector
+   space ki wajah se KaTeX ke andar bhi lag jata tha,
+   is liye fraction wali bari bracket (KaTeX_Size)
+   chhoti reh jati thi (owner 2026-12-30, C9 Review1
+   Q3). Bracket font wapas, sirf delimsizing. */
+html body .katex .delimsizing.size1.size1.size1.size1.size1.size1.size1.size1{font-family:KaTeX_Size1!important}
+html body .katex .delimsizing.size2.size2.size2.size2.size2.size2.size2.size2{font-family:KaTeX_Size2!important}
+html body .katex .delimsizing.size3.size3.size3.size3.size3.size3.size3.size3{font-family:KaTeX_Size3!important}
+html body .katex .delimsizing.size4.size4.size4.size4.size4.size4.size4.size4{font-family:KaTeX_Size4!important}
+html body .katex .delimsizing.mult.mult.mult.mult.mult.mult.mult.mult .delim-size1>span{font-family:KaTeX_Size1!important}
+html body .katex .delimsizing.mult.mult.mult.mult.mult.mult.mult.mult .delim-size4>span{font-family:KaTeX_Size4!important}
 /* Nastaleeq oopar-neeche kat-ti hai agar line-height chhoti ho */
 body.urdu .bk-utxt h3{line-height:1.8!important}
 body.urdu .bk-utxt p{line-height:1.8!important}
