@@ -1122,6 +1122,17 @@
       'unit-space-fasla'],
     runs:0,errors:0
   };
+  /* ===== ms-v151 LHS/RHS WAPSI (owner 2026-12-30
+     "LHS/RHS khatm nahi karna"): v150 ki aashari
+     simt tabdeeli wapas, ms-1 unit waisa hi.
+     C9 Ex2.2 check: koi nayi kharabi nahi.
+     Nayi tah nahi, data nahi badla, kuch remove
+     nahi. Wapsi: patch v150. ===== */
+  window.__msV151={
+    owner:'lhs-rhs-wapsi-ex22-hourly',
+    fix:['aashari-simt-wapsi-1','aashari-simt-wapsi-2'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -9325,14 +9336,6 @@ body.urdu .ex-name,body.urdu .ex-tile .t-label{font-size:var(--ms3-fs-16)!import
       if((c.kind==="urduL"||c.kind==="urduR")&&GEO_UR.test(after)){
         if(countSkips)audit.skippedGeometry++;continue;
       }
-      /* ms-v150: aashari nuqta harkat simt hai,
-         equation side nahi (C9 Ex2.1 Q3-Q6) */
-      if((c.kind==="urduL"||c.kind==="urduR")&&
-         (/مقامات\s*$/.test(v.slice(0,m.index))||
-          (/اعشاری/.test(tn.parentNode?tn.parentNode.textContent||"":"")&&
-           /منتقل/.test(tn.parentNode?tn.parentNode.textContent||"":"")))){
-        if(countSkips)audit.skippedGeometry++;continue;
-      }
       if(m.index>last)
         frag.appendChild(document.createTextNode(v.slice(last,m.index)));
       frag.appendChild(makeLabel(c.side));
@@ -15181,10 +15184,7 @@ window.__v101Run=fix;
   function run(){
     document.querySelectorAll('.ans,.tstep,.step').forEach(function(el){
       var t=el.textContent||'';
-      /* ms-v150: aashari nuqtay ki harkat simt hai,
-         equation side nahi (C9 Ex2.1 Q3-Q6) */
-      if(!(/اعشاریہ|ہندس/.test(t)||
-           (/اعشاری/.test(t)&&/مقامات|منتقل/.test(t))))return;
+      if(!/اعشاریہ|ہندس/.test(t))return; /* ms-v151: LHS/RHS wapas (owner 2026-12-30) */
       el.querySelectorAll('*').forEach(function(sp){
         if(sp.children.length)return;
         var s=(sp.textContent||'').trim();
