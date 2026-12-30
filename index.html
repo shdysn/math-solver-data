@@ -1064,6 +1064,18 @@
     fix:['fraction-bracket-bari'],
     runs:0,errors:0
   };
+  /* ===== ms-v146 POWER NUMBER CHHOTA + SUBSCRIPT
+     CHHOTA NEECHE (owner mock approved 2026-12-30,
+     full solver): sada power mathchoice scriptstyle,
+     subscript scriptscriptstyle raisebox -0.12em,
+     HTML sub 56% -.22em. Nayi tah nahi, data nahi
+     badla, kuch remove nahi. */
+  window.__msV146={
+    owner:'power-number-chhota-subscript-neeche',
+    fix:['sup-number-chhota','sub-chhota-neeche',
+      'html-sub-1','html-sub-2','html-frac-sub'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -15811,8 +15823,8 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     if(typeof cls!=='string')cls='';
     var has=function(c){return (' '+cls+' ').indexOf(' '+c+' ')>=0;};
     if(tag==='br')return ' \\\\ ';
-    if(tag==='sup'){var a=kidsTex(n,depth+2,plain);if(a===null)return null;a=a.trim();if(a.indexOf('\\frac')>=0||a.indexOf('\\dfrac')>=0)a='\\raisebox{0.4em}{$\\scriptscriptstyle '+a+'$}';else if(/[0-9a-zA-Z]/.test(a)&&!/^(st|nd|rd|th)$/i.test(a))a='\\raisebox{0.15em}{'+a+'}';return '^{'+a+'}';} /* ms-v144 bracket andar/bahar sada taqat bhi thodi oonchi, full solver */
-    if(tag==='sub'){var b=kidsTex(n,depth+2,plain);if(b===null)return null;b=b.trim();if(b.indexOf('\\frac')>=0||b.indexOf('\\dfrac')>=0)b='\\scriptscriptstyle '+b;return '_{'+b+'}';}
+    if(tag==='sup'){var a=kidsTex(n,depth+2,plain);if(a===null)return null;a=a.trim();if(a.indexOf('\\frac')>=0||a.indexOf('\\dfrac')>=0)a='\\raisebox{0.4em}{$\\scriptscriptstyle '+a+'$}';else if(/[0-9a-zA-Z]/.test(a)&&!/^(st|nd|rd|th)$/i.test(a))a='\\mathchoice{\\raisebox{0.15em}{$\\scriptstyle '+a+'$}}{\\raisebox{0.15em}{$\\scriptstyle '+a+'$}}{\\raisebox{0.15em}{$\\scriptstyle '+a+'$}}{\\raisebox{0.15em}{$\\scriptscriptstyle '+a+'$}}';return '^{'+a+'}';} /* ms-v146 power ka number chhota, mathchoice se har haal sahi size, full solver */
+    if(tag==='sub'){var b=kidsTex(n,depth+2,plain);if(b===null)return null;b=b.trim();if(b.indexOf('\\frac')>=0||b.indexOf('\\dfrac')>=0)b='\\scriptscriptstyle '+b;else if(/[0-9a-zA-Z]/.test(b))b='\\raisebox{-0.12em}{$\\scriptscriptstyle '+b+'$}';return '_{'+b+'}';} /* ms-v146 subscript chhota aur thoda neeche, full solver */
     if(has('frac')){
       var num=n.querySelector(':scope > .num'),den=n.querySelector(':scope > .den');
       if(!num||!den)return null;
@@ -20685,7 +20697,7 @@ body.ms-sheet-c10u1 .solwrap .ans{max-width:100%!important;box-sizing:border-box
 body.ms-sheet-c10u1 .solwrap .ans.ans-short{white-space:nowrap!important}
 /* power/sub chhoti chipki; kasr ke andar power base jitni nahi */
 .solwrap sup{font-size:68%!important;line-height:0!important;vertical-align:.55em!important}
-.solwrap sub{font-size:68%!important;line-height:0!important;vertical-align:sub!important}
+.solwrap sub{font-size:56%!important;line-height:0!important;vertical-align:-.22em!important}
 body.ms-sheet-c10u1 .solwrap .frac .num sup,
 body.ms-sheet-c10u1 .solwrap .frac .den sup,
 body.ms-sheet-c10u1 .solwrap .frac .num sub,
@@ -21663,10 +21675,10 @@ body #solWrap.solwrap{background:var(--ms3-rang-fdfdfc)!important;border-top:3px
   font-size:.68em!important;line-height:0!important;
   vertical-align:.55em!important}
 .solwrap sub,.qbar sub,.qpart sub,.tstep sub,.step sub{
-  font-size:.68em!important;line-height:0!important;
-  vertical-align:sub!important}
-.solwrap .frac sup,.solwrap .frac sub,
-.qbar .frac sup,.qbar .frac sub{font-size:.72em!important}
+  font-size:.56em!important;line-height:0!important;
+  vertical-align:-.22em!important}
+.solwrap .frac sup,.qbar .frac sup{font-size:.72em!important}
+.solwrap .frac sub,.qbar .frac sub{font-size:.58em!important}
 .solwrap sup:has(> .frac),.qbar sup:has(> .frac){
   font-size:100%!important}
 </style>
