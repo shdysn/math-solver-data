@@ -1045,6 +1045,16 @@
     fix:['sup-kasr-oonchi','html-sup-kasr-oonchi'],
     runs:0,errors:0
   };
+  /* ===== ms-v144 BRACKET ANDAR/BAHAR SADA POWER
+     OONCHI (owner mock approved 2026-12-30, full
+     solver): sada power raisebox 0.15em, HTML sup
+     .55em. Nayi tah nahi, data nahi badla, kuch
+     remove nahi. */
+  window.__msV144={
+    owner:'sada-power-bracket-andar-bahar-oonchi',
+    fix:['sup-sada-oonchi','html-sup-sada-oonchi-x5'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -3080,7 +3090,7 @@ body.dark.on-solution.search-open .searchwrap{box-shadow:0 12px 26px rgba(0,0,0,
 .mathunit{display:inline-block;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .mathsep{direction:ltr;unicode-bidi:isolate}
 /* patch v10: fraction/bracket ki power hamesha oopar-right superscript */
-.mathunit sup,.qbar sup,.tstep sup,.step sup{vertical-align:super;font-size:.72em;line-height:1}
+.mathunit sup,.qbar sup,.tstep sup,.step sup{vertical-align:.55em;font-size:.72em;line-height:1}
 .qbar .m,.qbar .mathunit,.qbar .mathrun{font-style:normal!important}
 .sqrt .root{font-size:var(--ms3-fs-10);line-height:1;display:inline-block;vertical-align:top;margin-right:-6px}
 .popup-dl{width:100%;margin-top:var(--ms3-fasla-14);min-height:46px;border-radius:12px;background:var(--card);color:var(--green);border:2px solid var(--green);font-weight:800;font-size:var(--ms3-fs-14);cursor:pointer}
@@ -3315,8 +3325,8 @@ body.urdu .solwrap table.tblfit th,body.urdu .solwrap table.tblfit td.tur{font-f
    sup ke andar wali frac pehle poori oonchai ki alag fraction lagti
    thi (owner screenshot Class 9 Ex1.2 Q5). Ab power chhoti aur
    oopar uthi hui hai, line ki oonchai bhi nahi barhti. */
-.m sup,.mathunit sup,.tstep sup,.step sup,.qpart sup{font-size:68%;line-height:0;vertical-align:super}
-.qstem sup,.qsub sup,.ans sup,.opt sup,.qopts sup,sup.pw{font-size:68%;line-height:0;vertical-align:super}
+.m sup,.mathunit sup,.tstep sup,.step sup,.qpart sup{font-size:68%;line-height:0;vertical-align:.55em}
+.qstem sup,.qsub sup,.ans sup,.opt sup,.qopts sup,sup.pw{font-size:68%;line-height:0;vertical-align:.55em}
 /* patch v23: question box direction content ke hisaab se.
    Owner 2026-12-19 06:57: "Line spce boht ziada h" — English
    sawal line-height normal 1.5, Urdu sawal Nastaleeq ke hisaab
@@ -15792,7 +15802,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     if(typeof cls!=='string')cls='';
     var has=function(c){return (' '+cls+' ').indexOf(' '+c+' ')>=0;};
     if(tag==='br')return ' \\\\ ';
-    if(tag==='sup'){var a=kidsTex(n,depth+2,plain);if(a===null)return null;a=a.trim();if(a.indexOf('\\frac')>=0||a.indexOf('\\dfrac')>=0)a='\\raisebox{0.4em}{$\\scriptscriptstyle '+a+'$}';return '^{'+a+'}';} /* ms-v143 kasr wali taqat baghair bracket bhi thodi oonchi, full solver */
+    if(tag==='sup'){var a=kidsTex(n,depth+2,plain);if(a===null)return null;a=a.trim();if(a.indexOf('\\frac')>=0||a.indexOf('\\dfrac')>=0)a='\\raisebox{0.4em}{$\\scriptscriptstyle '+a+'$}';else if(/[0-9a-zA-Z]/.test(a)&&!/^(st|nd|rd|th)$/i.test(a))a='\\raisebox{0.15em}{'+a+'}';return '^{'+a+'}';} /* ms-v144 bracket andar/bahar sada taqat bhi thodi oonchi, full solver */
     if(tag==='sub'){var b=kidsTex(n,depth+2,plain);if(b===null)return null;b=b.trim();if(b.indexOf('\\frac')>=0||b.indexOf('\\dfrac')>=0)b='\\scriptscriptstyle '+b;return '_{'+b+'}';}
     if(has('frac')){
       var num=n.querySelector(':scope > .num'),den=n.querySelector(':scope > .den');
@@ -20621,7 +20631,7 @@ body.ms-sheet-c10u1 .solwrap .qstem,body.ms-sheet-c10u1 .solwrap .ans{overflow-w
 body.ms-sheet-c10u1 .solwrap .ans{max-width:100%!important;box-sizing:border-box!important;font-size:16.5px!important}
 body.ms-sheet-c10u1 .solwrap .ans.ans-short{white-space:nowrap!important}
 /* power/sub chhoti chipki; kasr ke andar power base jitni nahi */
-.solwrap sup{font-size:68%!important;line-height:0!important;vertical-align:super!important}
+.solwrap sup{font-size:68%!important;line-height:0!important;vertical-align:.55em!important}
 .solwrap sub{font-size:68%!important;line-height:0!important;vertical-align:sub!important}
 body.ms-sheet-c10u1 .solwrap .frac .num sup,
 body.ms-sheet-c10u1 .solwrap .frac .den sup,
@@ -21598,7 +21608,7 @@ body #solWrap.solwrap{background:var(--ms3-rang-fdfdfc)!important;border-top:3px
 <style id="ms-v88-power-fix-style">
 .solwrap sup,.qbar sup,.qpart sup,.tstep sup,.step sup{
   font-size:.68em!important;line-height:0!important;
-  vertical-align:super!important}
+  vertical-align:.55em!important}
 .solwrap sub,.qbar sub,.qpart sub,.tstep sub,.step sub{
   font-size:.68em!important;line-height:0!important;
   vertical-align:sub!important}
