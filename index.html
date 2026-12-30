@@ -1133,6 +1133,16 @@
     fix:['aashari-simt-wapsi-1','aashari-simt-wapsi-2'],
     runs:0,errors:0
   };
+  /* ===== ms-v152 QAUSAIN BARABAR (C9 Ex2.3 hourly
+     check 2026-12-30): "(Table Value =6335)" ka
+     barabar chain nahi, line nahi tootegi, Mantissa
+     dohra nahi aayega. Nayi tah nahi, data nahi
+     badla, kuch remove nahi. Wapsi: patch v151. ===== */
+  window.__msV152={
+    owner:'qausain-barabar-ex23-hourly',
+    fix:['qausain-barabar-chain-nahi'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -21456,6 +21466,7 @@ body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!impo
       }
       if(flat[j]==="="){
         seenEq++;
+        if(seenEq===2&&depth>0)return null; /* ms-v152: qausain ke andar ka barabar chain nahi (C9 Ex2.3 Q2 Table Value) */
         if(seenEq===2){
           if(seenComma)return null;
           if(/[\u0600-\u06FF]/.test(flat.slice(flat.indexOf("=")+1,j)))return null;
