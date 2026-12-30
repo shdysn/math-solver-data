@@ -1099,6 +1099,17 @@
       'urdu-bracket-harf-badlo'],
     runs:0,errors:0
   };
+  /* ===== ms-v149 MATRIX BRACKET BARI (owner mock
+     approved mazeed bari 2026-12-30, C10 Ex3.3
+     Q4ii): matrix gherne wali small bracket Bigg,
+     square bracket se bhi bari, renderTex malik
+     ke andar. Nayi tah nahi, data nahi badla,
+     kuch remove nahi. Wapsi: patch v148. ===== */
+  window.__msV149={
+    owner:'matrix-bracket-bari',
+    fix:['matrix-bracket-bigg'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -15912,9 +15923,14 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
          (chhota bracket kasr ke sath chori nahi lagta tha)
          ms-v145: base kasr ki bracket mock jaisi bari,
          poori kasr jitni -- \dfrac par bigg, \frac par
-         Big, sirf taqat wali kasr par left/right wohi */
+         Big, sirf taqat wali kasr par left/right wohi
+         ms-v149: matrix ke sath small bracket square
+         bracket se bhi bari (owner mock mazeed bari,
+         C10 Ex3.3 Q4ii) -- matrix gherne wali bracket
+         Bigg, 3+ row par left/right auto */
       tex=(function(t){
-        if(t.indexOf('\\frac')<0&&t.indexOf('\\dfrac')<0)return t;
+        if(t.indexOf('\\frac')<0&&t.indexOf('\\dfrac')<0&&
+           !/\\begin\{(?:[bpvBV]?matrix|cases|array)\}/.test(t))return t;
         function baseFrac(x){
           var y='',d=0;
           for(var p=0;p<x.length;p++){
@@ -15932,6 +15948,15 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
           if(y.indexOf('\\frac')>=0)return 'Big';
           return '';
         }
+        function matSize(x){
+          var re=/\\begin\{(?:[bpvBV]?matrix|cases|array)\}([\s\S]*?)\\end\{(?:[bpvBV]?matrix|cases|array)\}/g,m,found=false;
+          while((m=re.exec(x))!==null){
+            found=true;
+            var seps=(m[1].match(/\\\\/g)||[]).length;
+            if(seps>=2)return 'left';
+          }
+          return found?'Bigg':'';
+        }
         var stack=[],marks={};
         for(var i=0;i<t.length;i++){
           var c=t.charAt(i);
@@ -15942,7 +15967,11 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
               for(var j2=stack.length-1;j2>=0;j2--){
                 if(t.charAt(stack[j2])==='{'){
                   var o2=stack[j2],ins2=t.slice(o2+1,i);
-                  if(/\\[dt]?frac/.test(ins2)){
+                  var ms2=matSize(ins2);
+                  if(ms2){
+                    marks[o2]=ms2==='left'?'left':ms2+'l';
+                    marks[i+1]=ms2==='left'?'right':ms2+'r';
+                  }else if(/\\[dt]?frac/.test(ins2)){
                     var sz2=baseFrac(ins2)||'left';
                     marks[o2]=sz2==='left'?'left':sz2+'l';marks[i+1]=sz2==='left'?'right':sz2+'r';
                   }
@@ -15962,7 +15991,11 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
               if((oc==='('&&c===')')||(oc==='['&&c===']')||
                  (oc==='|'&&c==='|')){
                 var inside=t.slice(o+1,i);
-                if(/\\[dt]?frac/.test(inside)){
+                var ms=matSize(inside);
+                if(ms){
+                  marks[o]=ms==='left'?'left':ms+'l';
+                  marks[i]=ms==='left'?'right':ms+'r';
+                }else if(/\\[dt]?frac/.test(inside)){
                   var sz=baseFrac(inside)||'left';
                   marks[o]=sz==='left'?'left':sz+'l';marks[i]=sz==='left'?'right':sz+'r';
                 }
