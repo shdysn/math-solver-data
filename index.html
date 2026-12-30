@@ -463,15 +463,7 @@
         stats.pdfDownloads++;
       })
       .catch(function(e2){err('pdf:'+(e2&&e2.message));});
-  },true);
-
-  bootGate();
-})();
-</script>
-
-
-
-
+  },true<!doctype html><html lang="en"><head>
 <!-- ===== BLOCK 0: <head> ka sab se pehla script ===== -->
 <script>
 (function(){
@@ -978,6 +970,17 @@
     owner:'c9-ex11-flags-jaiza',
     fix:['fig-label-stagger','ans-equal-fasla',
       'ordinal-aik-shakl','equal-cap-112'],
+    runs:0,errors:0
+  };
+  /* ===== ms-v138 URDU BRACKETS (owner 2026-12-30):
+     Urdu prose brackets ult ho jate hain; C9 Ex1.1
+     mein 8 jore (Q1 ans 4, Q2 theory 1, Q5 ans 3).
+     Hal fixUrduMath urdu-prose classify ke andar,
+     nayi tah nahi, data nahi badla, kuch remove
+     nahi. Wapsi: patch v137. */
+  window.__msV138={
+    owner:'urdu-prose-brackets',
+    fix:['urdu-prose-brackets-seedha'],
     runs:0,errors:0
   };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
@@ -4854,6 +4857,42 @@ function fixUrduMath(root){
  });
  root.querySelectorAll('.tstep,.step,.ans').forEach(function(el){
   var txt=el.textContent||'';var prose=isUrduProseText(txt);el.classList.toggle('urdu-prose',prose);
+  /* ms-v138: Urdu prose brackets ult ho jate hain
+     (owner 2026-12-30, C9 Ex1.1 mein 8 jore).
+     Prose text nodes mein bracket aapas mein badlo;
+     math (.m/.katex), svg, table, parthead ke andar
+     walay nahi. Node guard se dobara nahi ultay ga. */
+  if(prose&&__urUI()){
+   var __bnodes=[],__bw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),__bn;
+   while(__bn=__bw.nextNode()){
+    if(__bn.__ms138br)continue;
+    if(!/[()\[\]{}]/.test(__bn.nodeValue))continue;
+    var __bp=__bn.parentElement;
+    if(__bp&&__bp.closest('.m,.katex,svg,table,.parthead,.ms138br,script,style'))continue;
+    __bnodes.push(__bn);
+   }
+   __bnodes.forEach(function(node){
+    node.__ms138br=1;
+    var parts=node.nodeValue.split(/([()\[\]{}])/),frag=document.createDocumentFragment();
+    parts.forEach(function(part){
+     if(/^[()\[\]{}]$/.test(part)){
+      var sp=document.createElement('span');
+      sp.className='ms138br';
+      sp.style.cssText='font-family:Georgia,serif;direction:ltr;unicode-bidi:isolate;display:inline-block;transform:scaleX(-1)';
+      /* mirrored glyph transform se: logical ( right
+         side par ) shakl, logical ) left side par (
+         shakl — phone font fallback se ult na ho.
+         Text logical hi rehta hai, baad wala converter
+         textContent parhe to bracket ult na hon. */
+      sp.textContent=part;
+      frag.appendChild(sp);
+     }else if(part){
+      frag.appendChild(document.createTextNode(part));
+     }
+    });
+    node.parentNode.replaceChild(frag,node);
+   });
+  }
   if(el.classList.contains('step')||el.classList.contains('tstep')){
    el.classList.remove('step-l','step-r');
    if(__urUI()&&prose)el.classList.add('step-r');else el.classList.add('step-l');
