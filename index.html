@@ -1076,6 +1076,17 @@
       'html-sub-1','html-sub-2','html-frac-sub'],
     runs:0,errors:0
   };
+  /* ===== ms-v147 C9 REVIEW EXERCISE 1 (owner schedule
+     2026-12-30): MCQ options alag line, blank ______
+     subscript nahi, prose jawab wrap scroll nahi,
+     (Proved)/dash/Amount+P1 fasla. Nayi tah nahi, data
+     nahi badla, kuch remove nahi. ===== */
+  window.__msV147={
+    owner:'c9-review1-mcq-blank-prose-ans',
+    fix:['mcq-options-alag-line','blank-underscore',
+      'prose-ans-wrap','proved-dash-operator-fasla'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -15610,7 +15621,7 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
   var SHORT={of:1,by:1,to:1,in:1,on:1,at:1,is:1,are:1,the:1,and:1,
     or:1,if:1,for:1,with:1,from:1,into:1,per:1,as:1,an:1,be:1,
     we:1,it:1,this:1,that:1,there:1,when:1,where:1,which:1,so:1,do:1,does:1,has:1,have:1,had:1,will:1,would:1,can:1,could:1,may:1,might:1,must:1,shall:1,should:1,am:1,was:1,were:1,been:1,being:1,not:1,no:1,all:1,any:1,each:1,every:1,both:1,either:1,neither:1};
-  var SYM={'−':'-','–':'-','×':'\\times ','÷':'\\div ','·':'\\cdot ',
+  var SYM={'−':'-','–':'-','—':'\\ \\text{—}\\ ','×':'\\times ','÷':'\\div ','·':'\\cdot ',
     '±':'\\pm ','∓':'\\mp ','≤':'\\le ','≥':'\\ge ','≠':'\\ne ',
     '≈':'\\approx ','≡':'\\equiv ','∝':'\\propto ','∞':'\\infty ',
     'π':'\\pi ','θ':'\\theta ','α':'\\alpha ','β':'\\beta ',
@@ -15723,12 +15734,14 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
          mehfooz, jab aage math ho ya node khatam ho */
       out=out.replace(/\((i{1,3}|iv|v|vi{1,3}|ix|x{1,3}(?:i{1,3}|iv|v|vi{1,3}|ix)?)\)\s+(?=$|[0-9(\-\u2212\\]|[a-z](?![A-Za-z]))/g,
         '($1)\\kern0.35em ');
+      /* ms-v147: math ke baad (Proved) se pehle fasla */
+      out=out.replace(/\s+\((?=[A-Za-z]{3,})/g,'\\ (');
       out=out.replace(/[A-Za-z]{2,}/g,function(w,off,str){
         var lw=w.toLowerCase();
         if(FUNCS89[lw])return '\\'+lw+' ';
         if(UNITS89[lw]||lw==='year'||lw==='years')return '\\ \\mathrm{'+w+'}'; /* ms-v140 1 year */
         /* ms-v139: lafz ke baad ,.:; ho to fasla nahi (First ,) */
-        var trail137=/[.,:;!?]/.test(str.charAt(off+w.length))?'':'\\ ';
+        var trail137=/[.,:;!?\])}]/.test(str.charAt(off+w.length))?'':'\\ '; /* ms-v147 (Proved) band bracket se pehle fasla nahi */
         if(lw==='or'||lw==='and'||lw==='if')
           return '\\ \\text{'+w+'}'+trail137;
         if(window.__v90TheoryWords&&window.__v90TheoryWords[lw]){
@@ -15745,8 +15758,8 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       var lw=w.toLowerCase();
       /* ms-v140: lafz ke baad space tha to fasla barqarar
          (Principal Amount, base x height, 1 year) */
-      var trail140=(/\s/.test(str.charAt(off+w.length))||str.slice(off+w.length,off+w.length+6)==='\\times')?'\\ ':'';
-      var lead140=(str.slice(Math.max(0,off-7),off)==='\\times '||/[0-9)]\s*$/.test(str.slice(0,off)))?'\\ ':'';
+      var trail140=(/\s/.test(str.charAt(off+w.length))||str.slice(off+w.length,off+w.length+6)==='\\times'||/[+\-=<>]/.test(str.charAt(off+w.length)))?'\\ ':'';
+      var lead140=(str.slice(Math.max(0,off-7),off)==='\\times '||/[0-9)]\s*$/.test(str.slice(0,off))||/[+\-=<>]\s*$/.test(str.slice(0,off)))?'\\ ':''; /* ms-v147 Amount+P1 fasla */
       if(FUNCS[lw])return '\\'+(lw==='cosec'?'csc':lw)+' ';
       if(lw==='anti')return '\\text{Anti} ';
       if(UNITS[lw]||lw==='year'||lw==='years')
@@ -16124,7 +16137,10 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
           ansClone.querySelectorAll('.m').forEach(function(mm){
             if(plainEligible(mm))processPart(mm,true);
           });
+          /* ms-v147: lambaa prose jawab nowrap nahi,
+             wrap ho ga (Q4 EN kat-ta tha) */
           if(((node.textContent||'').match(/[\u0600-\u06FF]{2,}/g)||[]).length<=2&&
+             ((node.textContent||'').match(/[A-Za-z]{3,}/g)||[]).length<3&&
              ansClone.querySelector('.m'))
             ansClone.style.whiteSpace='nowrap';
           segs.push({type:'node',node:ansClone});
@@ -16217,6 +16233,11 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       }else if(s.type==='node'){
         frag.appendChild(s.node);
       }else{
+        /* ms-v147: prose lafz ke baad +P1 chipka na ho */
+        if(idx>0&&segs[idx-1].type==='prose'&&
+           /[A-Za-z0-9\u0600-\u06FF]\s*$/.test(segs[idx-1].text)&&
+           /^\s*[+\-=<>]/.test(s.tex||''))
+          s.tex='\\ '+s.tex;
         var k=document.createElement('span');
         k.className=s.type==='ans'
           ?(plain?'ans kx-ans':'ans kx-ans v94-kx')
@@ -16402,6 +16423,52 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       }
       q.dataset.kxDone='1';
       stats.qparts++;
+      /* ms-v147: MCQ options (a)-(d) alag line par
+         (checklist 11); poora qpart aik KaTeX line
+         ban kar kat-ta tha (Review 1 vii/ix), is liye
+         andar .m alag convert, options line-break. */
+      var qt=q.textContent||'';
+      if(/\(a\)/.test(qt)&&/\(b\)/.test(qt)&&
+         /\(c\)/.test(qt)&&/\(d\)/.test(qt)){
+        q.querySelectorAll('.m').forEach(function(m){
+          if(!m.dataset.kxDone&&m.isConnected){
+            m.dataset.kxDone='1';
+            if(plainEligible(m)&&processPart(m,true))
+              stats.qconverted++;
+          }
+        });
+        var tw=document.createTreeWalker(q,
+          NodeFilter.SHOW_TEXT),tns=[],tn;
+        while(tn=tw.nextNode())tns.push(tn);
+        tns.forEach(function(node){
+          /* ms-v147: label text node ke shuru mein ho
+             (vii/ix ' (a) ' alag node) to split nahi
+             hota, seedha br pehle lagao */
+          if(/^\s*\([a-d]\)/.test(node.nodeValue)&&
+             node.previousSibling){
+            node.parentNode.insertBefore(
+              document.createElement('br'),node);
+            node.nodeValue=node.nodeValue.replace(/^\s+/,'');
+            return;
+          }
+          if(!/\s\([a-d]\)/.test(node.nodeValue))return;
+          if(node.parentNode.closest&&
+             node.parentNode.closest('.kx,.katex'))return;
+          var parts=node.nodeValue.split(/(?=\s\([a-d]\))/);
+          if(parts.length<2)return;
+          var frag=document.createDocumentFragment();
+          parts.forEach(function(p,pi){
+            if(pi>0)frag.appendChild(
+              document.createElement('br'));
+            frag.appendChild(document.createTextNode(
+              pi>0?p.replace(/^\s+/,''):p));
+          });
+          node.parentNode.replaceChild(frag,node);
+        });
+        q.classList.add('v81-wide');
+        stats.mcqOpts=(stats.mcqOpts||0)+1;
+        return;
+      }
       if(plainEligible(q)&&processPart(q,true)){
         stats.qconverted++;
         if(window.__v89Fit)window.__v89Fit(q);
@@ -18236,6 +18303,11 @@ function fmt(s,depth){
         out+='<sup>'+fmt(exp,depth+1)+'</sup>';i=j3;continue;}
       out+='^';i++;continue;
     }
+    /* ms-v147: ______ khaali jagah hai, subscript nahi */
+    if(s[i]=='_'&&/^_{3,}/.test(rest)){
+      var bm=rest.match(/^_{3,}/)[0];
+      out+=bm;i+=bm.length;continue;
+    }
     /* subscript */
     if(s[i]=='_'&&/[\w{(\-]/.test(s[i+1]||'')){
       var j4=i+1,sub=null;
@@ -18657,7 +18729,10 @@ function fmtText(t){
   h=h.replace(/\^(-?[\wπθω.]+)/g,'<sup>$1</sup>');
   h=h.replace(/_\(([^()]*)\)/g,'<sub>$1</sub>');
   h=h.replace(/_\{([^{}]*)\}/g,'<sub>$1</sub>');
-  h=h.replace(/_(-?[\wπθω.]+)/g,'<sub>$1</sub>');
+  /* ms-v147: ______ khaali jagah, subscript nahi */
+  h=h.replace(/_(-?[\wπθω.]+)/g,function(m,g,off,str){
+    if(/^_{3,}$/.test(m))return m;
+    return '<sub>'+g+'</sub>';});
   h=h.replace(/\bpi\b/g,'π').replace(/\btheta\b/g,'θ')
      .replace(/\bomega\b/g,'ω');
   return h;
@@ -22312,8 +22387,39 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
                !step.classList.contains('sheet-theory')&&
                !step.classList.contains('en-theory')&&
                !step.classList.contains('ur-theory')&&
-               !step.classList.contains('tnote'))add(step);
+               !step.classList.contains('tnote')){
+        /* ms-v147: prose jawab wala step bhi scroll
+           nahi, wrap ho ga (Q1 x 360 patti) */
+        var pa=step.querySelector('.ans');
+        var proseStep=pa&&((pa.textContent||'').match(
+          /[A-Za-z]{3,}|[\u0600-\u06FF]{2,}/g)||[]).length>=3;
+        if(proseStep){
+          if(step.classList.contains('v90-scroll')||
+             step.classList.contains('kx-scroll'))
+            unbarEl(step);
+          if(overflowing(step))add(step);
+        }else add(step);
+      }
       step.querySelectorAll('.ans').forEach(function(a){
+        /* ms-v147: lambaa prose jawab wrap ho ga, scroll
+           nahi (Q4 EN kat-ta tha, narangi patti). Theory
+           step ya 3+ prose lafz wala ans ummeedwaar nahi,
+           purani scroll class bhi hat jaye gi. */
+        var proseAns=step.classList.contains('v94-theory')||
+          step.classList.contains('sheet-theory')||
+          step.classList.contains('en-theory')||
+          step.classList.contains('ur-theory')||
+          ((a.textContent||'').match(
+            /[A-Za-z]{3,}|[\u0600-\u06FF]{2,}/g)||[]).length>=3;
+        if(proseAns){
+          if(a.classList.contains('v90-scroll')||
+             a.classList.contains('kx-scroll'))
+            unbarEl(a);
+          /* ms-v147: phir bhi asal overflow ho (lambi
+             math) to scroll wapas, katna nahi chahiye */
+          if(overflowing(a))add(a);
+          return;
+        }
         if(a.querySelector('.kx-ans,.kx'))add(a);});
       step.querySelectorAll('.v90-tblscroll,.tblwrap,.lf-tblwrap')
         .forEach(function(host){if(host.querySelector('table'))add(host);});
