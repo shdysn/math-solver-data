@@ -1055,6 +1055,15 @@
     fix:['sup-sada-oonchi','html-sup-sada-oonchi-x5'],
     runs:0,errors:0
   };
+  /* ===== ms-v145 FRACTION BRACKET BARI (owner
+     2026-12-30, full app): base kasr ki bracket
+     poori kasr jitni bari, mock jaisi. Nayi tah
+     nahi, data nahi badla, kuch remove nahi. */
+  window.__msV145={
+    owner:'fraction-bracket-bari',
+    fix:['fraction-bracket-bari'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -15861,22 +15870,62 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
   function renderTex(tex,el,plain){
     try{
       /* ms-v141: kasr/taqat walay bracket height ke barabar
-         (chhota bracket kasr ke sath chori nahi lagta tha) */
+         (chhota bracket kasr ke sath chori nahi lagta tha)
+         ms-v145: base kasr ki bracket mock jaisi bari,
+         poori kasr jitni -- \dfrac par bigg, \frac par
+         Big, sirf taqat wali kasr par left/right wohi */
       tex=(function(t){
         if(t.indexOf('\\frac')<0&&t.indexOf('\\dfrac')<0)return t;
+        function baseFrac(x){
+          var y='',d=0;
+          for(var p=0;p<x.length;p++){
+            var ch=x.charAt(p);
+            if(d===0&&(ch==='^'||ch==='_')&&x.charAt(p+1)==='{'){d=1;p++;continue;}
+            if(d>0){
+              if(ch==='\\'){p++;continue;}
+              if(ch==='{')d++;
+              else if(ch==='}')d--;
+              continue;
+            }
+            y+=ch;
+          }
+          if(y.indexOf('\\dfrac')>=0)return 'bigg';
+          if(y.indexOf('\\frac')>=0)return 'Big';
+          return '';
+        }
         var stack=[],marks={};
         for(var i=0;i<t.length;i++){
           var c=t.charAt(i);
-          if(c==='\\'){i++;continue;}
+          if(c==='\\'){
+            var nx=t.charAt(i+1);
+            if(nx==='{')stack.push(i+1);
+            else if(nx==='}'){
+              for(var j2=stack.length-1;j2>=0;j2--){
+                if(t.charAt(stack[j2])==='{'){
+                  var o2=stack[j2],ins2=t.slice(o2+1,i);
+                  if(/\\[dt]?frac/.test(ins2)){
+                    var sz2=baseFrac(ins2)||'left';
+                    marks[o2]=sz2==='left'?'left':sz2+'l';marks[i+1]=sz2==='left'?'right':sz2+'r';
+                  }
+                  stack.splice(j2,1);break;
+                }
+              }
+            }
+            i++;continue;
+          }
           if(c==='('||c==='[')stack.push(i);
-          else if(c===')'||c===']'){
+          else if(c==='|'&&!/\\right$/.test(t.slice(Math.max(0,i-6),i))&&
+                  !(stack.length&&t.charAt(stack[stack.length-1])==='|'))
+            stack.push(i);
+          else if(c===')'||c===']'||c==='|'){
             for(var j=stack.length-1;j>=0;j--){
               var o=stack[j],oc=t.charAt(o);
-              if((oc==='('&&c===')')||(oc==='['&&c===']')){
+              if((oc==='('&&c===')')||(oc==='['&&c===']')||
+                 (oc==='|'&&c==='|')){
                 var inside=t.slice(o+1,i);
-                if(/\\[dt]?frac/.test(inside)&&
-                   !/\\left\s*$/.test(t.slice(Math.max(0,o-6),o))){
-                  marks[o]=1;marks[i]=1;
+                if(/\\[dt]?frac/.test(inside)){
+                  var sz=baseFrac(inside)||'left';
+                  marks[o]=sz==='left'?'left':sz+'l';marks[i]=sz==='left'?'right':sz+'r';
                 }
                 stack.splice(j,1);break;
               }
@@ -15886,10 +15935,14 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
         if(!Object.keys(marks).length)return t;
         var out='';
         for(var k=0;k<t.length;k++){
-          if(marks[k]&&(t.charAt(k)==='('||t.charAt(k)==='['))
-            out+='\\left'+t.charAt(k);
-          else if(marks[k])out+='\\right'+t.charAt(k);
-          else out+=t.charAt(k);
+          var ch2=t.charAt(k);
+          if(marks[k]){
+            var open=marks[k]==='left'||marks[k].charAt(marks[k].length-1)==='l';
+            out=out.replace(open?/\\left$/:/\\right$/,'');
+            if(ch2==='{'||ch2==='}')out=out.replace(/\\$/,'');
+            out+='\\'+marks[k]+(ch2==='{'?'\\{':ch2==='}'?'\\}':ch2);
+          }
+          else out+=ch2;
         }
         return out;
       })(tex);
