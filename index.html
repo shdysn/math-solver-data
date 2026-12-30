@@ -967,6 +967,19 @@
       'nathr-split-hadd'],
     runs:0,errors:0
   };
+  /* ===== ms-v137 C9 EX1.1 REH GAYI 4 + JAIZA (owner
+     2026-12-30): Q2 number line sqrt2/sqrt3 label chipke
+     (stagger), Q2 ans AC=sqrt2 equal chipka (fasla),
+     Q6 1st/2nd shakl mukhtalif (ordinal sup aik shakl),
+     Q2 360px equal column ~40px hata (cap 112 dono size).
+     Hal maujooda malikon ke andar, nayi tah nahi, data
+     nahi badla, kuch remove nahi. Wapsi: patch v136. */
+  window.__msV137={
+    owner:'c9-ex11-flags-jaiza',
+    fix:['fig-label-stagger','ans-equal-fasla',
+      'ordinal-aik-shakl','equal-cap-112'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -15561,6 +15574,10 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     if(!plain){s=s.replace(/√/g,'\\sqrt{}');
       s=s.replace(/∛/g,'\\sqrt[3]{}');}
     out=s;
+    /* ms-v137: ordinal aik shakl 1st -> 1^{st}
+       (Q6 hissa i sup tha, ii/iii saada italic;
+       plain aur mixed dono route) */
+    out=out.replace(/(\d)(st|nd|rd|th)(?=\s|$)/g,'$1^{$2}');
     if(plain){
       /* ms-v136: roman label (i)/(vii) ke baad wala space
          mehfooz, jab aage math ho ya node khatam ho */
@@ -15845,7 +15862,17 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
            /* ms-v136: dash/+/= wala jumla bhi asal shakl
               (Irrational - rational + irrational = ...) */
            /[A-Za-z]{3,}/.test((node.textContent||'').replace(/\b(sin|cos|tan|sec|csc|cot|log|ln|lim|max|min|det|exp|arg|gcd|lcm|units?|rad|deg)\b/gi,'')))){
-          segs.push({type:'node',node:node.cloneNode(true)});
+          var ansClone=node.cloneNode(true);
+          /* ms-v137: ans .m mein = chipka (AC=sqrt2)
+             dono taraf fasla, asal shakl barqarar */
+          var tw=document.createTreeWalker(ansClone,NodeFilter.SHOW_TEXT),tn;
+          while(tn=tw.nextNode()){
+            /* jaiza: c>0 bhi chipka tha (Q5 ans) */
+            tn.nodeValue=tn.nodeValue
+              .replace(/([A-Za-z0-9\u0029])(=|<|>|\u2264|\u2265|\u2260)(?=[A-Za-z0-9\u221a(\-\u2212])/g,'$1 $2 ')
+              .replace(/([A-Za-z0-9\u0029])=(?=$)/g,'$1 =');
+          }
+          segs.push({type:'node',node:ansClone});
           return true;
         }
         var at=kidsTex(node,0,plain);
@@ -22141,7 +22168,7 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
         var steps=[].slice.call(wrap.querySelectorAll('.steps > .v87-eq'))
           .filter(function(s){if(seen.has(s))return false;seen.add(s);return true;});
         if(!steps.length)return;
-        var cap=innerWidth<=370?100:112;
+        var cap=112; /* ms-v137: 360 par bhi wohi cap, (Hypotenuse)2 column se bahar na jaye */
         var info=steps.map(function(s){
           var lhs=s.querySelector(':scope > .v87-lhs');
           var rhs=s.querySelector(':scope > .v87-rhs');
@@ -23467,10 +23494,41 @@ window.__v124={owner:'graph-labels-full-book',graphs:0,labels:0,points:0};
   });
   window.__v124.graphs++;
  }
+ function fixFigLabels(svg){
+  /* ms-v137: number line label chipke (sqrt2/sqrt3, nuqte
+     qareeb) — rang walay label ka bbox (text + pehle wala
+     sqrt path) overlap ho to pehle walay ko oopar stagger.
+     Dataset guard: dobara run par phir na hate. */
+  if(svg.dataset.ms137lbl)return;
+  svg.dataset.ms137lbl='1';
+  var groups=[];
+  svg.querySelectorAll('text[fill]').forEach(function(t){
+   var bb=t.getBBox(),x1=bb.x,x2=bb.x+bb.width,
+       y1=bb.y,y2=bb.y+bb.height,path=null;
+   var prev=t.previousElementSibling;
+   if(prev&&prev.tagName==='path'){
+    var pb=prev.getBBox();
+    if(pb.y+pb.height>y1-6&&pb.y<y2+6){
+     path=prev;x1=Math.min(x1,pb.x);x2=Math.max(x2,pb.x+pb.width);
+     y1=Math.min(y1,pb.y);y2=Math.max(y2,pb.y+pb.height);}
+   }
+   groups.push({t:t,path:path,x1:x1,x2:x2,y1:y1,y2:y2});
+  });
+  groups.sort(function(a,b){return a.x1-b.x1;});
+  for(var gi=0;gi+1<groups.length;gi++){
+   var A=groups[gi],B=groups[gi+1];
+   if(A.x2>B.x1+1&&A.y1<B.y2&&B.y1<A.y2){
+    A.t.setAttribute('transform','translate(0,-15)');
+    if(A.path)A.path.setAttribute('transform','translate(0,-15)');
+    A.y1-=15;A.y2-=15;
+   }
+  }
+ }
  function scan(){
   queued=false;
   try{
    document.querySelectorAll('svg:not([data-v124])').forEach(fixGraph);
+   document.querySelectorAll('.figbox svg').forEach(fixFigLabels);
   }catch(e){}
  }
  function queue(){if(!queued){queued=true;queueMicrotask(scan);}}
