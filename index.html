@@ -843,6 +843,17 @@
       'ell-shakl'],
     runs:0,errors:0
   };
+  /* ===== ms-v168 C9 EXERCISE 9.4 + REVIEW 9 +
+     EXERCISE 10.1 + 10.2 (hourly check
+     2026-12-31): chain split LHS DOM clone,
+     subscript barqarar (Review9 Q7d A2).
+     Nayi tah nahi, data nahi badla, kuch
+     remove nahi. Wapsi: v167. */
+  window.__msV168={
+    owner:'c9-ex94-review9-ex101-ex102-hourly',
+    fix:['lhs-dom-clone'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -21638,6 +21649,20 @@ body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!impo
     var pre=txt(s).slice(0,txt(s).indexOf("=")).trim();
     if(!pre||pre.length>24||/[\s:]/.test(pre))return null;
     if(s.querySelector(".frac,.sqrt"))return null;
+    /* ms-v168: LHS asal DOM clone, sirf text nahi —
+       A2 mein subscript ghayab ho jata tha
+       (Review9 Q7d EN+Urdu, A2 = 7500) */
+    var w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT),n;
+    while(n=w.nextNode()){
+      var idx=n.nodeValue.indexOf("=");
+      if(idx<0)continue;
+      var r=document.createRange();
+      r.setStartBefore(s.firstChild);
+      r.setEnd(n,idx);
+      var frag=r.cloneContents();
+      if(!frag.textContent.trim())break;
+      return [frag];
+    }
     return [document.createTextNode(pre)];
   }
   function splitStep(s){
