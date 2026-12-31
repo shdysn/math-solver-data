@@ -1202,6 +1202,19 @@
      Hal maujooda malikon ke andar (converter fix(),
      central style). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v181. */
+  /* ===== ms-v183 C10 EX3.3-REVIEW3Q3 FORMATTING
+     (schedule 2027-01-01): and/aur digit-LHS assignment
+     alag line (Ex3.4 Q3/Q4 '=3' akeli, ghalat LHS),
+     do-column 2-nbsp mat steps alag (Review3 Q3v
+     B=/A= chipke), MCQ (a)-(d) tstep options alag line
+     (Review3 Q1, mat options scroll). Hal maujooda
+     malikon ke andar. Nayi tah nahi, kuch remove nahi,
+     data nahi badla. Wapsi: patch v182. */
+  window.__msV183={
+    owner:'c10-ex33-and-mcq-twocol',
+    fix:['and-digit-lhs-split','twocol-2nbsp-mat','mcq-abcd-tstep-line'],
+    runs:0,errors:0
+  };
   window.__msV182={
     owner:'c10-ex26rest-mcq-matlist',
     fix:['mcq-abcd-alag-line','urdu-abcd-prose-line','qpart-matlist-line','order-by-hyphen','label-mat-space','hai-sup-join'],
@@ -15590,11 +15603,11 @@ body #solWrap .steps > .tstep.cont.lhs-label-step,body .solwrap .steps > .tstep.
    document.querySelectorAll('.solwrap,#solWrap').forEach(function(wrap){
     wrap.querySelectorAll('.steps > .tstep,.steps > .step').forEach(function(s){
      /* ms-v181: do-column masawaten alag steps (v99 pehle) */
-     if(!s.querySelector('table,svg,.figbox,.katex')){
+     if(!s.querySelector('svg,.figbox,.katex')){ /* ms-v183 mat do-column bhi */
       var wk181c=document.createTreeWalker(s,NodeFilter.SHOW_TEXT),tn181c=null,nn181c;
-      while(nn181c=wk181c.nextNode()){if(/\u00a0{3,}/.test(nn181c.nodeValue)){tn181c=nn181c;break;}}
+      while(nn181c=wk181c.nextNode()){if(/\u00a0{2,}/.test(nn181c.nodeValue)){tn181c=nn181c;break;}}
       if(tn181c){
-       var m181c=tn181c.nodeValue.match(/\u00a0{3,}/);
+       var m181c=tn181c.nodeValue.match(/\u00a0{2,}/);
        var rA181c=document.createRange();rA181c.setStart(s,0);
        rA181c.setEnd(tn181c,m181c.index);
        var rB181c=document.createRange();
@@ -16133,11 +16146,11 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
   function pipeline(){
     /* ms-v181: do-column masawaten alag steps (pipeline) */
     document.querySelectorAll('.solwrap .steps > .tstep,.solwrap .steps > .step').forEach(function(step){
-      if(step.dataset.kxDone||step.querySelector('table,svg,.figbox,.katex'))return;
+      if(step.dataset.kxDone||step.querySelector('svg,.figbox,.katex'))return; /* ms-v183 */
       var wk181e=document.createTreeWalker(step,NodeFilter.SHOW_TEXT),tn181e=null,nn181e;
-      while(nn181e=wk181e.nextNode()){if(/\u00a0{3,}/.test(nn181e.nodeValue)){tn181e=nn181e;break;}}
+      while(nn181e=wk181e.nextNode()){if(/\u00a0{2,}/.test(nn181e.nodeValue)){tn181e=nn181e;break;}}
       if(!tn181e)return;
-      var m181e=tn181e.nodeValue.match(/\u00a0{3,}/);
+      var m181e=tn181e.nodeValue.match(/\u00a0{2,}/);
       var rA181e=document.createRange();rA181e.setStart(step,0);
       rA181e.setEnd(tn181e,m181e.index);
       var rB181e=document.createRange();
@@ -17183,11 +17196,11 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
   function processStep(step){
     if(step.dataset.v94)return;
     /* ms-v181: do-column masawaten alag steps (converter) */
-    if(!step.querySelector('table,svg,.figbox,.katex')){
+    if(!step.querySelector('svg,.figbox,.katex')){ /* ms-v183 mat do-column bhi */
       var wk181=document.createTreeWalker(step,NodeFilter.SHOW_TEXT),tn181=null,nn181;
-      while(nn181=wk181.nextNode()){if(/\u00a0{3,}/.test(nn181.nodeValue)){tn181=nn181;break;}}
+      while(nn181=wk181.nextNode()){if(/\u00a0{2,}/.test(nn181.nodeValue)){tn181=nn181;break;}}
       if(tn181){
-        var m181b=tn181.nodeValue.match(/\u00a0{3,}/);
+        var m181b=tn181.nodeValue.match(/\u00a0{2,}/);
         var rA181=document.createRange();rA181.setStart(step,0);
         rA181.setEnd(tn181,m181b.index);
         var rB181=document.createRange();
@@ -17354,9 +17367,9 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     document.querySelectorAll('.solwrap .steps > .tstep,.solwrap .steps > .step').forEach(function(step){
       if(step.dataset.kxDone||step.querySelector('table,svg,.figbox,.katex'))return;
       var wk181d=document.createTreeWalker(step,NodeFilter.SHOW_TEXT),tn181d=null,nn181d;
-      while(nn181d=wk181d.nextNode()){if(/\u00a0{3,}/.test(nn181d.nodeValue)){tn181d=nn181d;break;}}
+      while(nn181d=wk181d.nextNode()){if(/\u00a0{2,}/.test(nn181d.nodeValue)){tn181d=nn181d;break;}}
       if(!tn181d)return;
-      var m181d=tn181d.nodeValue.match(/\u00a0{3,}/);
+      var m181d=tn181d.nodeValue.match(/\u00a0{2,}/);
       var rA181d=document.createRange();rA181d.setStart(step,0);
       rA181d.setEnd(tn181d,m181d.index);
       var rB181d=document.createRange();
@@ -17367,6 +17380,42 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       clone181d.appendChild(rB181d.extractContents());
       tn181d.nodeValue=tn181d.nodeValue.slice(0,m181d.index);
       step.parentNode.insertBefore(clone181d,step.nextSibling);
+    });
+    /* ms-v183: MCQ (a)-(d) options tstep mein alag line
+       (Review3 Q1 EN+Urdu, mat options samet) */
+    document.querySelectorAll('.solwrap .steps > .tstep,.solwrap .steps > .step').forEach(function(step){
+      if(step.dataset.v183)return;
+      var t183=(step.textContent||'').trim();
+      if(step.querySelector('.ans')||/both/i.test(t183))return;
+      if(!/^\(a\)/.test(t183))return;
+      if(t183.indexOf('(b)')<0||t183.indexOf('(c)')<0||
+         t183.indexOf('(d)')<0)return;
+      step.dataset.v183='1';
+      /* Urdu theory: label .m span mein */
+      step.querySelectorAll('.m').forEach(function(m){
+        if(/^\([bcd]\)$/.test((m.textContent||'').trim())&&
+           m.previousSibling)
+          m.parentNode.insertBefore(document.createElement('br'),m);
+      });
+      var tw183=document.createTreeWalker(step,NodeFilter.SHOW_TEXT),tns183=[],tn183;
+      while(tn183=tw183.nextNode())tns183.push(tn183);
+      tns183.forEach(function(node){
+        if(node.parentNode.closest&&
+           node.parentNode.closest('.mat,.detmat,table,.katex,.m'))return;
+        if(!/\s\([bcd]\)/.test(node.nodeValue))return;
+        var parts183=node.nodeValue.split(/(?=\s\([bcd]\))/);
+        if(parts183.length<2)return;
+        var frag183=document.createDocumentFragment();
+        parts183.forEach(function(p,pi){
+          if(pi>0)frag183.appendChild(document.createElement('br'));
+          frag183.appendChild(document.createTextNode(
+            pi>0?p.replace(/^\s+/,''):p));
+        });
+        node.parentNode.replaceChild(frag183,node);
+      });
+      step.classList.add('mcq182');
+      step.style.setProperty('display','block','important');
+      step.dataset.kxDone='theory';step.dataset.v94='v183';
     });
     /* ms-v182: MCQ A:/B:/C:/D: options alag line, Urdu
        (A)-(D) prose options alag line, qpart mat list
@@ -22705,7 +22754,7 @@ body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!impo
     while((optM=optRe.exec(flat))){if(optM.index>0&&/(^|\s)[A-C]:\s/.test(flat.slice(0,optM.index))){opt=optM;break;}}
     if(opt&&(flat.match(/\b[A-D]:\s/g)||[]).length>=2)return at(opt.index+1,"option");
     var om=flat.match(/\s+(or|\u06CC\u0627)\s+/);
-    if(!om){var am=flat.match(/\s+(?:اور|and)\s+/);if(am&&flat.slice(0,am.index).indexOf("=")>-1&&/^\s*[A-Za-z\u0600-\u06FF][A-Za-z0-9_\'\u0001]*\s*=/.test(flat.slice(am.index+am[0].length)))om=am;} /* ms-v153 and/aur assignment, subscript LHS bhi (C9 Ex2.4 Q6/Q8) */
+    if(!om){var am=flat.match(/\s+(?:اور|and)\s+/);if(am&&flat.slice(0,am.index).indexOf("=")>-1&&/^\s*[A-Za-z0-9\u0600-\u06FF][A-Za-z0-9_\'\u0001+\-−.]*\s*=/.test(flat.slice(am.index+am[0].length)))om=am; /* ms-v183 digit/operator LHS (6b+18=3, y+6=4) */} /* ms-v153 and/aur assignment, subscript LHS bhi (C9 Ex2.4 Q6/Q8) */
     if(om&&om.index>0)return at(om.index+om[0].length,"or");
     var seenEq=0,seenComma=false,depth=0;
     for(var j=0;j<flat.length;j++){
@@ -23011,11 +23060,11 @@ body #solWrap.solwrap{background:var(--ms3-rang-fdfdfc)!important;border-top:3px
   function splitStep(step){
     if(step.dataset.v87)return;
     /* ms-v181: do-column masawaten (4+ nbsp) alag steps */
-    if(!step.querySelector('table,svg,.figbox')){
+    if(!step.querySelector('svg,.figbox')){ /* ms-v183 mat do-column bhi */
       var wk=document.createTreeWalker(step,NodeFilter.SHOW_TEXT),tn=null,nn;
-      while(nn=wk.nextNode()){if(/\u00a0{3,}/.test(nn.nodeValue)){tn=nn;break;}}
+      while(nn=wk.nextNode()){if(/\u00a0{2,}/.test(nn.nodeValue)){tn=nn;break;}}
       if(tn){
-        var m181=tn.nodeValue.match(/\u00a0{3,}/);
+        var m181=tn.nodeValue.match(/\u00a0{2,}/);
         var rA=document.createRange();rA.setStart(step,0);
         rA.setEnd(tn,m181.index);
         var rB=document.createRange();
@@ -25310,6 +25359,8 @@ body #solWrap .steps > .tstep.v87-eq.v180-wide,body #solWrap .steps > .step.v87-
 body #solWrap .figbox,body .solwrap .figbox{direction:ltr!important}body #solWrap .figbox svg,body .solwrap .figbox svg{direction:ltr!important;unicode-bidi:isolate!important}
 
 body #solWrap .qpart.matlist182,body .solwrap .qpart.matlist182{white-space:normal!important;overflow:visible!important}body #solWrap .qpart.matlist182 .mat,body .solwrap .qpart.matlist182 .mat{display:inline-block!important;vertical-align:middle!important}body #solWrap .tstep.mcq182,body .solwrap .tstep.mcq182{line-height:1.9!important}
+
+body #solWrap .tstep.mcq182,body .solwrap .tstep.mcq182{display:block!important}
 </style>
 <script>
 window.__v124={owner:'graph-labels-full-book',graphs:0,labels:0,points:0};
