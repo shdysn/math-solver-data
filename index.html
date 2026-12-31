@@ -1219,6 +1219,20 @@
      (Ex4.1 Q7 patti). Hal maujooda malikon ke andar.
      Nayi tah nahi, kuch remove nahi, data nahi badla.
      Wapsi: patch v183. */
+  /* ===== ms-v185 C10 REVIEW4REST-EX61Q2 FORMATTING
+     (schedule 2027-01-01): do-column pipe step
+     alag steps (Ex5.4/5.5/Review5 chain split
+     ghalat), stem qpart scroll ki jagah wrap
+     (Ex5.2/5.3 label chhupa), LCM note step wrap,
+     Urdu note bracket simt. Hal maujooda malikon
+     ke andar. Nayi tah nahi, kuch remove nahi,
+     data nahi badla. Wapsi: patch v184. */
+  window.__msV185={
+    owner:'c10-review4rest-pipe-qpartwrap',
+    fix:['pipe-do-column-alag-step','qpart-scroll-wrap',
+         'lcm-note-wrap','urdu-note-bracket'],
+    runs:0,errors:0
+  };
   window.__msV184={
     owner:'c10-review3rest-neq-mcq-detwrap',
     fix:['neq-katex-chain-rok','mcq-ABCD-qpart-line',
@@ -15864,7 +15878,10 @@ header b{font-size:var(--ms3-fs-19)} header span{display:block;font-size:var(--m
     });
     if(need&&!el.dataset.kxScroll){
       el.dataset.kxScroll='1';
-      el.classList.add('kx-scroll');
+      if(el.classList&&el.classList.contains('qpart'))
+        el.classList.add('qpart-wrap169'); /* ms-v185 qpart wrap, scroll nahi */
+      else
+        el.classList.add('kx-scroll');
       stats.scrollLines++;
     }
   }
@@ -17395,6 +17412,65 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       clone181d.appendChild(rB181d.extractContents());
       tn181d.nodeValue=tn181d.nodeValue.slice(0,m181d.index);
       step.parentNode.insertBefore(clone181d,step.nextSibling);
+    });
+    /* ms-v185: do-column pipe step alag steps,
+       LCM note step wrap, Urdu note bracket simt */
+    document.querySelectorAll('.solwrap .steps > .tstep').forEach(function(step){
+      if(step.dataset.v185p)return;
+      step.dataset.v185p='1';
+      var txt185=step.textContent||'';
+      if(txt185.indexOf('(Taking')>=0&&txt185.length>34)
+        step.classList.add('detwrap184');
+      if(!/[\u00a0 ]\|[\u00a0 ]/.test(txt185))return;
+      if(step.querySelector('table,svg,.figbox,.mat,.detmat,.ans'))return;
+      var parts185=[[]];
+      Array.prototype.slice.call(step.childNodes).forEach(function(node){
+        if(node.nodeType===3&&/[\u00a0 ]\|[\u00a0 ]/.test(node.nodeValue)){
+          node.nodeValue.split(/[\u00a0 ]\|[\u00a0 ]/).forEach(function(seg,si){
+            if(si>0)parts185.push([]);
+            if(seg)parts185[parts185.length-1].push(
+              document.createTextNode(seg));
+          });
+        }else{
+          parts185[parts185.length-1].push(node);
+        }
+      });
+      parts185=parts185.filter(function(p){
+        return p.some(function(n){
+          return (n.textContent||'').trim();});});
+      if(parts185.length<2)return;
+      var frag185=document.createDocumentFragment();
+      parts185.forEach(function(p){
+        var d185=document.createElement('div');
+        d185.className=step.className;
+        if(step.getAttribute('dir'))
+          d185.setAttribute('dir',step.getAttribute('dir'));
+        p.forEach(function(n){d185.appendChild(n);});
+        frag185.appendChild(d185);
+      });
+      step.parentNode.replaceChild(frag185,step);
+    });
+    document.querySelectorAll('.solwrap .tstep .m').forEach(function(m){
+      var t185=(m.textContent||'').trim();
+      if(t185!==']')return;
+      var st185=m.closest('.tstep');
+      if(!st185||!/[\u0600-\u06FF]/.test(st185.textContent||''))return;
+      m.textContent='['; /* ms-v185 Urdu note band bracket */
+    });
+    document.querySelectorAll('.solwrap .tstep').forEach(function(step){
+      var t185=step.textContent||'';
+      if(!/[\u0600-\u06FF]/.test(t185))return;
+      step.querySelectorAll('.m').forEach(function(m){
+        var tw185=document.createTreeWalker(m,NodeFilter.SHOW_TEXT),tn185;
+        while(tn185=tw185.nextNode()){
+          if(/\[\s*$/.test(tn185.nodeValue)&&
+             tn185.parentNode===m)
+            tn185.nodeValue=tn185.nodeValue.replace(/\[\s*$/,']');
+        }
+      });
+      if(t185.indexOf('\u0630\u0648\u0627\u0636\u0639\u0627\u0641')>=0&&
+         t185.length>34)
+        step.classList.add('detwrap184');
     });
     /* ms-v184: MCQ (A)-(D) qpart/qopts options alag
        line (Review4 Q1 EN+Urdu), detmat chain wrap
@@ -21558,6 +21634,7 @@ body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important
     nodes.forEach(function(n){if(n.nodeType===3)eqCount+=(n.nodeValue.match(/=/g)||[]).length;});
     if(eqCount<2)return 0;
     var _txt=step.textContent||""; /* v75 split guard */
+    if(/[\u00a0 ]\|[\u00a0 ]/.test(_txt))return 0; /* ms-v185 pipe do-column */
     if(/[,;:،]/.test(_txt))return 0;
     if(/\bA:\s/.test(_txt)&&/\b[B-D]:\s/.test(_txt))return 0;
     var _eqP=_txt.split("=");if(_eqP.length>2&&/[\u0600-\u06FF]/.test(_eqP[1]))return 0;
@@ -22812,6 +22889,7 @@ body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!impo
   function findSplit(s){
     var t=txt(s),eq=(t.match(/=/g)||[]).length;
     if(eq<2)return null;
+    if(/ \| /.test(t))return null; /* ms-v185 pipe do-column */
     var walker=document.createTreeWalker(s,NodeFilter.SHOW_TEXT),n;
     var flat="",map=[];
     while(n=walker.nextNode()){
@@ -25438,6 +25516,8 @@ body #solWrap .qpart.mcq184,body .solwrap .qpart.mcq184,body #solWrap .qopts.mcq
 body #solWrap .tstep.detwrap184,body .solwrap .tstep.detwrap184{display:block!important;white-space:normal!important;overflow:visible!important}
 body #solWrap .qpart.qpart-wrap169 .m,body .solwrap .qpart.qpart-wrap169 .m,body #solWrap .qpart.qpart-wrap169 .mathrun,body .solwrap .qpart.qpart-wrap169 .mathrun,body #solWrap .qpart.qpart-wrap169 .kx,body .solwrap .qpart.qpart-wrap169 .kx,body #solWrap .qpart.qpart-wrap169 .katex,body .solwrap .qpart.qpart-wrap169 .katex,body #solWrap .qpart.qpart-wrap169 .katex .base,body .solwrap .qpart.qpart-wrap169 .katex .base{display:inline!important;white-space:normal!important}
 body #solWrap .tstep.detwrap184 .kx,body .solwrap .tstep.detwrap184 .kx,body #solWrap .tstep.detwrap184 .katex,body .solwrap .tstep.detwrap184 .katex,body #solWrap .tstep.detwrap184 .katex .base,body .solwrap .tstep.detwrap184 .katex .base{display:inline!important;white-space:normal!important}
+
+body #solWrap .qpart.qpart-wrap169,body .solwrap .qpart.qpart-wrap169{display:block!important;white-space:normal!important;overflow:visible!important;max-width:100%!important}
 </style>
 <script>
 window.__v124={owner:'graph-labels-full-book',graphs:0,labels:0,points:0};
