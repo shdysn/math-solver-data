@@ -791,6 +791,15 @@
          'bracket-or-space','long-label-ans-wrap'],
     runs:0,errors:0
   };
+  /* ===== ms-v163 C9 EXERCISE 6.3 + 6.4 (hourly check
+     2026-12-31): cosec csc nahi banta, cosec30 ans
+     KaTeX. Nayi tah nahi, data nahi badla, kuch
+     remove nahi. Wapsi: patch v162. */
+  window.__msV163={
+    owner:'c9-ex63-ex64-hourly',
+    fix:['funcs89-cosec','cosec-not-csc','ans-strip-cosec','long-equals-list-ans-wrap','urdu-equals-list-m-wrap'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -15362,6 +15371,7 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
      isi ek engine ke andar. FUNCS89 mein cosec nahi (woh mixed
      raste se csc banta tha), UNITS89 chhoti fehrist hai. */
   var FUNCS89={sin:1,cos:1,tan:1,sec:1,csc:1,cot:1,log:1,ln:1,lim:1,
+    cosec:1, /* ms-v163 cosec30 ans plain chipka tha (C9 Ex6.4 Q1x) */
     max:1,min:1,det:1,exp:1,arg:1,gcd:1,lcm:1,arcsin:1,arccos:1,
     arctan:1,sinh:1,cosh:1,tanh:1};
   var UNITS89={cm:1,mm:1,km:1,ms:1,kg:1,mg:1,ml:1,rad:1,deg:1,units:1, /* ms-v150 */
@@ -15491,7 +15501,8 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
          (Principal Amount, base x height, 1 year) */
       var trail140=(/\s/.test(str.charAt(off+w.length))||str.slice(off+w.length,off+w.length+6)==='\\times'||/[+\-=<>]/.test(str.charAt(off+w.length)))?'\\ ':'';
       var lead140=(str.slice(Math.max(0,off-7),off)==='\\times '||/[0-9)]\s*$/.test(str.slice(0,off))||/[+\-=<>]\s*$/.test(str.slice(0,off)))?'\\ ':''; /* ms-v147 Amount+P1 fasla */
-      if(FUNCS[lw])return '\\'+(lw==='cosec'?'csc':lw)+' ';
+      /* ms-v163: cosec waisa hi, csc nahi (C9 Ex6.3 Q1/Q4/Q9) */
+      if(FUNCS[lw])return '\\'+lw+' ';
       if(lw==='anti')return '\\text{Anti} ';
       /* ms-v162: do-harf theory lafz bhi text shakl, chipka italic nahi
          (Area of sector, C9 Ex6.1 Q8 fraction) */
@@ -15875,6 +15886,9 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
             !/[A-Za-z]{3,}/.test(node.textContent||''))||
            ((node.textContent||'').length>35&& /* ms-v158 operator jawab wrap (Review3 Q16a) */
             ((node.textContent||'').match(/[+\u2212-]/g)||[]).length>=4)||
+           ((node.textContent||'').length>40&& /* ms-v163 lambaa barabar-list ans wrap (C9 Ex6.3 Q1 paanch nisbat) */
+            ((node.textContent||'').match(/=/g)||[]).length>=4&&
+            ((node.textContent||'').match(/,/g)||[]).length>=3)||
            ((node.textContent||'').length>40&& /* ms-v162 lambaa label ans wrap, scroll/patti nahi (C9 Ex6.2 Q1 (i)..(x)) */
             ((node.textContent||'').match(/\((?:i{1,3}|iv|v|vi{1,3}|ix|x)\)/g)||[]).length>=4)||
            (node.textContent||'').indexOf(' \u2014 ')>=0|| /* ms-v154 dash jawab wrap (Review2 Q1 i/ix) */
@@ -15882,7 +15896,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
            /[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test((node.textContent||'').replace(/\bAnti\s+log\b/gi,''))|| /* ms-v153 */
            /* ms-v136: dash/+/= wala jumla bhi asal shakl
               (Irrational - rational + irrational = ...) */
-           /[A-Za-z]{3,}/.test((node.textContent||'').replace(/\b(sin|cos|tan|sec|csc|cot|log|ln|lim|max|min|det|exp|arg|gcd|lcm|units?|rad|deg|anti)\b/gi,''))))){ /* ms-v153 ms-v154 */
+           /[A-Za-z]{3,}/.test((node.textContent||'').replace(/\b(sin|cos|tan|sec|csc|cot|cosec|log|ln|lim|max|min|det|exp|arg|gcd|lcm|units?|rad|deg|anti)\b/gi,''))))){ /* ms-v153 ms-v154 */
           var ansClone=node.cloneNode(true);
           /* ms-v140: dohra jawab (6,225 Rs - Tax amount =
              Rs. 6,225): dash se pehle wali qeemat baad
@@ -16100,7 +16114,10 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
             /* ms-v162: lambaa label wala .m asal shakl mein
                wrap (Urdu Ex6.2 Q1 ans), KaTeX scroll nahi */
             if(!((mm.textContent||'').length>40&&
-               ((mm.textContent||'').match(/\((?:i{1,3}|iv|v|vi{1,3}|ix|x)\)/g)||[]).length>=4)&&
+               (((mm.textContent||'').match(/\((?:i{1,3}|iv|v|vi{1,3}|ix|x)\)/g)||[]).length>=4||
+                /* ms-v163: Urdu barabar-list .m bhi wrap (Ex6.3 Q1) */
+                (((mm.textContent||'').match(/=/g)||[]).length>=4&&
+                 ((mm.textContent||'').match(/,/g)||[]).length>=3)))&&
                plainEligible(mm))processPart(mm,true);
           });
           /* ms-v147: lambaa prose jawab nowrap nahi,
