@@ -800,6 +800,15 @@
     fix:['funcs89-cosec','cosec-not-csc','ans-strip-cosec','long-equals-list-ans-wrap','urdu-equals-list-m-wrap'],
     runs:0,errors:0
   };
+  /* ===== ms-v164 C9 EXERCISE 6.5 + 6.6 (hourly check
+     2026-12-31): tang/lambi figure scale hadd mein,
+     label lakeer par nahi. Nayi tah nahi, data nahi
+     badla, kuch remove nahi. Wapsi: patch v163. */
+  window.__msV164={
+    owner:'c9-ex65-ex66-hourly',
+    fix:['fig-scale-cap'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -16353,6 +16362,31 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
   }
   function fix(){
     if(!window.katex)return;
+    /* ms-v164: tang/lambi figure ka scale hadd mein
+       (C9 Ex6.5 Q5/Q7, Ex6.6 Q1/Q4/Q5: max-width 270
+       floor se scale 3-4x, label bare aur lakeer par,
+       figure 600-800px). Chaudi figure jaisi scale:
+       display width viewBox width ka 1.3 guna se zyada
+       nahi. Data nahi badla, kuch remove nahi. */
+    document.querySelectorAll(
+      '.solwrap .fig svg,.solwrap .figbox svg'
+    ).forEach(function(svg){
+      if(svg.dataset.msFigCap)return;
+      var vb=(svg.getAttribute('viewBox')||'').split(/\s+/);
+      var vw=parseFloat(vb[2]),vh=parseFloat(vb[3]);
+      if(!vw||!vh||vw<20||vh<20)return;
+      svg.dataset.msFigCap='1';
+      var cap=Math.round(vw*1.3);
+      var cur=parseFloat(svg.style.maxWidth)||0;
+      var capped=!cur||cap<cur;
+      if(capped)
+        svg.style.setProperty('max-width',cap+'px','important');
+      svg.style.marginLeft='auto';
+      svg.style.marginRight='auto';
+      if(capped&&svg.parentElement&&
+         svg.parentElement.classList.contains('fig'))
+        svg.parentElement.style.width='100%';
+    });
     stats.runs++;
     if(window.__msV132)window.__msV132.runs++;
     var fitAll=Date.now()-lastFitAll>500;
