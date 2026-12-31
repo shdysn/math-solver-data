@@ -457,6 +457,133 @@
 (function(){
   "use strict";
   if(window.__harSawal)return;
+
+  /* ===== ms-v178 PHASE 4: ek listener malik/registry =====
+     Is ke baad lagne wala har addEventListener isi registry
+     se guzarta hai. Asal registration native hi hai: tartib,
+     capture/bubble, passive, once aur rokna sab native
+     usool se chalta hai. Wrapper sirf gintee aur remove/
+     once ki haalat rakhta hai. */
+  (function(){
+    if(window.__msV178)return;
+    var nAdd=EventTarget.prototype.addEventListener;
+    var nRemove=EventTarget.prototype.removeEventListener;
+    var owner=window.__msV178={owner:'listener-single-owner',
+      phase:4,registered:0,active:0,removed:0,deduped:0,
+      invocations:0,errors:0,byType:{},byTarget:{},
+      capture:0,passive:0,once:0};
+    var entries=[];
+    function targetKind(t){
+      if(t===window)return 'window';
+      if(t===document)return 'document';
+      if(t&&t.nodeType===1)return 'element';
+      if(t&&t.constructor&&t.constructor.name)
+        return t.constructor.name;
+      return 'other';
+    }
+    function parseOpts(options){
+      if(typeof options==='boolean')return{capture:options};
+      return options||{};
+    }
+    function entryTarget(e){
+      return e.targetRef?e.targetRef.deref():e.target;
+    }
+    function prune(){
+      for(var i=entries.length-1;i>=0;i--){
+        var e=entries[i];
+        if(!e.active||(e.targetRef&&!e.targetRef.deref()))
+          entries.splice(i,1);
+      }
+    }
+    function findEntry(target,type,handler,capture){
+      for(var i=0;i<entries.length;i++){
+        var e=entries[i];
+        if(e.active&&e.type===type&&e.handler===handler&&
+           e.capture===capture&&entryTarget(e)===target)
+          return e;
+      }
+      return null;
+    }
+    EventTarget.prototype.addEventListener=
+      function(type,handler,options){
+      if(handler==null)
+        return nAdd.call(this,type,handler,options);
+      var isFn=typeof handler==='function';
+      if(!isFn&&!(handler&&
+          typeof handler.handleEvent==='function'))
+        return nAdd.call(this,type,handler,options);
+      var opts=parseOpts(options);
+      var capture=!!opts.capture;
+      type=String(type);
+      if(findEntry(this,type,handler,capture)){
+        owner.deduped++;
+        return; /* native usool: duplicate ignore */
+      }
+      var entry={type:type,handler:handler,capture:capture,
+        passive:!!opts.passive,once:!!opts.once,active:true,
+        kind:targetKind(this),wrapper:null,
+        targetRef:(typeof WeakRef!=='undefined'&&
+          this!==window&&this!==document)
+          ?new WeakRef(this):null,
+        target:(typeof WeakRef!=='undefined'&&
+          this!==window&&this!==document)?null:this};
+      entry.wrapper=function(event){
+        if(entry.once&&entry.active){
+          entry.active=false;owner.active--;owner.removed++;
+        }
+        owner.invocations++;
+        if(isFn)return handler.call(this,event);
+        return handler.handleEvent(event);
+      };
+      entries.push(entry);
+      owner.registered++;owner.active++;
+      owner.byType[type]=(owner.byType[type]||0)+1;
+      owner.byTarget[entry.kind]=
+        (owner.byTarget[entry.kind]||0)+1;
+      if(capture)owner.capture++;
+      if(entry.passive)owner.passive++;
+      if(entry.once)owner.once++;
+      if(owner.registered%200===0)prune();
+      if(opts.signal&&typeof opts.signal.addEventListener===
+          'function'){
+        try{nAdd.call(opts.signal,'abort',function(){
+          if(entry.active){
+            entry.active=false;owner.active--;owner.removed++;
+          }
+        },{once:true});}catch(e){}
+      }
+      return nAdd.call(this,type,entry.wrapper,options);
+    };
+    EventTarget.prototype.removeEventListener=
+      function(type,handler,options){
+      if(handler==null)
+        return nRemove.call(this,type,handler,options);
+      var opts=parseOpts(options);
+      var capture=!!opts.capture;
+      var entry=findEntry(this,String(type),handler,capture);
+      if(!entry)
+        return nRemove.call(this,type,handler,options);
+      entry.active=false;owner.active--;owner.removed++;
+      return nRemove.call(this,type,entry.wrapper,options);
+    };
+    owner.snapshot=function(){
+      prune();
+      var activeByType={},activeByTarget={};
+      entries.forEach(function(e){
+        if(!e.active)return;
+        activeByType[e.type]=(activeByType[e.type]||0)+1;
+        activeByTarget[e.kind]=(activeByTarget[e.kind]||0)+1;
+      });
+      return{registered:owner.registered,active:owner.active,
+        removed:owner.removed,deduped:owner.deduped,
+        invocations:owner.invocations,
+        byType:owner.byType,byTarget:owner.byTarget,
+        activeByType:activeByType,
+        activeByTarget:activeByTarget,
+        capture:owner.capture,passive:owner.passive,
+        once:owner.once};
+    };
+  })();
   /* ===== ms-v125 MARHALA 2 (owner 2026-12-29
      "Baqi step wise khud kr du mujy Kehna na prhy
      aur apply b kr dena"): timer aur nigran ek
