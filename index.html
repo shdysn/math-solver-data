@@ -1334,6 +1334,7 @@
   };
 window.__msV171={owner:'v94-fix',fix:['list-wrap170','parthead-rtl-gap','ans-arrow-ltr','wide-table-th'],runs:0,errors:0};
 window.__msV172={owner:'v94-fix',fix:['parthead-long-block','ans-label-gap','ans-comma-space','qbar-wide-td','double-graph-stack','ans-frac-wrap'],runs:0,errors:0};
+window.__msV173={owner:'v94-fix',fix:['tnote-chain-reset','urdu-math-ans-ltr','qpart-semicolon-wrap'],runs:0,errors:0};
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -11155,14 +11156,15 @@ try{
   }
 
   function stepList(root){
-    var sel=".tstep,.step,.ans,.parthead,.qbar,.qstem";
+    var sel=".tstep,.step,.ans,.parthead,.qbar,.qstem,.tnote";
     return [].slice.call(root.querySelectorAll(sel)).filter(function(el){
       var p=el.parentElement;
       return !(p&&p.closest(sel)&&root.contains(p.closest(sel)));
     });
   }
   function isResetStep(step){
-    return step.classList.contains("parthead")||
+    return step.classList.contains("tnote")||
+           step.classList.contains("parthead")||
            step.classList.contains("qbar")||
            step.classList.contains("qstem")||
            step.classList.contains("ans");
@@ -17086,8 +17088,9 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       }
       /* ms-v169: lambaa measurement qpart wrap ho ga,
          katay ga nahi (Ex11.1 Q1-Q3 EN+Urdu) */
-      if(qt.length>34&&(/,|\u060c/.test(qt))&&
-         (/\band\b|\u0627\u0648\u0631/.test(qt)))
+      if(qt.length>34&&(((/,|\u060c/.test(qt))&&
+         (/\band\b|\u0627\u0648\u0631/.test(qt)))||
+         (/;/.test(qt)&&(qt.match(/=/g)||[]).length>=2)))
         q.classList.add('qpart-wrap169');
       if(plainEligible(q)&&processPart(q,true)){
         stats.qconverted++;
@@ -17148,6 +17151,13 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       var prev=s.previousSibling;
       if(prev&&prev.nodeType===3&&/,\s*$/.test(prev.nodeValue)&&!/\s$/.test(prev.nodeValue))
         prev.nodeValue+=' ';
+    });
+    /* ms-v173: Urdu mode mein khaalis-math ans rtl se ulta
+       parha jata tha (Ex1.2 Q2/Q5/Q7, Ex1.4 Q1 Re/Im);
+       Urdu wala ans rtl hi rahe ga */
+    document.querySelectorAll('.solwrap .ans').forEach(function(a){
+      if(!/[\u0600-\u06FF]/.test(a.textContent||''))
+        a.classList.add('ans-ltr173');
     });
     /* PASS 2 mixed/theory */
     document.querySelectorAll(
@@ -21616,6 +21626,7 @@ body.ms-sheet-c10u1 .solwrap .parthead.parthead-long172{display:block!important;
 body.ms-sheet-c10u1 .solwrap .parthead.parthead-long172[dir='rtl']{text-align:right!important;line-height:2!important}
 body.ms-sheet-c10u1 .solwrap .ans .label-gap172{margin-left:.22em!important}
 body.ms-sheet-c10u1 .solwrap .ans.ans-wrap172{display:block!important;white-space:normal!important;line-height:2.2!important;overflow:visible!important}
+body.urdu .solwrap .ans.ans-ltr173{direction:ltr!important;unicode-bidi:isolate!important;text-align:right!important}
 body.ms-sheet-c10u1 .solwrap .tstep:has(.ans-wrap172){overflow:visible!important;white-space:normal!important}
 body.ms-sheet-c10u1 .solwrap .tstep:has(.ans-wrap172) .v90-bar{display:none!important}
 body.ms-sheet-c10u1 .solwrap .qbar table.tbl.wide170 td{font-size:12px!important;padding-inline:2px!important}
