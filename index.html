@@ -762,6 +762,16 @@
       'katex-ltr','qstem-mathrun','empty-eq-hide'],
     runs:0,errors:0
   };
+  /* ===== ms-v160 C9 REVIEW 4 + EXERCISE 5.1 (hourly check
+     2026-12-31): Urdu qpart MCQ mathrun, Urdu theory/mixed
+     step math tukray aik LTR run (<= mirror fix), i.e.
+     fasla. Nayi tah nahi, data nahi badla, kuch remove
+     nahi. Wapsi: patch v159. */
+  window.__msV160={
+    owner:'c9-review4-ex51-hourly',
+    fix:['qpart-mathrun','urdu-step-mathrun','ie-space'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -15409,7 +15419,8 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     out=out.replace(/(\d)(st|nd|rd|th)(?=\s|$)/g,'$1^{$2}');
     /* ms-v159: HCF/LCM seedhay harf, italic H C F nahi
        (C9 Ex4.3 Q4/Q5/Q6, LCM pehle se seedha tha) */
-    out=out.replace(/\bHCF\b/g,'\\mathrm{HCF}')
+    out=out.replace(/\bi\.e\.\s*/g,'\\text{i.e. }') /* ms-v160 i.e.x chipka (Ex5.1 Q2) */
+           .replace(/\bHCF\b/g,'\\mathrm{HCF}')
            .replace(/\bLCM\b/g,'\\mathrm{LCM}');
     /* ms-v153: akela harf + function chipka na ho (tlog, C9 Ex2.4 Q7) */
     out=out.replace(/(^|[^A-Za-z\\])([A-Za-z])(log|ln|sin|cos|tan)(?=[^A-Za-z]|$)/g,'$1$2 $3');
@@ -20088,8 +20099,10 @@ body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important
     wrap.querySelectorAll(".qbar,.qstem,.qpart,.qopts,.opt").forEach(function(el){
       var txt=el.textContent||"";
       var ur=(txt.match(/[\u0600-\u06FF]/g)||[]).length;
-      if(ur>0&&el.classList.contains("qstem")&&!el.dataset.ms159q){
-        el.dataset.ms159q='1';wrapQstemMath159(el);} /* ms-v159 */
+      if(ur>0&&!el.dataset.ms159q&&(el.classList.contains("qstem")||
+        (el.classList.contains("qpart")&&
+         !el.querySelector(".katex")))){
+        el.dataset.ms159q='1';wrapQstemMath159(el);} /* ms-v159 qstem, ms-v160 qpart MCQ (Review4 Q1 Urdu) */
       if(ur>0){el.classList.remove("q-ltr");el.classList.add("q-rtl");
         el.setAttribute("dir","rtl");el.style.setProperty("direction","rtl","important");
         el.style.setProperty("text-align","right","important");fixed++;}
@@ -20133,6 +20146,49 @@ body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important
           node.parentNode.replaceChild(frag,node);
         });
       }
+    });
+    /* ms-v160: Urdu theory/mixed step ke math tukray aik
+       LTR mathrun mein. Pehle kx aur operator prose alag
+       alag thay: <= RTL mein mirror ho kar >= lagta tha
+       (C9 Ex5.1 Q3 Urdu test point), x-qata tartib bikhri
+       thi, (farz karen y=x2+9x+19) ulta tha (Review4 Q2). */
+    wrap.querySelectorAll(".tstep").forEach(function(st){
+      if(st.dataset.ms160)return;
+      if(!st.querySelector(":scope > .v94-prose"))return;
+      if(!/[\u0600-\u06FF]/.test(st.textContent||""))return;
+      st.dataset.ms160='1';
+      var kids=Array.prototype.slice.call(st.childNodes);
+      var frag=document.createDocumentFragment(),run=[];
+      function flush(){
+        if(!run.length)return;
+        if(false){
+        }else{
+          var sp=document.createElement("span");
+          sp.className="mathrun";sp.setAttribute("dir","ltr");
+          sp.style.setProperty("direction","ltr","important");
+          sp.style.setProperty("unicode-bidi","isolate","important");
+          run.forEach(function(n){sp.appendChild(n);});
+          frag.appendChild(sp);
+        }
+        run=[];
+      }
+      kids.forEach(function(n){
+        var t=n.textContent||"";
+        var isUrdu=/[\u0600-\u06FF]/.test(t);
+        var isMath=n.nodeType===1&&
+          (n.classList.contains("kx")||
+           (n.classList.contains("v94-prose")&&!isUrdu));
+        if(isMath){run.push(n);return;}
+        flush();
+        if(n.nodeType===1&&n.classList.contains("v94-prose")&&isUrdu){
+          n.setAttribute("dir","rtl");
+          n.style.setProperty("unicode-bidi","isolate","important");
+        }
+        frag.appendChild(n);
+      });
+      flush();
+      st.textContent="";
+      st.appendChild(frag);
     });
     return fixed;
   }
