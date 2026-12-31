@@ -1,4 +1,457 @@
 <!doctype html><html lang="en"><head>
+<!-- PATCH-WEB-ADAPTER — Math Solver web version (owner order
+     2026-12-19 23:52 PKT "Ap us ko live kro").
+
+     COOPER — LAGANE KI TARTIB (ye aam server patch NAHI hai):
+     1) Server patch v67 wali asal index ki copy lo — wahi web
+        index hai, alag fork nahi. Renderer/design/patches sab
+        same-to-same, kuch remove nahi, animation band guard sab
+        se aakhir waisa hi rehta hai (ye block usay nahi chhuta).
+     2) Ye poora block web index ke <head> mein SAB SE PEHLE
+        lagao (har script se pehle). Wajah: window.Android shim
+        base/guard patches se pehle maujood hona chahiye, warna
+        early requestData/requestSubjects ghayab ho sakti hai aur
+        sirf-khuli guard ko lapetne ke liye Android nahi milega.
+     3) Sirf ye do placeholder bharo, wohi jo report-mistake
+        patch mein pehle se hain (nayi key kahin na likho):
+          https://ilsqededuqrirsymoqkj.supabase.co  -> asal Supabase project URL (aakhir / nahi)
+          eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlsc3FlZGVkdXFyaXJzeW1vcWtqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0NzMwNDYsImV4cCI6MjExMDA0OTA0Nn0.CjxErA6jS-KkW4n5V5G3uCvry1w3nPRBRVAedHLSph0      -> asal anon key
+        Asal key is file/bridge/report mein NAHI hai. Push se
+        pehle gintee: poori web index mein https://ilsqededuqrirsymoqkj.supabase.co aur
+        eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlsc3FlZGVkdXFyaXJzeW1vcWtqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0NzMwNDYsImV4cCI6MjExMDA0OTA0Nn0.CjxErA6jS-KkW4n5V5G3uCvry1w3nPRBRVAedHLSph0 baqi 0 hon (adapter + report + expiry, sab).
+     4) Phir file shdysn/math-solver-data repo ke root index.html
+        par push karo; Cloudflare Pages khud live karega. Us se
+        pehle "live ho gaya" nahi kehna.
+     App patch stack mein ye block lagane ki zaroorat nahi; galti
+     se lag bhi jaye to native Android maujood hone par ye khud
+     band ho jata hai (stats.nativePresent=true, baqi sab 0).
+
+     Adapter kia karta hai (asal naam MainActivity v063 + index
+     se parhe hue, andaza nahi):
+     - window.Android shim: requestData(class,subject),
+       requestSubjects(class), requestPopup(), openUrl(url)
+       (sirf https), bootOk(), patchError(msg) — yehi 6 native
+       @JavascriptInterface function hain, missing 0.
+     - Gate: boot par ms_data_control() se expiry check (native
+       runGate jaisa; cached expiry_at localStorage
+       ms_web_expiry_at mein, plain CSV kabhi nahi). Expired ho
+       to window.__gateExpired(text), data nahi khulta. Theek ho
+       to window.__gateOk(). Control ka key boot par istemal
+       nahi hota, phenk diya jata hai.
+     - Sirf khuli class: requestData sirf tab aage jati hai jab
+       user ke tap/click ke foran baad (1500ms ke andar) aaye —
+       Books page par gate/early/prefetch wali request yahin ruk
+       jati hai (stats.blockedNoGesture), .bin download 0.
+       Sirf-khuli guard is ke oopar apna kaam waisa hi karta hai.
+     - Data: har khuli class par taaza ms_data_control() (expiry
+       + file pata + hash + key), sirf usi class+subject ki aik
+       band .bin same-origin/https se download, band_sha256
+       verify, MSDB header/kind/class/version verify,
+       AES-256-GCM decrypt (AAD native wala hi:
+       mathsolver|v1|kind=data|class=N|version=V), gunzip,
+       plain_sha256 verify, CSV header verify, phir wohi
+       callback jo Android chalata hai: __prepareData(c,s),
+       __csvReset(), __c mein 200000 ke tukre, __bootCsv().
+       Ghalat hash/key/file par __csvError, purana data mehfooz.
+     - Subjects: math_solver_subjects RPC -> __subjects(c,json).
+     - Popup: data kamyab hone ke baad math_solver_popup RPC ->
+       __showPopup(title,message,version). Link chhupa/tap par
+       khulna mojooda __showPopup ka behaviour hai, nahi badla.
+     - Report a mistake: mojooda fetch RPC wala patch web par
+       waisa hi chalta hai, adapter usay nahi chhuta.
+     - PDF: web par #qspBtn tap adapter pehle rokta hai,
+       __sharePdf.build() se bani PDF download ho jati hai
+       (native bridge AndroidPdfShare ho to adapter kuch nahi
+       karta, app share behaviour waisa hi).
+     - Cache: plain CSV browser cache/localStorage mein KABHI
+       nahi; band cache bhi nahi rakha (kuch nahi wala rasta) —
+       reload par khuli class dobara band .bin se aati hai.
+       Key kahin store/log/print nahi hoti.
+     - window.__appVersion web par nahi diya jata: khas-version
+       expiry patch web par khamosh rahega, sirf global expiry.
+     Stats/test hook: window.__msWebAdapter (key/url kabhi nahi). -->
+<script>
+(function(){
+  'use strict';
+  /* ===== COOPER: sirf ye do placeholder bharo ===== */
+  var SUPABASE_URL='https://ilsqededuqrirsymoqkj.supabase.co';
+  var ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlsc3FlZGVkdXFyaXJzeW1vcWtqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0NzMwNDYsImV4cCI6MjExMDA0OTA0Nn0.CjxErA6jS-KkW4n5V5G3uCvry1w3nPRBRVAedHLSph0';
+  var CSV_HEADER='unit_no,unit_name,section,group_key,group_label,'+
+    'group_order,item_order,title,sub,html,htmlFull,subUr,htmlUr';
+  var MAX_BAND=10*1024*1024, GESTURE_MS=1500, TIMEOUT_MS=30000;
+
+  var stats={nativePresent:false,placeholder:false,gateOk:0,
+    gateExpired:0,controlFetches:0,subjectsFetches:0,popupFetches:0,
+    dataRequests:0,blockedNoGesture:0,blockedExpired:0,
+    binDownloads:0,binBytes:0,decryptOk:0,hashFails:0,sent:0,
+    popupShown:0,pdfDownloads:0,bootOk:0,patchErrors:0,
+    openUrls:0,errors:0,lastError:'',downloadsByClass:{}};
+  window.__msWebAdapter=stats;
+
+  /* App ke andar native bridge pehle se hai: adapter band. */
+  if(window.Android&&typeof window.Android.requestData==='function'){
+    stats.nativePresent=true;return;
+  }
+  function isPlaceholder(){
+    return SUPABASE_URL.indexOf('{')>=0||ANON_KEY.indexOf('{')>=0;
+  }
+  stats.placeholder=isPlaceholder();
+
+  var expired=false, expiryText='', gateSent='';
+  var lastGestureAt=0, dataGen=0, inFlight={};
+  var subjectsDone={}, subjectsBusy={}, popupDone=false;
+
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+  function err(msg){stats.errors++;stats.lastError=String(msg||'error');}
+  function sanitizeSubject(s){
+    s=String(s==null?'':s).trim().toLowerCase().replace(/[^a-z0-9_-]/g,'_');
+    return s||'mathematics';
+  }
+  function validClass(c){
+    var n=parseInt(String(c==null?'':c).trim(),10);
+    return (n>=9&&n<=12)?n:10;
+  }
+  function formatExpiry(iso){
+    if(!iso)return '';
+    var d=new Date(iso);if(isNaN(d.getTime()))return '';
+    try{
+      var s=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Karachi',
+        day:'numeric',month:'short',year:'numeric',hour:'numeric',
+        minute:'2-digit',hour12:true}).format(d);
+      return s.replace(',','')+' (Pakistan time)';
+    }catch(e){return '';}
+  }
+  function waitFor(fn,ms){
+    return new Promise(function(res){
+      var t0=Date.now();
+      (function poll(){
+        if(fn())return res(true);
+        if(Date.now()-t0>ms)return res(false);
+        setTimeout(poll,50);
+      })();
+    });
+  }
+  function rpc(name,body,timeoutMs){
+    if(isPlaceholder())return Promise.resolve(null);
+    var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},
+      timeoutMs||TIMEOUT_MS):null;
+    var opts={method:'POST',credentials:'omit',
+      headers:{'apikey':ANON_KEY,'Authorization':'Bearer '+ANON_KEY,
+        'Content-Type':'application/json'},
+      body:JSON.stringify(body||{})};
+    if(ctrl)opts.signal=ctrl.signal;
+    return fetch(SUPABASE_URL.replace(/\/+$/,'')+'/rest/v1/rpc/'+name,opts)
+      .then(function(r){
+        if(timer)clearTimeout(timer);
+        if(!r.ok)return null;
+        return r.json().catch(function(){return null;});
+      })
+      .catch(function(){if(timer)clearTimeout(timer);return null;});
+  }
+
+  /* ---------- gate (native runGate jaisa) ---------- */
+  function sendGate(){
+    var want=expired?'expired':'ok';
+    waitFor(function(){
+      return expired?typeof window.__gateExpired==='function'
+                    :typeof window.__gateOk==='function';
+    },15000).then(function(ok){
+      if(!ok)return;
+      if(gateSent===want&&want==='ok')return;
+      gateSent=want;
+      try{
+        if(expired){stats.gateExpired++;window.__gateExpired(expiryText);}
+        else{stats.gateOk++;window.__gateOk();}
+      }catch(e){err('gate:'+(e&&e.message));}
+    });
+  }
+  function applyControlGate(control){
+    /* Wapas: true = control ne faisla diya, false = control nahi mila. */
+    if(!control||typeof control!=='object')return false;
+    var isExp=control.expired===true||control.status==='expired';
+    var iso=(typeof control.expiry_at==='string'&&control.expiry_at)
+      ?control.expiry_at:'';
+    if(iso)lsSet('ms_web_expiry_at',iso);
+    else if(!isExp)lsDel('ms_web_expiry_at');
+    expired=isExp;
+    expiryText=formatExpiry(iso||lsGet('ms_web_expiry_at'));
+    return true;
+  }
+  function bootGate(){
+    var cached=lsGet('ms_web_expiry_at');
+    if(cached&&Date.now()>=Date.parse(cached)){
+      expired=true;expiryText=formatExpiry(cached);sendGate();
+    }
+    if(isPlaceholder()){if(!expired)sendGate();return;}
+    stats.controlFetches++;
+    rpc('ms_data_control',{},10000).then(function(control){
+      if(control&&typeof control==='object')delete control.key_b64;
+      if(applyControlGate(control))sendGate();
+      else if(!expired)sendGate(); /* offline: native jaisa, khul jao */
+    });
+  }
+
+  /* ---------- band .bin kholna (native cfUnpack jaisa) ---------- */
+  function hex(buf){
+    var b=new Uint8Array(buf),s='';
+    for(var i=0;i<b.length;i++)s+=('0'+b[i].toString(16)).slice(-2);
+    return s;
+  }
+  function sha256Hex(buf){
+    return crypto.subtle.digest('SHA-256',buf).then(hex);
+  }
+  function b64Bytes(s){
+    var bin=atob(String(s||'')),out=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+    return out;
+  }
+  function unpack(bin,keyBytes,entry){
+    if(keyBytes.length!==32)return Promise.reject(new Error('key size'));
+    if(bin.byteLength<=40||bin.byteLength>MAX_BAND)
+      return Promise.reject(new Error('band size'));
+    if(entry.band_size>0&&bin.byteLength!==entry.band_size)
+      return Promise.reject(new Error('band_size mismatch'));
+    return sha256Hex(bin).then(function(h){
+      if(h!==String(entry.band_sha256||'').toLowerCase()){
+        stats.hashFails++;throw new Error('band hash mismatch');
+      }
+      var b=new Uint8Array(bin);
+      if(!(b[0]===77&&b[1]===83&&b[2]===68&&b[3]===66&&b[4]===1))
+        throw new Error('band header');
+      var ver=((b[8]<<24)|(b[9]<<16)|(b[10]<<8)|b[11])>>>0;
+      if(b[5]!==1||b[6]!==entry.class_id||ver!==entry.version)
+        throw new Error('band kind/class/version');
+      var aad=new TextEncoder().encode('mathsolver|v1|kind=data|class='+
+        entry.class_id+'|version='+entry.version);
+      return crypto.subtle.importKey('raw',keyBytes,
+        {name:'AES-GCM'},false,['decrypt']).then(function(key){
+        return crypto.subtle.decrypt(
+          {name:'AES-GCM',iv:b.slice(12,24),additionalData:aad,
+           tagLength:128},key,b.slice(24));
+      });
+    }).then(function(gz){
+      if(typeof DecompressionStream==='undefined')
+        throw new Error('gunzip nahi hai is browser mein');
+      var stream=new Blob([gz]).stream()
+        .pipeThrough(new DecompressionStream('gzip'));
+      return new Response(stream).arrayBuffer();
+    }).then(function(plain){
+      return sha256Hex(plain).then(function(h){
+        if(h!==String(entry.plain_sha256||'').toLowerCase()){
+          stats.hashFails++;throw new Error('plain hash mismatch');
+        }
+        stats.decryptOk++;
+        return new TextDecoder('utf-8').decode(plain);
+      });
+    });
+  }
+  function headerOk(csv){
+    var clean=String(csv||'').replace(/^\uFEFF/,'');
+    return clean.split('\n')[0].split('\r')[0]===CSV_HEADER;
+  }
+  function sendCsv(c,s,csv,gen){
+    return waitFor(function(){
+      return typeof window.__prepareData==='function'&&
+             typeof window.__bootCsv==='function';
+    },15000).then(function(ok){
+      if(!ok||gen!==dataGen)return false;
+      window.__prepareData(String(c),s);
+      if(typeof window.__csvReset==='function')window.__csvReset();
+      else window.__c=[];
+      for(var i=0;i<csv.length;i+=200000)
+        window.__c.push(csv.slice(i,i+200000));
+      if(gen!==dataGen)return false;
+      window.__bootCsv();
+      stats.sent++;
+      return true;
+    });
+  }
+  function csvError(msg){
+    waitFor(function(){return typeof window.__csvError==='function';},5000)
+      .then(function(ok){if(ok)try{window.__csvError(msg)}catch(e){}});
+  }
+
+  /* ---------- Android shim ---------- */
+  function requestData(classNo,subjectCode){
+    var c=validClass(classNo),s=sanitizeSubject(subjectCode);
+    stats.dataRequests++;
+    if(expired){stats.blockedExpired++;sendGate();return;}
+    if(Date.now()-lastGestureAt>GESTURE_MS){
+      /* Books/gate/prefetch request: sirf khuli class ka usool. */
+      stats.blockedNoGesture++;return;
+    }
+    var key=c+'|'+s;
+    if(inFlight[key])return;
+    if(isPlaceholder()){
+      err('placeholder');csvError('Web adapter tayyar nahi — '+
+        'server pata/key abi nahi bhara gaya.');return;
+    }
+    inFlight[key]=1;
+    var gen=++dataGen;
+    stats.controlFetches++;
+    rpc('ms_data_control',{},15000).then(function(control){
+      if(!control||typeof control!=='object')
+        throw new Error('control nahi mila');
+      if(applyControlGate(control)&&expired){
+        delete control.key_b64;stats.blockedExpired++;sendGate();
+        return null;
+      }
+      var files=Array.isArray(control.files)?control.files:[];
+      var entry=null;
+      for(var i=0;i<files.length;i++){
+        var f=files[i];
+        if(f&&f.kind==='data'&&+f.class_id===c&&
+           sanitizeSubject(f.subject_code)===s&&+f.version>0&&
+           typeof f.url==='string'&&/^https:\/\//i.test(f.url)&&
+           String(f.plain_sha256||'').length===64&&
+           String(f.band_sha256||'').length===64){entry=f;break;}
+      }
+      var keyBytes=null;
+      try{keyBytes=b64Bytes(control.key_b64||'');}catch(e){}
+      delete control.key_b64;
+      if(!entry){
+        if(keyBytes)keyBytes.fill(0);
+        waitFor(function(){return typeof window.__needCsv==='function';},5000)
+          .then(function(ok){
+            if(ok&&gen===dataGen)try{window.__needCsv(String(c),s)}catch(e){}
+          });
+        return null;
+      }
+      if(!keyBytes||keyBytes.length!==32){
+        if(keyBytes)keyBytes.fill(0);
+        throw new Error('key nahi mili');
+      }
+      entry={kind:'data',class_id:c,subject_code:s,
+        version:+entry.version,url:entry.url,
+        band_size:+entry.band_size||0,
+        plain_sha256:entry.plain_sha256,band_sha256:entry.band_sha256};
+      stats.binDownloads++;
+      stats.downloadsByClass[c]=(stats.downloadsByClass[c]||0)+1;
+      return fetch(entry.url,{credentials:'omit'})
+        .then(function(r){
+          if(!r.ok)throw new Error('bin download '+r.status);
+          return r.arrayBuffer();
+        })
+        .then(function(bin){
+          stats.binBytes+=bin.byteLength;
+          return unpack(bin,keyBytes,entry);
+        })
+        .then(function(csv){
+          if(!headerOk(csv))throw new Error('CSV header mismatch');
+          return sendCsv(c,s,csv,gen);
+        })
+        .then(function(sent){
+          if(sent&&gen===dataGen)requestPopup();
+        })
+        .catch(function(e){throw e;})
+        .then(function(){keyBytes.fill(0);},
+              function(e){keyBytes.fill(0);throw e;});
+    }).catch(function(e){
+      err(e&&e.message?e.message:e);
+      if(gen===dataGen)
+        csvError('Data load nahi ho saka — internet check karke '+
+          'dobara koshish karein.');
+    }).then(function(){delete inFlight[key];});
+  }
+  function requestSubjects(classNo){
+    var c=validClass(classNo);
+    if(expired||isPlaceholder()||subjectsDone[c]||subjectsBusy[c])return;
+    subjectsBusy[c]=1;
+    stats.subjectsFetches++;
+    rpc('math_solver_subjects',{p_class_no:c},10000).then(function(resp){
+      delete subjectsBusy[c];
+      if(resp&&resp.status==='ok')subjectsDone[c]=1;
+      if(!resp||resp.status!=='ok'||!Array.isArray(resp.subjects)||
+         !resp.subjects.length)return;
+      waitFor(function(){return typeof window.__subjects==='function';},10000)
+        .then(function(ok){
+          if(ok)try{window.__subjects(String(c),
+            JSON.stringify(resp.subjects));}catch(e){}
+        });
+    });
+  }
+  function requestPopup(){
+    if(expired||isPlaceholder()||popupDone)return;
+    popupDone=true;
+    stats.popupFetches++;
+    rpc('math_solver_popup',{},10000).then(function(resp){
+      if(!resp||resp.enabled!==true)return;
+      var message=typeof resp.message==='string'?resp.message:'';
+      if(!message.trim())return;
+      waitFor(function(){return typeof window.__showPopup==='function';},10000)
+        .then(function(ok){
+          if(!ok)return;
+          try{
+            window.__showPopup(String(resp.title||''),message,
+              String(resp.version||''));
+            stats.popupShown++;
+          }catch(e){}
+        });
+    });
+  }
+
+  window.Android={
+    requestData:requestData,
+    requestSubjects:requestSubjects,
+    requestPopup:requestPopup,
+    openUrl:function(url){
+      var u=String(url||'').trim();
+      if(!/^https:\/\//i.test(u))return;
+      stats.openUrls++;
+      try{window.open(u,'_blank','noopener');}catch(e){}
+    },
+    bootOk:function(){stats.bootOk++;},
+    patchError:function(){stats.patchErrors++;}
+  };
+
+  /* User ka tap hi "khuli class" ka nishan hai. Capture phase:
+     base ke click handler se pehle chal jata hai. */
+  window.addEventListener('click',function(){
+    lastGestureAt=Date.now();
+  },true);
+  window.addEventListener('touchend',function(){
+    lastGestureAt=Date.now();
+  },true);
+
+  /* PDF web par download (app mein native bridge, adapter band).
+     Ye listener head mein sab se pehle lagta hai, is liye native
+     bridge patch ke window-capture handler se pehle chalta hai;
+     bridge maujood ho to kuch nahi karta. */
+  window.addEventListener('click',function(e){
+    var t=e.target;
+    var btn=(t&&t.closest)?t.closest('#qspBtn'):null;
+    if(!btn)return;
+    if(window.AndroidPdfShare&&
+       typeof window.AndroidPdfShare.sharePdf==='function')return;
+    var sp=window.__sharePdf;
+    if(!sp||typeof sp.build!=='function')return;
+    e.preventDefault();
+    e.stopPropagation();
+    if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+    Promise.resolve().then(function(){return sp.build();})
+      .then(function(out){
+        if(!out||!out.blob)throw new Error('PDF nahi bani');
+        var url=URL.createObjectURL(out.blob);
+        var a=document.createElement('a');
+        a.href=url;
+        a.download=out.fileName||'math-solver-question.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function(){URL.revokeObjectURL(url);},4000);
+        stats.pdfDownloads++;
+      })
+      .catch(function(e2){err('pdf:'+(e2&&e2.message));});
+  },true);
+
+  bootGate();
+})();
+</script>
+
+
 <!-- ===== BLOCK 0: <head> ka sab se pehla script ===== -->
 <script>
 (function(){
@@ -865,6 +1318,18 @@
     owner:'c9-review10-ex111-ex112-review11-hourly',
     fix:['wc-parthead-skip','lhs-qstem-guard',
       'mcq-both-merge','qpart-wrap','parthead-steps-color','urdu-prose-eq-guard'],
+    runs:0,errors:0
+  };
+  /* ===== ms-v170 WEB ADAPTER WAPAS (owner phone
+     2026-12-31: web par book tap, "Class 9 tayyar
+     ho raha hai" atka): adapter block bundle mein
+     wapas, taake har patch ke sath web index mein
+     rahe. Native Android par adapter khud band.
+     Data nahi badla, kuch remove nahi.
+     Wapsi: v169. */
+  window.__msV170={
+    owner:'web-adapter-restore',
+    fix:['patch-web-adapter-restore'],
     runs:0,errors:0
   };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
