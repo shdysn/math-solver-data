@@ -1155,6 +1155,19 @@
       'anti-log-katex','ln-root-index','ans-kasr-line-height'],
     runs:0,errors:0
   };
+  /* ===== ms-v154 C9 REVIEW 2 (hourly check
+     2026-12-31): dohra-ans guard (MCQ jawab ghayab
+     ho raha tha), MCQ tamam options alag line,
+     dash math jawab wrap, (a)-(d) label fasla,
+     log root index. Nayi tah nahi, data nahi
+     badla, kuch remove nahi. Wapsi: patch v153. */
+  window.__msV154={
+    owner:'c9-review2-hourly',
+    fix:['dohra-ans-guard','mcq-multi-label',
+      'dash-ans-wrap','option-label-fasla',
+      'log-root-index'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -15804,7 +15817,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     if(plain){
       /* ms-v136: roman label (i)/(vii) ke baad wala space
          mehfooz, jab aage math ho ya node khatam ho */
-      out=out.replace(/\((i{1,3}|iv|v|vi{1,3}|ix|x{1,3}(?:i{1,3}|iv|v|vi{1,3}|ix)?)\)\s+(?=$|[0-9(\-\u2212\\]|[a-z](?![A-Za-z]))/g,
+      out=out.replace(/\((i{1,3}|iv|v|vi{1,3}|ix|x{1,3}(?:i{1,3}|iv|v|vi{1,3}|ix)?|[a-d])\)\s+(?=$|[0-9(\-\u2212\\]|[a-z](?![A-Za-z]))/g, /* ms-v154 (d)3 chipka na ho */
         '($1)\\kern0.35em ');
       /* ms-v147: math ke baad (Proved) se pehle fasla */
       out=out.replace(/\s+\((?=[A-Za-z]{3,})/g,'\\ (');
@@ -15883,7 +15896,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       /* ms-v153: log/ln ke baad sup-index + root = root ka
          index, function ki power nahi (C9 Ex2.4 Q3v ln cube-root) */
       if(cn.nodeType===1&&cn.tagName==='SUP'&&/^[0-9]+$/.test((cn.textContent||'').trim())&&
-         /\\(log|ln)(\s|_|$)/.test(out.slice(-24))&&i+2<el.childNodes.length){
+         /\\(log|ln)\s*_\{/.test(out.slice(-90))&&i+2<el.childNodes.length){ /* ms-v154 Review2 Q8 root index */
         var rn=el.childNodes[i+1],ro=el.childNodes[i+2];
         if(rn&&rn.nodeType===3&&/^\s*[√∛]\s*$/.test(rn.nodeValue)&&
            ro&&ro.nodeType===1&&typeof ro.className==='string'&&
@@ -16204,11 +16217,12 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       if(has('ans')){
         /* v99: Urdu ya lafzon wala ans asal shakl mein,
            KaTeX tartib/space tor deta hai (Profitpercentage) */
-        if(!plain&&(/[\u0600-\u06FF]/.test(node.textContent||'')||
+        if((node.textContent||'').indexOf(' \u2014 ')>=0|| /* ms-v154 dash jawab wrap (Review2 Q1 i/ix) */
+           (!plain&&(/[\u0600-\u06FF]/.test(node.textContent||'')||
            /[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test((node.textContent||'').replace(/\bAnti\s+log\b/gi,''))|| /* ms-v153 */
            /* ms-v136: dash/+/= wala jumla bhi asal shakl
               (Irrational - rational + irrational = ...) */
-           /[A-Za-z]{3,}/.test((node.textContent||'').replace(/\b(sin|cos|tan|sec|csc|cot|log|ln|lim|max|min|det|exp|arg|gcd|lcm|units?|rad|deg|anti)\b/gi,'')))){ /* ms-v153 */
+           /[A-Za-z]{3,}/.test((node.textContent||'').replace(/\b(sin|cos|tan|sec|csc|cot|log|ln|lim|max|min|det|exp|arg|gcd|lcm|units?|rad|deg|anti)\b/gi,''))))){ /* ms-v153 ms-v154 */
           var ansClone=node.cloneNode(true);
           /* ms-v140: dohra jawab (6,225 Rs - Tax amount =
              Rs. 6,225): dash se pehle wali qeemat baad
@@ -16218,6 +16232,10 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
             var di=full.indexOf(' \u2014 ');
             if(di<0)return;
             var left=full.slice(0,di),right=full.slice(di+3);
+            /* ms-v154: dohra sirf qeemat - label=qeemat
+               par; MCQ jawab (b) qeemat - wazahat wala
+               asal jawab ghayab ho raha tha (Review2 Q1) */
+            if(!/^\s*\d/.test(left)||right.indexOf('=')<0)return;
             var nums=left.match(/\d[\d,]*\d|\d/g)||[];
             if(!nums.some(function(n){return right.indexOf(n)>=0;}))return;
             var tw2=document.createTreeWalker(ansClone,NodeFilter.SHOW_TEXT),tn2,done=false;
@@ -16243,12 +16261,43 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
           }
           /* ms-v139: mehfooz ans ke andar .m math convert
              (Q4 Urdu p=-25 aur q=18 plain/bold toota tha) */
+          /* ms-v154: lambaa = chain wala ans math
+             (Review2 Q1i 360px) = par alag tukray,
+             wrap ho sakay, scroll/patti nahi */
+          ansClone.querySelectorAll('.m').forEach(function(mm){
+            var mt=mm.textContent||'';
+            if((mt.match(/=/g)||[]).length<2||mt.length<=28||
+               mm.querySelector('.frac,table,svg'))return;
+            var parts=[[]];
+            Array.prototype.slice.call(mm.childNodes)
+            .forEach(function(cn){
+              if(cn.nodeType===3&&cn.nodeValue.indexOf('=')>=0){
+                cn.nodeValue.split('=').forEach(function(seg,si){
+                  if(si>0)parts.push([]);
+                  if(seg)parts[parts.length-1].push(
+                    document.createTextNode(seg));
+                });
+              }else parts[parts.length-1].push(cn);
+            });
+            if(parts.length<2)return;
+            var frag=document.createDocumentFragment();
+            parts.forEach(function(part,pi){
+              if(pi>0)frag.appendChild(
+                document.createTextNode(' = '));
+              var sp=document.createElement('span');
+              sp.className='m';
+              part.forEach(function(n){sp.appendChild(n);});
+              frag.appendChild(sp);
+            });
+            mm.parentNode.replaceChild(frag,mm);
+          });
           ansClone.querySelectorAll('.m').forEach(function(mm){
             if(plainEligible(mm))processPart(mm,true);
           });
           /* ms-v147: lambaa prose jawab nowrap nahi,
              wrap ho ga (Q4 EN kat-ta tha) */
-          if(((node.textContent||'').match(/[\u0600-\u06FF]{2,}/g)||[]).length<=2&&
+          if((node.textContent||'').indexOf(' \u2014 ')<0&& /* ms-v154 */
+             ((node.textContent||'').match(/[\u0600-\u06FF]{2,}/g)||[]).length<=2&&
              ((node.textContent||'').match(/[A-Za-z]{3,}/g)||[]).length<3&&
              ansClone.querySelector('.m'))
             ansClone.style.whiteSpace='nowrap';
@@ -16553,8 +16602,11 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
           /* ms-v147: label text node ke shuru mein ho
              (vii/ix ' (a) ' alag node) to split nahi
              hota, seedha br pehle lagao */
+          /* ms-v154: node mein 2+ labels hon to split
+             wala rasta (Review2 Q1 iv/v/vii/viii) */
+          var labelCount=(node.nodeValue.match(/\([a-d]\)/g)||[]).length;
           if(/^\s*\([a-d]\)/.test(node.nodeValue)&&
-             node.previousSibling){
+             node.previousSibling&&labelCount<2){
             node.parentNode.insertBefore(
               document.createElement('br'),node);
             node.nodeValue=node.nodeValue.replace(/^\s+/,'');
@@ -16567,10 +16619,13 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
           if(parts.length<2)return;
           var frag=document.createDocumentFragment();
           parts.forEach(function(p,pi){
-            if(pi>0)frag.appendChild(
-              document.createElement('br'));
+            /* ms-v154: pehla hissa bhi label ho aur
+               pehle math ho to us se pehle bhi br */
+            if(pi>0||(/^\s*\([a-d]\)/.test(p)&&
+               node.previousSibling))
+              frag.appendChild(document.createElement('br'));
             frag.appendChild(document.createTextNode(
-              pi>0?p.replace(/^\s+/,''):p));
+              /^\s*\([a-d]\)/.test(p)?p.replace(/^\s+/,''):p));
           });
           node.parentNode.replaceChild(frag,node);
         });
