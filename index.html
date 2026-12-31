@@ -1236,6 +1236,20 @@
      maujooda malikon (v181 pipeline, v182 MCQ)
      ke andar. Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v185. */
+  /* ===== ms-v187 C10 REVIEW6Q5-EX74Q8 FORMATTING
+     (schedule 2027-01-01): lambay given-chain aur
+     cosine-law step par scroll+narangi patti thi
+     (Ex7.3 Q4), Urdu jumla mathunit nowrap mein
+     band honay se 360px kata (Ex7.1 Q1). Hal
+     maujooda converter malik ke andar detwrap184/
+     mathwrap se. Nayi tah nahi, kuch remove nahi,
+     data nahi badla. Wapsi: patch v186. */
+  window.__msV187={
+    owner:'c10-review6rest-longstep-wrap-mathunit',
+    fix:['given-chain-wrap','cosine-law-wrap',
+         'urdu-mathunit-wrap'],
+    runs:0,errors:0
+  };
   window.__msV186={
     owner:'c10-ex61rest-pipe-separator-mcq-paren',
     fix:['pipe-separator-clone','sup-masawat-unwrap',
@@ -5825,7 +5839,11 @@ function ffShrink(el,box,steps){
 }
 function ffFitMathUnit(el){
  /* v90: font auto-small OFF, font normal, bari line scroll. */
- el.style.zoom='';ffReset(el);el.classList.remove('mathwrap');
+ el.style.zoom='';ffReset(el);
+ /* ms-v187 Urdu jumla mathunit wrap, kata na ho */
+ if((el.textContent||'').length>20&&/[\u0600-\u06FF]/.test(el.textContent||''))
+   el.classList.add('mathwrap');
+ else el.classList.remove('mathwrap');
 }
 /* Block frame (step/option/qpart/table cell waghera) ke andar ka
    koi hissa bahir ja raha ho to sirf us frame ka font chhota. */
@@ -17445,6 +17463,27 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       tn181d.nodeValue=tn181d.nodeValue.slice(0,m181d.index);
       step.parentNode.insertBefore(clone181d,step.nextSibling);
     });
+    /* ms-v187: lambay given-chain / cosine-law step
+       scroll+patti ki jagah wrap (Ex7.3 Q4 EN+Urdu),
+       Urdu jumla mathunit nowrap mein band tha
+       (Ex7.1 Q1 Urdu 360px kata) use mathwrap */
+    document.querySelectorAll('.solwrap .steps > .tstep').forEach(function(step){
+      if(step.dataset.v187)return;
+      step.dataset.v187='1';
+      var t187=step.textContent||'';
+      var eq187=(t187.match(/=/g)||[]).length;
+      if(t187.length>=36&&t187.indexOf('cos')>=0&&
+         t187.indexOf('\u2212 2(')>=0)
+        step.classList.add('detwrap184');
+      if(t187.length>=40&&eq187>=4&&
+         (t187.indexOf(' and ')>=0||t187.indexOf('\u0627\u0648\u0631')>=0))
+        step.classList.add('detwrap184');
+      step.querySelectorAll('.mathunit').forEach(function(mu187){
+        var mt187=mu187.textContent||'';
+        if(mt187.length>20&&/[\u0600-\u06FF]/.test(mt187))
+          mu187.classList.add('mathwrap');
+      });
+    });
     /* ms-v185: do-column pipe step alag steps,
        LCM note step wrap, Urdu note bracket simt */
     document.querySelectorAll('.solwrap .steps > .tstep').forEach(function(step){
@@ -25586,7 +25625,7 @@ body #solWrap .qpart.qpart-wrap169 .m,body .solwrap .qpart.qpart-wrap169 .m,body
 body #solWrap .tstep.detwrap184 .kx,body .solwrap .tstep.detwrap184 .kx,body #solWrap .tstep.detwrap184 .katex,body .solwrap .tstep.detwrap184 .katex,body #solWrap .tstep.detwrap184 .katex .base,body .solwrap .tstep.detwrap184 .katex .base{display:inline!important;white-space:normal!important}
 
 body #solWrap .qpart.qpart-wrap169,body .solwrap .qpart.qpart-wrap169{display:block!important;white-space:normal!important;overflow:visible!important;max-width:100%!important}
-</style>
+\nbody #solWrap .steps > .tstep.detwrap184.v87-eq .v87-rhs,body .solwrap .steps > .tstep.detwrap184.v87-eq .v87-rhs,body #solWrap .steps > .tstep.detwrap184.v87-eq .v87-lhs,body .solwrap .steps > .tstep.detwrap184.v87-eq .v87-lhs{white-space:normal!important;overflow:visible!important}body .solwrap .tstep .mathunit.mathwrap,body #solWrap .tstep .mathunit.mathwrap{white-space:normal!important;display:inline!important}\n</style>
 <script>
 window.__v124={owner:'graph-labels-full-book',graphs:0,labels:0,points:0};
 (function(){ /* v124: graph label HTML overlay, poori book */
