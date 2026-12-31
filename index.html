@@ -1333,6 +1333,7 @@
     runs:0,errors:0
   };
 window.__msV171={owner:'v94-fix',fix:['list-wrap170','parthead-rtl-gap','ans-arrow-ltr','wide-table-th'],runs:0,errors:0};
+window.__msV172={owner:'v94-fix',fix:['parthead-long-block','ans-label-gap','ans-comma-space','qbar-wide-td','double-graph-stack','ans-frac-wrap'],runs:0,errors:0};
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -17123,6 +17124,31 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       var r=tb.querySelector('tr');
       if(r&&r.children.length>=6)tb.classList.add('wide170');
     });
+    /* ms-v172: lamba jumla parthead inline-flex pill mein
+       lafz tartib bigadti thi aur faslay kha jata tha
+       (Review 12 Q5); ans mein (c)8.5 label chipka tha
+       (Review 12 Q1); ans comma ke baad v85-line chipki
+       thi (Review 12 Q12) */
+    document.querySelectorAll('.solwrap .parthead').forEach(function(p){
+      if((p.textContent||'').trim().length>38)p.classList.add('parthead-long172');
+    });
+    document.querySelectorAll('.solwrap .ans .katex .base').forEach(function(b){
+      var kids=[].slice.call(b.children);
+      for(var i=0;i+2<kids.length;i++){
+        if(kids[i].classList.contains('mopen')&&kids[i].textContent.trim()==='('&&
+           /^[a-zA-Z]$/.test(kids[i+1].textContent.trim())&&
+           kids[i+2].classList.contains('mclose')&&kids[i+3])
+          kids[i+3].classList.add('label-gap172');
+      }
+    });
+    document.querySelectorAll('.solwrap .ans').forEach(function(a){
+      if(a.querySelectorAll('.frac').length>=4)a.classList.add('ans-wrap172');
+    });
+    document.querySelectorAll('.solwrap .ans .v85-line').forEach(function(s){
+      var prev=s.previousSibling;
+      if(prev&&prev.nodeType===3&&/,\s*$/.test(prev.nodeValue)&&!/\s$/.test(prev.nodeValue))
+        prev.nodeValue+=' ';
+    });
     /* PASS 2 mixed/theory */
     document.querySelectorAll(
       '.solwrap .steps > .tstep[data-kx-done="0"],'+
@@ -21586,6 +21612,15 @@ body.ms-sheet-c10u1 .solwrap .tstep.list-wrap170 .v90-bar{display:none!important
 body.urdu.ms-sheet-c10u1 .solwrap .parthead{gap:.32em!important}
 body.ms-sheet-c10u1 .solwrap .ans.arrow170{direction:ltr!important;text-align:right!important}
 body.ms-sheet-c10u1 #solWrap table.tbl.wide170 th{font-size:12px!important;padding-inline:2px!important}
+body.ms-sheet-c10u1 .solwrap .parthead.parthead-long172{display:block!important;text-align:left!important;border-radius:12px!important;line-height:1.55!important;white-space:normal!important}
+body.ms-sheet-c10u1 .solwrap .parthead.parthead-long172[dir='rtl']{text-align:right!important;line-height:2!important}
+body.ms-sheet-c10u1 .solwrap .ans .label-gap172{margin-left:.22em!important}
+body.ms-sheet-c10u1 .solwrap .ans.ans-wrap172{display:block!important;white-space:normal!important;line-height:2.2!important;overflow:visible!important}
+body.ms-sheet-c10u1 .solwrap .tstep:has(.ans-wrap172){overflow:visible!important;white-space:normal!important}
+body.ms-sheet-c10u1 .solwrap .tstep:has(.ans-wrap172) .v90-bar{display:none!important}
+body.ms-sheet-c10u1 .solwrap .qbar table.tbl.wide170 td{font-size:12px!important;padding-inline:2px!important}
+body.ms-sheet-c10u1 #solWrap .steps > .tstep:not(.v87-eq):not(.sheet-theory):not(.en-theory):not(.ur-theory):not(.tnote):has(> .v124-gwrap ~ .v124-gwrap){display:block!important}
+body.ms-sheet-c10u1 #solWrap .steps > .tstep:has(> .v124-gwrap ~ .v124-gwrap) > .v124-gwrap{width:100%!important;max-width:340px!important;margin:4px auto!important}
 .qbar .frac{margin:0 var(--ms3-fasla-1)!important}
 /* ms-v135: (i) (2x label fasla; Urdu tnote math fasla */
 .qbar .qpart .katex .mclose+.mopen{margin-left:.35em}
