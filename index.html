@@ -1174,6 +1174,19 @@
      Hal fixUrduMath urdu-prose classify ke andar,
      nayi tah nahi, data nahi badla, kuch remove
      nahi. Wapsi: patch v137. */
+  /* ===== ms-v179 URDU ANSWER BRACKET (owner screenshots
+     2026-12-30 Ex2.3 Q4, 2026-12-31 Review3 Q2iv): prose
+     bracket math group mein join ho kar 4 bracket se bahir
+     ja raha tha, aur LTR chain mein badla hua bracket ulta
+     dikh raha tha. Hal maujooda malikon ke andar: swap guard
+     mein mathunit/mathrun/data-uq, data-uq join mein ms138br
+     rok, chain/math wrap mein bracket asal. Nayi tah nahi,
+     kuch remove nahi. Wapsi: patch v178. */
+  window.__msV179={
+    owner:'urdu-answer-bracket',
+    fix:['swap-guard-math','prose-bracket-join-rok','chain-bracket-asal','ms138br-math-na-bane'],
+    runs:0,errors:0
+  };
   window.__msV138={
     owner:'urdu-prose-brackets',
     fix:['urdu-prose-brackets-seedha'],
@@ -4843,7 +4856,7 @@ function wrapMathRuns(el){
  try{el.normalize()}catch(e){}
  for(var oi2=0;oi2<out.length;oi2++){
   var on=out[oi2];
-  if(on.nodeType==1&&!__isMathAtom(on)&&!(on.classList&&(on.classList.contains('ur-txt')||on.classList.contains('mathsep')))&&!/^(BR|HR|IMG|SVG|INPUT|SCRIPT|STYLE|BUTTON)$/.test(on.tagName))wrapMathRuns(on);
+  if(on.nodeType==1&&!__isMathAtom(on)&&!(on.classList&&(on.classList.contains('ur-txt')||on.classList.contains('mathsep')||on.classList.contains('ms138br')))&&!/^(BR|HR|IMG|SVG|INPUT|SCRIPT|STYLE|BUTTON)$/.test(on.tagName))wrapMathRuns(on);
  }
 }
 /* --urdu-prose-classify-start-- */
@@ -5491,7 +5504,7 @@ function fixUrduMath(root){
     if(__bn.__ms138br)continue;
     if(!/[()\[\]{}]/.test(__bn.nodeValue))continue;
     var __bp=__bn.parentElement;
-    if(__bp&&__bp.closest('.m,.katex,svg,table,.parthead,.ms138br,script,style'))continue;
+    if(__bp&&__bp.closest('.m,.katex,svg,table,.parthead,.ms138br,.mathunit,.mathrun,[data-uq],script,style'))continue;
     __bnodes.push(__bn);
    }
    __bnodes.forEach(function(node){
@@ -14327,6 +14340,10 @@ try{
       if(node.nodeType===3){pushText(node.nodeValue||"");return;}
       if(node.nodeType!==1)return;
       var t=node.textContent||"";
+      if(node.classList&&(node.classList.contains("ms138br")||
+         node.classList.contains("ms179br"))){
+        push("neutral",node,t);return;
+      }
       if(node.hasAttribute&&(node.hasAttribute("data-uls")||
          node.hasAttribute("data-ue"))){
         segs.push({type:"wrapped",nodes:[node],text:t});return;
@@ -14380,6 +14397,13 @@ try{
     var first=segs[from].nodes[0];
     var span=document.createElement("span");
     span.setAttribute("data-uq",kind);
+    if(kind!=="paren"){
+      for(var bi=from;bi<=to;bi++)segs[bi].nodes.forEach(function(n){
+        if(n.nodeType===1&&n.classList&&n.classList.contains("ms138br")){
+          n.textContent={"(":")",")":"(" ,"[":"]","]":"[","{":"}","}":"{"}[n.textContent]||n.textContent;
+          n.classList.remove("ms138br");n.classList.add("ms179br");
+        }});
+    }
     span.setAttribute("dir",kind==="paren"?"rtl":"ltr");
     first.parentNode.insertBefore(span,first);
     for(var i=from;i<=to;i++){
@@ -14610,11 +14634,13 @@ try{
       /* peeche wala bracket/sign bhi group mein */
       if(start>0&&segs[start-1].type==="neutral"&&
          /^\s*[(\[{\-−+]\s*$/.test(segs[start-1].text)&&
-         !segs[start-1].wrappedDone){
+         !segs[start-1].wrappedDone&&
+         !(segs[start-2]&&segs[start-2].type==="urdu")){
         start-=1;joined=true;
       }
       while(segs[end2+1]&&segs[end2+1].type==="neutral"&&
-            !/[۔؟]/.test(segs[end2+1].text)){
+            !/[۔؟]/.test(segs[end2+1].text)&&
+            !(/^\s*[()\[\]{}]\s*$/.test(segs[end2+1].text)&&segs[end2+2]&&segs[end2+2].type==="math"&&segs[end2+3]&&segs[end2+3].type==="urdu")){
         /* neutral ke baad math ho to judta hai; bracket neutral
            ke baad aik aur bracket neutral + math bhi ((−4)(9)
            wali shakl do isolate mein toot kar ulti na ho) */
@@ -14629,7 +14655,9 @@ try{
       }
       /* aakhir wala bracket bhi group mein */
       if(segs[end2+1]&&segs[end2+1].type==="neutral"&&
-         /^\s*[)\]}]\s*$/.test(segs[end2+1].text)){
+         /^\s*[)\]}]\s*$/.test(segs[end2+1].text)&&
+         !segs.slice(0,start).some(function(s){return s.type==="urdu";})&&
+         !(segs[end2+2]&&segs[end2+2].type==="math"&&segs[end2+3]&&segs[end2+3].type==="urdu")){
         end2+=1;joined=true;
       }
       if(joined){
