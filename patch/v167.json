@@ -1,0 +1,14 @@
+{
+  "format": "MSDB",
+  "formatVersion": 1,
+  "kind": "patch",
+  "classId": 0,
+  "version": 167,
+  "path": "patch/v167.bin",
+  "plainSize": 1929560,
+  "gzipSize": 629981,
+  "bandSize": 630021,
+  "plainSha256": "b72c7597e5f4d4f17a86d9bcec4403aa451ade14edcaea0fd3671847e4ed57d5",
+  "gzipSha256": "c92371ecd16935466b9b8db28e66e21478c02cd61ee8c3e503e5b5371da8035c",
+  "bandSha256": "769d701900bbc1da9a774d4e2fed4f85210929bb48e74d59720433884df66f10"
+}

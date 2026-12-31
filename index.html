@@ -831,6 +831,18 @@
       'us-theory','urdu-ans-fasla'],
     runs:0,errors:0
   };
+  /* ===== ms-v167 C9 EXERCISE 8 Q10-Q16 + 9.1 +
+     9.2 + 9.3 (hourly check 2026-12-31):
+     proof table overlap khatm, Prove that prose
+     step eq-grid mein nahi tootta, akela l ell
+     shakl mein. Nayi tah nahi, data nahi badla,
+     kuch remove nahi. Wapsi: v166. */
+  window.__msV167={
+    owner:'c9-ex8rest-ex91-ex92-ex93-hourly',
+    fix:['proof-table-auto','prove-that-guard',
+      'ell-shakl'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -15481,7 +15493,10 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
        (C9 Ex4.3 Q4/Q5/Q6, LCM pehle se seedha tha) */
     out=out.replace(/\bi\.e\.\s*/g,'\\text{i.e. }') /* ms-v160 i.e.x chipka (Ex5.1 Q2) */
            .replace(/\bHCF\b/g,'\\mathrm{HCF}')
-           .replace(/\bLCM\b/g,'\\mathrm{LCM}');
+           .replace(/\bLCM\b/g,'\\mathrm{LCM}')
+           /* ms-v167: akela l harf 1 jaisa lagta tha
+              (Ex9.2 Q2e (3/1)^2); ell shakl */
+           .replace(/\bl\b/g,'\\ell ');
     /* ms-v162: comma ke baad harf chipka na ho (cm,A C9 Ex6.1 Q6 ans);
        coordinate (2,3) digit wala waisa hi */
     out=out.replace(/,([A-Za-z])/g,', $1');
@@ -16407,6 +16422,20 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
   }
   function fix(){
     if(!window.katex)return;
+    /* ms-v167: saada .m mein akela l harf 1 jaisa
+       (Ex9.2 Q2e); ell harf, figure wali shakl.
+       KaTeX route textTex mein pehle se hai. */
+    document.querySelectorAll('.solwrap .m').forEach(
+      function(m){
+        if(m.dataset.msEll)return;
+        var tw=document.createTreeWalker(m,NodeFilter.SHOW_TEXT),tn;
+        while(tn=tw.nextNode()){
+          if(tn.parentElement.closest('svg'))continue;
+          tn.nodeValue=tn.nodeValue.replace(
+            /\bl(?=\b|\d)/g,'\u2113');
+        }
+        m.dataset.msEll='1';
+      });
     /* ms-v164: tang/lambi figure ka scale hadd mein
        (C9 Ex6.5 Q5/Q7, Ex6.6 Q1/Q4/Q5: max-width 270
        floor se scale 3-4x, label bare aur lakeer par,
@@ -21612,6 +21641,10 @@ body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!impo
     return [document.createTextNode(pre)];
   }
   function splitStep(s){
+    /* ms-v167: Prove that prose step chain split mein
+       '= bc' akeli line na bane (Ex8 Q16 i EN+Urdu) */
+    if(/^\s*Prove that\b/.test(s.textContent||'')||
+       /^\s*ثابت کریں کہ/.test(s.textContent||''))return 0;
     if(s.querySelector("table,svg,.kx,.kx-ans"))return 0;
     s.querySelectorAll(".eq-lhs").forEach(function(el){
       while(el.firstChild)el.parentNode.insertBefore(el.firstChild,el);
@@ -21867,7 +21900,10 @@ body #solWrap.solwrap{background:var(--ms3-rang-fdfdfc)!important;border-top:3px
     /* ms-v166: Answer: prose step eq-grid mein
        nahi (Review7 Q1 viii, Q10 f) */
     if(/^\s*Answer\b/.test(step.textContent||'')||
-       /^\s*درست جواب/.test(step.textContent||'')){
+       /^\s*درست جواب/.test(step.textContent||'')||
+       /* ms-v167: Prove that prose step (Ex8 Q16 i) */
+       /^\s*Prove that\b/.test(step.textContent||'')||
+       /^\s*ثابت کریں کہ/.test(step.textContent||'')){
       step.dataset.v87='1';return;}
     /* ms-v135: khaalis math line par theory/cont nishan ho
        tab bhi barabar column mein aaye (C10 Ex1.1 Q3) */
@@ -22739,7 +22775,11 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
        toot jata tha (Review7 Q1 viii, Q10 f); mixed
        wrap hi rahe, barabar column nahi */
     if(/^Answer\b/.test(lhsText)||
-       lhsText.indexOf('درست جواب')===0)return;
+       lhsText.indexOf('درست جواب')===0||
+       /* ms-v167: Prove that prose step bhi eq-grid
+          mein nahi tootta (Ex8 Q16 i) */
+       /^Prove that\b/.test(lhsText)||
+       lhsText.indexOf('ثابت کریں کہ')===0)return;
     function wrap(list){
       var span=document.createElement('span');span.className='kx';
       var k=document.createElement('span');k.className='katex';
@@ -23076,12 +23116,21 @@ body #solWrap .tstep.ms-tblstep table.tbl th{padding:var(--ms3-fasla-2) var(--ms
    fixed equal column mein header overlap hota tha;
    auto layout, column content jitna */
 body #solWrap .tstep table.tbl:has(th .m),
-.solwrap .tstep table.tbl:has(th .m){
+.solwrap .tstep table.tbl:has(th .m),
+/* ms-v167: proof table statement cell overlap
+   (Ex8 Q15 EN+Urdu); math cell wali table bhi
+   auto layout, column content jitna */
+body #solWrap .tstep table.tbl:has(td .m),
+.solwrap .tstep table.tbl:has(td .m){
   table-layout:auto!important;width:100%!important}
 body #solWrap .tstep table.tbl:has(th .m) th,
 body #solWrap .tstep table.tbl:has(th .m) td,
 .solwrap .tstep table.tbl:has(th .m) th,
-.solwrap .tstep table.tbl:has(th .m) td{
+.solwrap .tstep table.tbl:has(th .m) td,
+body #solWrap .tstep table.tbl:has(td .m) th,
+body #solWrap .tstep table.tbl:has(td .m) td,
+.solwrap .tstep table.tbl:has(td .m) th,
+.solwrap .tstep table.tbl:has(td .m) td{
   width:auto!important;min-width:0!important}
 /* ms-v166: Urdu ans mein = chipka tha (Review7 Q2/Q7) */
 body.urdu .solwrap .ans > .m{margin-right:.28em}
