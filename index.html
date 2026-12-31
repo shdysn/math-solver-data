@@ -1364,6 +1364,49 @@ window.__msV173={owner:'v94-fix',fix:['tnote-chain-reset','urdu-math-ans-ltr','q
     return false;
   }
   var queue=[],queuedSet={},flushTimer=null,deadlineTimer=null;
+  /* ms-v175 PHASE 2: tamam duties aik malik (owner queue).
+     Fast lane microtask (paint se pehle), slow lane sliced.
+     Koi duty delete nahi, tartib wohi. */
+  var owner175=window.__msV175={owner:'duty-single-owner',phase:2,
+    duties:0,fastLane:0,slowLane:0,fastRuns:0,slowRuns:0,
+    coalesced:0,deduped:0,errors:0,flushes:0};
+  var fastQueue=[],fastQueuedSet={},fastFlushQueued=false;
+  var nativeQueueMicrotask=(typeof queueMicrotask==='function')
+    ?queueMicrotask.bind(window)
+    :function(fn){Promise.resolve().then(fn);};
+  function flushFast175(){
+    fastFlushQueued=false;
+    if(!fastQueue.length)return;
+    owner175.flushes++;
+    var entries=fastQueue;fastQueue=[];fastQueuedSet={};
+    var seenCb=[];
+    entries.forEach(function(entry){
+      if(seenCb.indexOf(entry.cb)>=0){owner175.deduped++;return;}
+      seenCb.push(entry.cb);
+      var recs=entry.records;entry.records=[];
+      stats.fastRuns++;owner175.fastRuns++;
+      try{entry.cb.call(entry.observer,recs,entry.observer);}
+      catch(e){stats.errors++;owner175.errors++;}
+    });
+  }
+  function enqueueFast175(entry,recs){
+    stats.records+=recs.length;
+    if(fastQueuedSet[entry.id]){
+      stats.coalesced++;owner175.coalesced++;
+      for(var i=0;i<recs.length&&entry.records.length<2000;i++)
+        entry.records.push(recs[i]);
+      return;
+    }
+    entry.records=recs.slice();
+    fastQueuedSet[entry.id]=entry;
+    fastQueue.push(entry);
+    if(!fastFlushQueued){
+      fastFlushQueued=true;
+      nativeQueueMicrotask(flushFast175);
+    }
+  }
+  owner175.pendingFast=function(){return fastQueue.length;};
+  owner175.flushFastNow=function(){flushFast175();};
   function scheduleFlush(){
     if(flushTimer!=null)return;
     var run=function(){
@@ -1397,7 +1440,7 @@ window.__msV173={owner:'v94-fix',fix:['tnote-chain-reset','urdu-math-ans-ltr','q
       var entry=queue.shift();
       delete queuedSet[entry.id];
       var recs=entry.records;entry.records=[];
-      stats.flushed++;
+      stats.flushed++;owner175.slowRuns++;
       try{entry.cb.call(entry.observer,recs,entry.observer);}
       catch(e){stats.errors++;}
       if(now()>=budget&&queue.length)break;
@@ -1412,15 +1455,29 @@ window.__msV173={owner:'v94-fix',fix:['tnote-chain-reset','urdu-math-ans-ltr','q
     if(typeof cb!=="function")
       return new NativeMO(cb);
     stats.observers++;
-    if(isFast(cb)){
-      stats.fastObservers++;
-      return new NativeMO(function(recs,obs){
-        stats.fastRuns++;stats.records+=recs.length;
-        return cb.call(obs,recs,obs);
-      });
-    }
+    owner175.duties++;
+    var fast175=isFast(cb);
+    if(fast175){stats.fastObservers++;owner175.fastLane++;}
+    else owner175.slowLane++;
     var id=nextId++;
-    var entry={id:id,cb:cb,records:[],observer:null};
+    var entry={id:id,cb:cb,records:[],observer:null,fast:fast175};
+    if(fast175){
+      var fastObserver=new NativeMO(function(recs){
+        enqueueFast175(entry,recs);
+      });
+      entry.observer=fastObserver;
+      var origFastDisconnect=fastObserver.disconnect.bind(fastObserver);
+      fastObserver.disconnect=function(){
+        if(fastQueuedSet[id]){
+          delete fastQueuedSet[id];
+          var i=fastQueue.indexOf(entry);
+          if(i>=0)fastQueue.splice(i,1);
+          entry.records=[];
+        }
+        return origFastDisconnect();
+      };
+      return fastObserver;
+    }
     var observer=new NativeMO(function(recs){
       stats.records+=recs.length;
       if(queuedSet[id]){
