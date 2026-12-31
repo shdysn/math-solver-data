@@ -854,6 +854,19 @@
     fix:['lhs-dom-clone'],
     runs:0,errors:0
   };
+  /* ===== ms-v169 C9 REVIEW 10 + EXERCISE 11.1 +
+     11.2 + REVIEW 11 Q1-Q5 (hourly check
+     2026-12-31): parthead pill safed par safed,
+     MCQ left/right side LHS/RHS, both (a) and (b)
+     tootna, lambaa qpart katna. Nayi tah nahi,
+     data nahi badla, kuch remove nahi.
+     Wapsi: v168. */
+  window.__msV169={
+    owner:'c9-review10-ex111-ex112-review11-hourly',
+    fix:['wc-parthead-skip','lhs-qstem-guard',
+      'mcq-both-merge','qpart-wrap','parthead-steps-color','urdu-prose-eq-guard'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -7132,7 +7145,7 @@ wire();
     var all=document.body.querySelectorAll("*");
     for(var i=0;i<all.length;i++){
       var el=all[i],tag=el.tagName;
-      if(el.closest&&el.closest("[data-book],.bk-mini,[data-hb-done]")) continue;
+      if(el.closest&&el.closest("[data-book],.bk-mini,[data-hb-done],.parthead")) continue; /* ms-v169 parthead pill safed par safed tha */
       if(tag==="SCRIPT"||tag==="STYLE"||tag==="IMG"||tag==="SVG"||tag==="path") continue;
       var cs=getComputedStyle(el);
       var bg=parseRGB(cs.backgroundColor);
@@ -9038,6 +9051,11 @@ body.urdu .ex-name,body.urdu .ex-tile .t-label{font-size:var(--ms3-fs-16)!import
   }
 
   function transformNode(tn,countSkips){
+    /* ms-v169: sawal/option mein left side/right side
+       simt hai, equation ka side nahi (Review10 Q1
+       vi/vii mein LHS/RHS ban raha tha) */
+    if(tn.parentElement&&tn.parentElement.closest&&
+       tn.parentElement.closest(".qstem,.qpart"))return;
     var v=tn.nodeValue||"";
     RE.lastIndex=0;
     if(!RE.test(v))return;
@@ -16568,6 +16586,21 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
              node.parentNode.closest('.kx,.katex'))return;
           var parts=node.nodeValue.split(/(?=\s\([a-d]\))/);
           if(parts.length<2)return;
+          /* ms-v169: '(c) both (a) and (b)' aik hi option
+             hai, (a)/(b) alag line nahi (Review10 Q1 v
+             EN+Urdu) */
+          var merged169=[];
+          parts.forEach(function(p){
+            var prev=merged169[merged169.length-1];
+            if(prev!==undefined&&/^\s*\([ab]\)/.test(p)&&
+               (/(both|and|\u0627\u0648\u0631)\s*$/i.test(prev)||
+                (/^\s*\([a-d]\)\s*$/.test(prev)&&
+                 /(both|and|\u0627\u0648\u0631|\u062f\u0648\u0646\u0648\u06ba)/i.test(p))))
+              merged169[merged169.length-1]=prev+p;
+            else merged169.push(p);
+          });
+          parts=merged169;
+          if(parts.length<2)return;
           var frag=document.createDocumentFragment();
           parts.forEach(function(p,pi){
             /* ms-v154: pehla hissa bhi label ho aur
@@ -16584,6 +16617,11 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
         stats.mcqOpts=(stats.mcqOpts||0)+1;
         return;
       }
+      /* ms-v169: lambaa measurement qpart wrap ho ga,
+         katay ga nahi (Ex11.1 Q1-Q3 EN+Urdu) */
+      if(qt.length>34&&(/,|\u060c/.test(qt))&&
+         (/\band\b|\u0627\u0648\u0631/.test(qt)))
+        q.classList.add('qpart-wrap169');
       if(plainEligible(q)&&processPart(q,true)){
         stats.qconverted++;
         if(window.__v89Fit)window.__v89Fit(q);
@@ -21047,6 +21085,12 @@ body.ms-sheet-c10u1 .solwrap .qpart{display:inline-block!important;vertical-alig
   border-top:0!important;padding:var(--ms3-fasla-3) var(--ms3-fasla-16) var(--ms3-fasla-3) 0!important;max-width:100%!important;white-space:normal!important}
 body.ms-sheet-c10u1 .solwrap .qpart.v81-wide{display:block!important;padding-right:0!important}
 body.ms-sheet-c10u1 .solwrap .parthead{display:inline-flex!important}
+/* ms-v169 lambaa qpart wrap, scroll/katna nahi */
+body.ms-sheet-c10u1 .solwrap .qpart.qpart-wrap169{display:block!important;white-space:normal!important;overflow:visible!important}
+body.ms-sheet-c10u1 .solwrap .qpart.qpart-wrap169 .kx{display:inline!important;white-space:normal!important}
+body.ms-sheet-c10u1 .solwrap .qpart.qpart-wrap169 .katex{white-space:normal!important}
+body.ms-sheet-c10u1 .solwrap .qpart.qpart-wrap169 .katex .base{display:inline!important;white-space:normal!important}
+body.ms-sheet-c10u1 .solwrap .qpart.qpart-wrap169 .mathrun,body.ms-sheet-c10u1 .solwrap .qpart.qpart-wrap169 .m{display:inline!important;white-space:normal!important}
 .qbar .frac{margin:0 var(--ms3-fasla-1)!important}
 /* ms-v135: (i) (2x label fasla; Urdu tnote math fasla */
 .qbar .qpart .katex .mclose+.mopen{margin-left:.35em}
@@ -21869,7 +21913,7 @@ body #solWrap.solwrap{background:var(--ms3-rang-fdfdfc)!important;border-top:3px
   box-sizing:border-box!important;background:transparent!important;
   margin:0!important;border-radius:0!important}
 #solWrap .steps > .parthead{
-  border-bottom:1px solid var(--ms3-rang-d3d9de)!important;background:var(--ms3-rang-fdfdfc)!important;
+  border-bottom:1px solid var(--ms3-rang-d3d9de)!important;background:var(--ms3-rang-fdfdfc)!important;color:#17202a!important;/* ms-v169 safed text halke bg par tha */
   margin:0!important;padding:var(--ms3-fasla-12) var(--ms3-fasla-16) var(--ms3-fasla-6) 40px!important}
 #solWrap .steps > .sheet-theory,
 #solWrap .steps > .en-theory,
@@ -21935,6 +21979,11 @@ body #solWrap.solwrap{background:var(--ms3-rang-fdfdfc)!important;border-top:3px
     var pureMath135=step.textContent.indexOf('=')>=0&&
       !/[\u0600-\u06FF]/.test(step.textContent)&&
       !/[A-Za-z]{3,}/.test(step.textContent.replace(/\((?:i{1,3}|iv|v|vi{1,3}|ix|x{1,3})\)/g,''));
+    /* ms-v169: 4+ Urdu lafz wala step prose hai,
+       scale wala barabar eq-grid nahi banaye ga
+       (Ex11.2 Q12 Urdu) */
+    if(((step.textContent||'').match(/[\u0600-\u06FF]{2,}/g)||[]).length>=4){
+      step.dataset.v87='1';return;}
     if((isTheory(step)||step.classList.contains('sheet-split')||step.classList.contains('lhs-label-step')||step.classList.contains('expr-repeat-step')||step.classList.contains('cont')||(/^\s*[\u0600-\u06FF]/.test(step.textContent||'')&&step.querySelector('.m')))&&!pureMath135){step.dataset.v87='1';return;} /* ms-v139 chunke step barabar grid mein nahi */
     if(step.querySelector('table,svg,.figbox')){step.dataset.v87='1';return;}
     var f=findEq(step);
