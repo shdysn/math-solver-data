@@ -1332,6 +1332,7 @@
     fix:['patch-web-adapter-restore'],
     runs:0,errors:0
   };
+window.__msV171={owner:'v94-fix',fix:['list-wrap170','parthead-rtl-gap','ans-arrow-ltr','wide-table-th'],runs:0,errors:0};
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -17100,6 +17101,28 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       m.dataset.kxDone='1';
       if(plainEligible(m)&&processPart(m,true))stats.qconverted++;
     });
+    /* ms-v171: lambi comma/operator KaTeX list base par
+       wrap ho, qstem Urdu list left se na kate aur sum/
+       coordinate step scroll na kare (C9 Ex12.1 Q2-Q6,
+       Ex12.2 Q1/Q3/Q6); Urdu parthead dir=rtl + gap se
+       lafz/number chipke nahi (Ex12.1 Q1); teer wala
+       jawab LTR tartib mein (Ex12.1 Q2 Urdu); 6+ column
+       table ke header chhote, overlap nahi (Ex12.2 Q4) */
+    document.querySelectorAll('.solwrap .qstem .m,.solwrap .steps .tstep,.solwrap .ans .m').forEach(function(el){
+      var t=el.textContent||'';
+      if(t.length>28&&(((t.match(/,/g)||[]).length>=5)||((t.match(/[+\u2212-]/g)||[]).length>=6))&&el.querySelector('.katex')&&!el.querySelector('table,svg,.mat,.detmat,.frac,.sqrt'))
+        el.classList.add('list-wrap170');
+    });
+    document.querySelectorAll('.solwrap .parthead').forEach(function(p){
+      if(/[\u0600-\u06FF]/.test(p.textContent||''))p.setAttribute('dir','rtl');
+    });
+    document.querySelectorAll('.solwrap .ans').forEach(function(a){
+      if((a.textContent||'').indexOf('\u2192')>=0)a.classList.add('arrow170');
+    });
+    document.querySelectorAll('.solwrap table.tbl').forEach(function(tb){
+      var r=tb.querySelector('tr');
+      if(r&&r.children.length>=6)tb.classList.add('wide170');
+    });
     /* PASS 2 mixed/theory */
     document.querySelectorAll(
       '.solwrap .steps > .tstep[data-kx-done="0"],'+
@@ -21556,6 +21579,13 @@ body.ms-sheet-c10u1 .solwrap .qpart.qpart-wrap169 .kx{display:inline!important;w
 body.ms-sheet-c10u1 .solwrap .qpart.qpart-wrap169 .katex{white-space:normal!important}
 body.ms-sheet-c10u1 .solwrap .qpart.qpart-wrap169 .katex .base{display:inline!important;white-space:normal!important}
 body.ms-sheet-c10u1 .solwrap .qpart.qpart-wrap169 .mathrun,body.ms-sheet-c10u1 .solwrap .qpart.qpart-wrap169 .m{display:inline!important;white-space:normal!important}
+body.ms-sheet-c10u1 .solwrap .list-wrap170 .katex .base{display:inline!important;white-space:normal!important}
+body.ms-sheet-c10u1 .solwrap .list-wrap170 .kx,body.ms-sheet-c10u1 .solwrap .list-wrap170 .katex,body.ms-sheet-c10u1 .solwrap .list-wrap170 .mathrun,body.ms-sheet-c10u1 .solwrap .list-wrap170 .m{display:inline!important;white-space:normal!important}
+body.ms-sheet-c10u1 .solwrap .tstep.list-wrap170 .v87-rhs{overflow:visible!important;white-space:normal!important}
+body.ms-sheet-c10u1 .solwrap .tstep.list-wrap170 .v90-bar{display:none!important}
+body.urdu.ms-sheet-c10u1 .solwrap .parthead{gap:.32em!important}
+body.ms-sheet-c10u1 .solwrap .ans.arrow170{direction:ltr!important;text-align:right!important}
+body.ms-sheet-c10u1 #solWrap table.tbl.wide170 th{font-size:12px!important;padding-inline:2px!important}
 .qbar .frac{margin:0 var(--ms3-fasla-1)!important}
 /* ms-v135: (i) (2x label fasla; Urdu tnote math fasla */
 .qbar .qpart .katex .mclose+.mopen{margin-left:.35em}
