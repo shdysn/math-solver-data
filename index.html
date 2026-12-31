@@ -1227,6 +1227,21 @@
      Urdu note bracket simt. Hal maujooda malikon
      ke andar. Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v184. */
+  /* ===== ms-v186 C10 EX61Q3-REVIEW6Q4 FORMATTING
+     (schedule 2027-01-01): do-column pipe separator
+     clone ke shuru mein reh jata tha (Ex6.2 Q3/Q6,
+     Ex6.3 Q4 '|y+3=6'), sup mein poori masawat
+     chhoti oopar (Ex6.2 Q6), MCQ A) B) C) D)
+     options aik line chipke (Review6 Q1). Hal
+     maujooda malikon (v181 pipeline, v182 MCQ)
+     ke andar. Nayi tah nahi, kuch remove nahi,
+     data nahi badla. Wapsi: patch v185. */
+  window.__msV186={
+    owner:'c10-ex61rest-pipe-separator-mcq-paren',
+    fix:['pipe-separator-clone','sup-masawat-unwrap',
+         'mcq-a-paren-options'],
+    runs:0,errors:0
+  };
   window.__msV185={
     owner:'c10-review4rest-pipe-qpartwrap',
     fix:['pipe-do-column-alag-step','qpart-scroll-wrap',
@@ -16191,8 +16206,25 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
       if(rA181e.toString().indexOf('=')<0||rB181e.toString().indexOf('=')<0)return;
       var clone181e=step.cloneNode(false);
       clone181e.appendChild(rB181e.extractContents());
+      var extra186=null;
+      /* ms-v186 pipe separator clone se hatao, sup-masawat unwrap */
+      var wk186=document.createTreeWalker(clone181e,NodeFilter.SHOW_TEXT),fn186=wk186.nextNode();
+      if(fn186)fn186.nodeValue=fn186.nodeValue.replace(/^[\u00a0\s]*\|[\u00a0\s]*/,'');
+      clone181e.querySelectorAll('sup').forEach(function(sup186){
+        if((sup186.textContent||'').indexOf('=')>=0){
+          var rg186b=document.createRange();
+          rg186b.setStartAfter(sup186);
+          rg186b.setEnd(clone181e,clone181e.childNodes.length);
+          extra186=clone181e.cloneNode(false);
+          extra186.appendChild(rg186b.extractContents());
+          while(sup186.firstChild)sup186.parentNode.insertBefore(sup186.firstChild,sup186);
+          sup186.remove();
+        }
+      });
       tn181e.nodeValue=tn181e.nodeValue.slice(0,m181e.index);
       step.parentNode.insertBefore(clone181e,step.nextSibling);
+      if(extra186&&extra186.textContent.trim())
+        step.parentNode.insertBefore(extra186,clone181e.nextSibling); /* ms-v186 */
     });
     if(busy||!window.katex||!unconverted())return;
     busy=true;stats.runs++;
@@ -17579,8 +17611,44 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
             m182.appendChild(sup);
         }
       });
-      if(!hasMat182&&/A:\s/.test(t182)&&/B:\s/.test(t182)&&
-         /C:\s/.test(t182)&&/D:\s/.test(t182)){
+      if(!hasMat182&&((/A:\s/.test(t182)&&/B:\s/.test(t182)&&
+         /C:\s/.test(t182)&&/D:\s/.test(t182))||
+         (/A\)/.test(t182)&&/B\)/.test(t182)&&
+         /C\)/.test(t182)&&/D\)/.test(t182)))){ /* ms-v186 A) options */
+        if(/A\)/.test(t182)&&!/A:\s/.test(t182)){
+          var tw186=document.createTreeWalker(step,NodeFilter.SHOW_TEXT),
+              nodes186=[],acc186=0,tn186;
+          while(tn186=tw186.nextNode()){
+            nodes186.push({n:tn186,s:acc186,e:acc186+tn186.nodeValue.length});
+            acc186+=tn186.nodeValue.length;
+          }
+          var full186=step.textContent||'',labs186=[],re186=/[\s\u00a0]([BCD]\))/g,mm186;
+          while(mm186=re186.exec(full186))labs186.push(mm186.index+1);
+          if(labs186.length===3){
+            var anchor186=step.nextSibling,clones186=[];
+            for(var li186=2;li186>=0;li186--){
+              var pos186=labs186[li186],end186=(li186<2?labs186[li186+1]-1:acc186);
+              var sn186=null,so186=0,en186=null,eo186=0;
+              nodes186.forEach(function(o186){
+                if(pos186>=o186.s&&pos186<o186.e){sn186=o186.n;so186=pos186-o186.s;}
+                if(end186>o186.s&&end186<=o186.e){en186=o186.n;eo186=end186-o186.s;}
+              });
+              if(!sn186||!en186)continue;
+              var rg186=document.createRange();
+              rg186.setStart(sn186,so186);rg186.setEnd(en186,eo186);
+              var cl186=step.cloneNode(false);
+              cl186.appendChild(rg186.extractContents());
+              cl186.classList.add('mcq182');cl186.dataset.v182='1';
+              clones186.unshift(cl186);
+            }
+            clones186.forEach(function(cl186){
+              step.parentNode.insertBefore(cl186,anchor186);
+            });
+            step.classList.add('mcq182');
+          }
+          step.dataset.v182='1';
+          return;
+        }
         /* har option alag tstep: converter root/frac sahi
            banaye, br wala plain root-sign overlap karta tha */
         var segs182=[[]],cur182=0;
@@ -17588,8 +17656,8 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
           if(node.nodeType!==3){segs182[cur182].push(node);return;}
           var rest182=node.nodeValue;
           while(rest182.length){
-            var mm182=rest182.match(/^(.+?)(\s+)([BCD]:\s[\s\S]*)$/);
-            var mm182b=rest182.match(/^(\s*)([BCD]:\s[\s\S]*)$/);
+            var mm182=rest182.match(/^(.+?)([\s\u00a0]+)([BCD][:\)][\s\S]*)$/);
+            var mm182b=rest182.match(/^([\s\u00a0]*)([BCD][:\)][\s\S]*)$/); /* ms-v186 */
             if(mm182&&cur182<3){
               segs182[cur182].push(document.createTextNode(mm182[1]));
               cur182++;segs182[cur182]=[];
