@@ -808,6 +808,87 @@
     stats125.flushTimersNow=function(){fireCentral();};
     stats125.dirtyStamp=function(){return dirtyStamp;};
 
+    /* ---------- ms-v177 PHASE 3: ek scheduler malik ----------
+       Tamam rAF ek owner queue se guzarte hain: ek native
+       frame, callbacks tartib se, timestamp wohi, frame ke
+       andar manga gaya rAF agle frame mein (native usool).
+       scheduleFrame: paint ke baad macrotask + deadline,
+       harSawal flush ke liye, timing wohi jo pehle thi. */
+    var nRAF=window.requestAnimationFrame
+      ?window.requestAnimationFrame.bind(window):null;
+    var nCancelRAF=window.cancelAnimationFrame
+      ?window.cancelAnimationFrame.bind(window):null;
+    var owner177=window.__msV177={owner:'scheduler-single-owner',
+      phase:3,rafQueued:0,rafRuns:0,rafCancelled:0,
+      nativeFrames:0,frameSchedules:0,frameRuns:0,
+      deadlineRuns:0,errors:0};
+    var rafQueue=[],rafNextId=2000000,rafNativeId=null;
+    function rafFrame(ts){
+      rafNativeId=null;owner177.nativeFrames++;
+      var entries=rafQueue;rafQueue=[];
+      entries.forEach(function(e){
+        if(e.cancelled)return;
+        owner177.rafRuns++;
+        try{e.cb(ts);}catch(err){owner177.errors++;}
+      });
+    }
+    function virtualRAF(cb){
+      if(typeof cb!=='function')cb=function(){};
+      var entry={id:rafNextId++,cb:cb,cancelled:false};
+      rafQueue.push(entry);owner177.rafQueued++;
+      if(rafNativeId==null){
+        if(nRAF)rafNativeId=nRAF(rafFrame);
+        else rafNativeId=nSetTimeout(function(){
+          rafFrame(now125());},16);
+      }
+      return entry.id;
+    }
+    function virtualCancelRAF(id){
+      for(var i=0;i<rafQueue.length;i++){
+        if(rafQueue[i].id===id&&!rafQueue[i].cancelled){
+          rafQueue[i].cancelled=true;owner177.rafCancelled++;
+          return;
+        }
+      }
+      if(nCancelRAF)nCancelRAF(id);
+    }
+    if(nRAF){
+      window.requestAnimationFrame=virtualRAF;
+      window.cancelAnimationFrame=virtualCancelRAF;
+    }
+    owner177.pendingRaf=function(){
+      return rafQueue.filter(function(e){return !e.cancelled;}).length;
+    };
+    /* Paint ke baad wala kaam, deadline ke sath. Frame pehle
+       aaye to macrotask mein fn, deadline pehle aaye to fn
+       foran aur frame cancel — purani scheduleFlush wali
+       timing bilkul wohi. */
+    owner177.scheduleFrame=function(fn,deadlineMs){
+      owner177.frameSchedules++;
+      var done=false,runId=null;
+      var deadlineId=window.setTimeout(function(){
+        if(done)return;done=true;owner177.deadlineRuns++;
+        virtualCancelRAF(rafId);
+        if(runId!=null)window.clearTimeout(runId);
+        fn();
+      },deadlineMs);
+      var rafId=virtualRAF(function(){
+        if(done)return;
+        runId=window.setTimeout(function(){
+          if(done)return;done=true;
+          window.clearTimeout(deadlineId);
+          owner177.frameRuns++;
+          fn();
+        },0);
+      });
+      return {cancel:function(){
+        if(done)return;done=true;
+        virtualCancelRAF(rafId);
+        window.clearTimeout(deadlineId);
+        if(runId!=null)window.clearTimeout(runId);
+      }};
+    };
+
     document.addEventListener('visibilitychange',function(){
       if(document.hidden){
         if(centralTimerId!=null){
@@ -1415,6 +1496,13 @@ window.__msV173={owner:'v94-fix',fix:['tnote-chain-reset','urdu-math-ans-ltr','q
         deadlineTimer=null;}
       flushSlice();
     };
+    /* ms-v177 PHASE 3: flush schedule ek scheduler malik
+       ke paas (paint ke baad, 120ms deadline wohi).
+       Purana rasta neeche fallback hai, delete nahi. */
+    if(window.__msV177&&window.__msV177.scheduleFrame){
+      flushTimer=window.__msV177.scheduleFrame(run,120);
+      return;
+    }
     /* Paint pehle: rAF ke baad wala macrotask. rAF ruk jaye
        (background tab) to 120ms deadline lazmi flush kare. */
     if(window.requestAnimationFrame){
