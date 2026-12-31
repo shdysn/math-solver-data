@@ -24840,5 +24840,44 @@ window.__v124={owner:'graph-labels-full-book',graphs:0,labels:0,points:0};
    {childList:true,subtree:true});
  }
 })();
+
+/* ms-v174 PHASE 1: style tahaen aik markazi malik ke paas.
+   73 style blocks ke usool asal tartib mein aik central style
+   mein, purane band magar maujood, kuch hazf nahi. */
+window.__msV174={owner:'style-central',phase:1,blocks:0,active:0,
+  important:0,errors:0,done:false};
+(function(){
+  try{
+    var styles=[].slice.call(document.querySelectorAll('style'));
+    if(!styles.length||document.getElementById('ms-central-style'))
+      return;
+    var central=document.createElement('style');
+    central.id='ms-central-style';
+    central.textContent=styles.map(function(s){
+      return s.textContent;}).join('\n');
+    document.head.appendChild(central);
+    styles.forEach(function(s){
+      if(s.sheet)s.sheet.disabled=true;
+      s.setAttribute('data-ms-old-style','band');
+    });
+    window.__msV174.blocks=styles.length;
+    window.__msV174.active=[].slice.call(
+      document.querySelectorAll('style')).filter(function(s){
+        return !(s.sheet&&s.sheet.disabled);}).length;
+    window.__msV174.important=
+      (central.textContent.match(/!important/g)||[]).length;
+    window.__msV174.done=true;
+  }catch(e){
+    window.__msV174.errors++;
+    try{
+      var c=document.getElementById('ms-central-style');
+      if(c)c.remove();
+      [].slice.call(document.querySelectorAll(
+        'style[data-ms-old-style]')).forEach(function(s){
+          if(s.sheet)s.sheet.disabled=false;
+          s.removeAttribute('data-ms-old-style');});
+    }catch(x){}
+  }
+})();
 </script>
 </body></html>
