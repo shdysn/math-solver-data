@@ -809,6 +809,16 @@
     fix:['fig-scale-cap'],
     runs:0,errors:0
   };
+  /* ===== ms-v165 C9 REVIEW 6 + EXERCISE 7.1 + 7.2
+     (hourly check 2026-12-31): lambaa (a)(b)(c) label
+     ans wrap, kata/scroll nahi; (because se pehle
+     fasla. Nayi tah nahi, data nahi badla, kuch
+     remove nahi. Wapsi: patch v164. */
+  window.__msV165={
+    owner:'c9-review6-ex71-ex72-hourly',
+    fix:['ans-abcd-wrap','because-fasla'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -15473,6 +15483,9 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
        variable nahi (sqrt18 m, (2+sqrt18) m) */
     out=out.replace(/(\d|\))\s+m(?=[\s\)\]\}.,:;]|$)/g,'$1\\ \\mathrm{m}');
     if(/^\s+m\s*$/.test(out))out='\\ \\mathrm{m}';
+    /* ms-v165: .m ke aakhir mein akela ' (' agle .m ke
+       because se chipak jata tha, fasla mehfooz */
+    out=out.replace(/\s+\((?=\s*$)/,'\\ (');
     if(plain){
       /* ms-v157: roman label ke baad colon chipka, baad fasla
          (Ex3.3 Q4/Q5/Q7 (ii):3a / (i):7) */
@@ -15485,6 +15498,10 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       /* ms-v147: math ke baad (Proved) se pehle fasla;
          ms-v162: (or bhi, degree se chipka tha (570(or, C9 Ex6.1 Q1) */
       out=out.replace(/\s+\((?=(?:or|and|if)\b|[A-Za-z]{3,})/g,'\\ (');
+      /* ms-v165: (because chipka tha, digit/)/sup ke
+         baad fasla (C9 Ex7.1 Q6, Ex7.2 Q13) */
+      out=out.replace(/([0-9)\]\u00b2\u00b3}])\((?=(?:because|since)\b)/gi,
+        '$1\\ (');
       out=out.replace(/[A-Za-z]{2,}/g,function(w,off,str){
         if(off>0&&str.charAt(off-1)==='\\')return w; /* ms-v158 \in tex command hai, theory lafz in nahi (Review3 Q1i/Q2/Q8 textin) */
         var lw=w.toLowerCase();
@@ -15900,6 +15917,8 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
             ((node.textContent||'').match(/,/g)||[]).length>=3)||
            ((node.textContent||'').length>40&& /* ms-v162 lambaa label ans wrap, scroll/patti nahi (C9 Ex6.2 Q1 (i)..(x)) */
             ((node.textContent||'').match(/\((?:i{1,3}|iv|v|vi{1,3}|ix|x)\)/g)||[]).length>=4)||
+           ((node.textContent||'').length>35&& /* ms-v165 lambaa (a)(b)(c) label ans wrap (C9 Ex7.1 Q3 kata/scroll) */
+            ((node.textContent||'').match(/\([a-d]\)/g)||[]).length>=3)||
            (node.textContent||'').indexOf(' \u2014 ')>=0|| /* ms-v154 dash jawab wrap (Review2 Q1 i/ix) */
            (!plain&&(/[\u0600-\u06FF]/.test(node.textContent||'')||
            /[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test((node.textContent||'').replace(/\bAnti\s+log\b/gi,''))|| /* ms-v153 */
@@ -16122,11 +16141,14 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
           ansClone.querySelectorAll('.m').forEach(function(mm){
             /* ms-v162: lambaa label wala .m asal shakl mein
                wrap (Urdu Ex6.2 Q1 ans), KaTeX scroll nahi */
-            if(!((mm.textContent||'').length>40&&
+            if(!(((mm.textContent||'').length>40&&
                (((mm.textContent||'').match(/\((?:i{1,3}|iv|v|vi{1,3}|ix|x)\)/g)||[]).length>=4||
                 /* ms-v163: Urdu barabar-list .m bhi wrap (Ex6.3 Q1) */
                 (((mm.textContent||'').match(/=/g)||[]).length>=4&&
-                 ((mm.textContent||'').match(/,/g)||[]).length>=3)))&&
+                 ((mm.textContent||'').match(/,/g)||[]).length>=3)))||
+               /* ms-v165 (a)(b)(c) label wala .m bhi wrap */
+               ((mm.textContent||'').length>35&&
+                ((mm.textContent||'').match(/\([a-d]\)/g)||[]).length>=3))&&
                plainEligible(mm))processPart(mm,true);
           });
           /* ms-v147: lambaa prose jawab nowrap nahi,
@@ -16137,8 +16159,19 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
              (node.textContent||'').indexOf(' \u2014 ')<0&& /* ms-v154 */
              ((node.textContent||'').match(/[\u0600-\u06FF]{2,}/g)||[]).length<=2&&
              ((node.textContent||'').match(/[A-Za-z]{3,}/g)||[]).length<3&&
+             /* ms-v165 (a)(b)(c) lambaa ans nowrap nahi */
+             !((node.textContent||'').length>35&&
+               ((node.textContent||'').match(/\([a-d]\)/g)||[]).length>=3)&&
              ansClone.querySelector('.m'))
             ansClone.style.whiteSpace='nowrap';
+          /* ms-v165: (a)(b)(c) ans Urdu mein bhi LTR
+             tartib, warna tukray ultay (Ex7.1 Q3 Urdu) */
+          if((node.textContent||'').length>35&&
+             ((node.textContent||'').match(/\([a-d]\)/g)||[]).length>=3){
+            ansClone.setAttribute('dir','ltr');
+            ansClone.style.direction='ltr';
+            ansClone.style.textAlign='left';
+          }
           segs.push({type:'node',node:ansClone});
           return true;
         }
