@@ -715,6 +715,17 @@
       'multiple-divisor-text','urdu-iso'],
     runs:0,errors:0
   };
+  /* ===== ms-v156 C9 EXERCISE 3.2 (hourly check
+     2026-12-31): integer/prime/number KaTeX text,
+     lambaa operator ans wrap, checkmark fasla.
+     Nayi tah nahi, data nahi badla, kuch remove
+     nahi. Wapsi: patch v155. */
+  window.__msV156={
+    owner:'c9-ex32-hourly',
+    fix:['integer-prime-number-text',
+      'long-operator-ans-wrap','checkmark-space'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -14954,7 +14965,8 @@ html:not(.ms-kx-ready) .solwrap .steps{visibility:hidden!important}
     square:1,squaring:1,factorise:1,factorize:1,factorising:1,
     factorizing:1,find:1,solve:1,evaluate:1,note:1,observe:1,
     similarly:1,also:1,so:1,as:1,by:1,to:1,of:1,the:0,
-    multiple:1,divisor:1,is:1}; /* ms-v155 C9 Ex3.1 Q1vii/Q2 i,iv */
+    multiple:1,divisor:1,is:1,
+    integer:1,prime:1,number:1}; /* ms-v156 C9 Ex3.2 Q2/Q3 stem */
   var stats=window.__v90={runs:0,scrollLines:0,cleared:0,errors:0};
   function isTheory(s){
     return s.classList.contains('sheet-theory')||s.classList.contains('en-theory')||
@@ -15269,7 +15281,8 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
     '′':"'",'″':"''",'ℤ':'\\mathbb{Z}','ℝ':'\\mathbb{R}',
     'ℚ':'\\mathbb{Q}','ℕ':'\\mathbb{N}','ℂ':'\\mathbb{C}',
     '…':'\\dots ','∘':'\\circ ','∗':'*','∨':'\\lor ','∧':'\\land ',
-    '¬':'\\neg ','⊕':'\\oplus ','⊗':'\\otimes '};
+    '¬':'\\neg ','⊕':'\\oplus ','⊗':'\\otimes ',
+    '✓':'\\ \\checkmark '}; /* ms-v156 checkmark chipka na ho (Ex3.2 Q4-Q6) */
   var SUPU={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6',
     '⁷':'7','⁸':'8','⁹':'9','⁻':'-','ⁿ':'n'};
   var SUBU={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6',
@@ -15844,6 +15857,46 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
             });
             mm.parentNode.replaceChild(frag,mm);
           });
+          /* ms-v156: lambaa operator wala ans hissa
+             (Ex3.2 Q13a 40+65+50-20-35-27+12)
+             operator par alag .m tukray, wrap ho
+             sakay, scroll/patti/kata nahi */
+          ansClone.querySelectorAll('.m').forEach(function(mm){
+            var mt=mm.textContent||'';
+            if(mt.length<=20||
+               (mt.match(/[+\u2212-]/g)||[]).length<4||
+               mm.querySelector('.frac,table,svg,sup,sub'))return;
+            var chunks=[],cur='',depth=0,ok=true;
+            Array.prototype.slice.call(mm.childNodes)
+            .forEach(function(cn){
+              if(cn.nodeType!==3){ok=false;return;}
+              for(var ci=0;ci<cn.nodeValue.length;ci++){
+                var ch=cn.nodeValue[ci];cur+=ch;
+                if('{[('.indexOf(ch)>=0)depth++;
+                else if('}])'.indexOf(ch)>=0&&depth>0)depth--;
+                else if(depth===0&&cur.length>=10&&
+                   (ch==='+'||ch==='\u2212'||ch==='-')&&
+                   ci+1<cn.nodeValue.length){
+                  chunks.push(cur);cur='';}
+              }
+            });
+            if(!ok||chunks.length<2)return;
+            if(/[\u0600-\u06FF]/.test(ansClone.textContent||'')){
+              ansClone.setAttribute('dir','ltr');
+              ansClone.style.direction='ltr';
+              ansClone.style.textAlign='right';
+            }
+            if(cur)chunks.push(cur);
+            var frag=document.createDocumentFragment();
+            chunks.forEach(function(part,pi){
+              if(pi>0)frag.appendChild(
+                document.createTextNode(' '));
+              var sp=document.createElement('span');
+              sp.className='m';sp.textContent=part;
+              frag.appendChild(sp);
+            });
+            mm.parentNode.replaceChild(frag,mm);
+          });
           /* ms-v155: lambaa set jawab top-level comma
              par alag .m tukray, wrap ho sakay,
              scroll/patti nahi (Ex3.1 Q7ii) */
@@ -15913,6 +15966,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
           /* ms-v147: lambaa prose jawab nowrap nahi,
              wrap ho ga (Q4 EN kat-ta tha) */
           if((node.textContent||'').length<=55&& /* ms-v155 lambaa set wrap */
+             ((node.textContent||'').match(/[+\u2212-]/g)||[]).length<4&& /* ms-v156 operator ans wrap */
              (node.textContent||'').indexOf(' \u2014 ')<0&& /* ms-v154 */
              ((node.textContent||'').match(/[\u0600-\u06FF]{2,}/g)||[]).length<=2&&
              ((node.textContent||'').match(/[A-Za-z]{3,}/g)||[]).length<3&&
