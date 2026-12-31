@@ -1188,6 +1188,17 @@
      mein wrap hota tha (C11 Ex2.2 Q2 font 18/20 sabit). Ab
      chaura LHS natural width, RHS max-content, step scroll.
      Nayi tah nahi, kuch remove nahi. Wapsi: patch v179. */
+  /* ===== ms-v181 C10 REVIEW1Q10+EX2.1-2.6Q6 FORMATTING
+     (schedule 2026-12-31): Urdu figure SVG labels ultay
+     (figbox rtl), do-column masawaten chipki hui, Urdu ans
+     inequality ulti. Hal maujooda malikon ke andar
+     (central style, v87 eq-split). Nayi tah nahi, kuch
+     remove nahi, data nahi badla. Wapsi: patch v180. */
+  window.__msV181={
+    owner:'c10-ex22-figure-urdu',
+    fix:['figbox-ltr','do-column-step-alag','ans-inequality-isolate'],
+    runs:0,errors:0
+  };
   window.__msV180={
     owner:'equation-aik-line',
     fix:['v106-long-scroll','chaura-lhs-natural','v180-wide-scroll'],
@@ -15565,6 +15576,25 @@ body #solWrap .steps > .tstep.cont.lhs-label-step,body .solwrap .steps > .tstep.
   try{
    document.querySelectorAll('.solwrap,#solWrap').forEach(function(wrap){
     wrap.querySelectorAll('.steps > .tstep,.steps > .step').forEach(function(s){
+     /* ms-v181: do-column masawaten alag steps (v99 pehle) */
+     if(!s.querySelector('table,svg,.figbox,.katex')){
+      var wk181c=document.createTreeWalker(s,NodeFilter.SHOW_TEXT),tn181c=null,nn181c;
+      while(nn181c=wk181c.nextNode()){if(/\u00a0{3,}/.test(nn181c.nodeValue)){tn181c=nn181c;break;}}
+      if(tn181c){
+       var m181c=tn181c.nodeValue.match(/\u00a0{3,}/);
+       var rA181c=document.createRange();rA181c.setStart(s,0);
+       rA181c.setEnd(tn181c,m181c.index);
+       var rB181c=document.createRange();
+       rB181c.setStart(tn181c,m181c.index+m181c[0].length);
+       rB181c.setEnd(s,s.childNodes.length);
+       if(rA181c.toString().indexOf('=')>=0&&rB181c.toString().indexOf('=')>=0){
+        var clone181c=s.cloneNode(false);
+        clone181c.appendChild(rB181c.extractContents());
+        tn181c.nodeValue=tn181c.nodeValue.slice(0,m181c.index);
+        s.parentNode.insertBefore(clone181c,s.nextSibling);
+       }
+      }
+     }
      protectUrduFrac(s);
      /* ms-v131 band: eq-split malik v87/v108 hai, v99 sirf hifazat */
     });
@@ -16088,6 +16118,24 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
       '.qbar .qpart:not([data-kx-done])');
   }
   function pipeline(){
+    /* ms-v181: do-column masawaten alag steps (pipeline) */
+    document.querySelectorAll('.solwrap .steps > .tstep,.solwrap .steps > .step').forEach(function(step){
+      if(step.dataset.kxDone||step.querySelector('table,svg,.figbox,.katex'))return;
+      var wk181e=document.createTreeWalker(step,NodeFilter.SHOW_TEXT),tn181e=null,nn181e;
+      while(nn181e=wk181e.nextNode()){if(/\u00a0{3,}/.test(nn181e.nodeValue)){tn181e=nn181e;break;}}
+      if(!tn181e)return;
+      var m181e=tn181e.nodeValue.match(/\u00a0{3,}/);
+      var rA181e=document.createRange();rA181e.setStart(step,0);
+      rA181e.setEnd(tn181e,m181e.index);
+      var rB181e=document.createRange();
+      rB181e.setStart(tn181e,m181e.index+m181e[0].length);
+      rB181e.setEnd(step,step.childNodes.length);
+      if(rA181e.toString().indexOf('=')<0||rB181e.toString().indexOf('=')<0)return;
+      var clone181e=step.cloneNode(false);
+      clone181e.appendChild(rB181e.extractContents());
+      tn181e.nodeValue=tn181e.nodeValue.slice(0,m181e.index);
+      step.parentNode.insertBefore(clone181e,step.nextSibling);
+    });
     if(busy||!window.katex||!unconverted())return;
     busy=true;stats.runs++;
     try{
@@ -17121,6 +17169,26 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
      ek malik, ek tartib, purani shakl barqarar */
   function processStep(step){
     if(step.dataset.v94)return;
+    /* ms-v181: do-column masawaten alag steps (converter) */
+    if(!step.querySelector('table,svg,.figbox,.katex')){
+      var wk181=document.createTreeWalker(step,NodeFilter.SHOW_TEXT),tn181=null,nn181;
+      while(nn181=wk181.nextNode()){if(/\u00a0{3,}/.test(nn181.nodeValue)){tn181=nn181;break;}}
+      if(tn181){
+        var m181b=tn181.nodeValue.match(/\u00a0{3,}/);
+        var rA181=document.createRange();rA181.setStart(step,0);
+        rA181.setEnd(tn181,m181b.index);
+        var rB181=document.createRange();
+        rB181.setStart(tn181,m181b.index+m181b[0].length);
+        rB181.setEnd(step,step.childNodes.length);
+        if(rA181.toString().indexOf('=')>=0&&rB181.toString().indexOf('=')>=0){
+          var clone181b=step.cloneNode(false);
+          clone181b.appendChild(rB181.extractContents());
+          tn181.nodeValue=tn181.nodeValue.slice(0,m181b.index);
+          step.parentNode.insertBefore(clone181b,step.nextSibling);
+          return;
+        }
+      }
+    }
     var text=step.textContent||'';
     if(!text.trim()&&!step.querySelector('svg,table,img')){
       step.classList.add('v94-empty');
@@ -17268,6 +17336,24 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       if(capped&&svg.parentElement&&
          svg.parentElement.classList.contains('fig'))
         svg.parentElement.style.width='100%';
+    });
+    /* ms-v181: do-column masawaten alag steps (fix aaghaz) */
+    document.querySelectorAll('.solwrap .steps > .tstep,.solwrap .steps > .step').forEach(function(step){
+      if(step.dataset.kxDone||step.querySelector('table,svg,.figbox,.katex'))return;
+      var wk181d=document.createTreeWalker(step,NodeFilter.SHOW_TEXT),tn181d=null,nn181d;
+      while(nn181d=wk181d.nextNode()){if(/\u00a0{3,}/.test(nn181d.nodeValue)){tn181d=nn181d;break;}}
+      if(!tn181d)return;
+      var m181d=tn181d.nodeValue.match(/\u00a0{3,}/);
+      var rA181d=document.createRange();rA181d.setStart(step,0);
+      rA181d.setEnd(tn181d,m181d.index);
+      var rB181d=document.createRange();
+      rB181d.setStart(tn181d,m181d.index+m181d[0].length);
+      rB181d.setEnd(step,step.childNodes.length);
+      if(rA181d.toString().indexOf('=')<0||rB181d.toString().indexOf('=')<0)return;
+      var clone181d=step.cloneNode(false);
+      clone181d.appendChild(rB181d.extractContents());
+      tn181d.nodeValue=tn181d.nodeValue.slice(0,m181d.index);
+      step.parentNode.insertBefore(clone181d,step.nextSibling);
     });
     stats.runs++;
     if(window.__msV132)window.__msV132.runs++;
@@ -22817,6 +22903,26 @@ body #solWrap.solwrap{background:var(--ms3-rang-fdfdfc)!important;border-top:3px
   }
   function splitStep(step){
     if(step.dataset.v87)return;
+    /* ms-v181: do-column masawaten (4+ nbsp) alag steps */
+    if(!step.querySelector('table,svg,.figbox')){
+      var wk=document.createTreeWalker(step,NodeFilter.SHOW_TEXT),tn=null,nn;
+      while(nn=wk.nextNode()){if(/\u00a0{3,}/.test(nn.nodeValue)){tn=nn;break;}}
+      if(tn){
+        var m181=tn.nodeValue.match(/\u00a0{3,}/);
+        var rA=document.createRange();rA.setStart(step,0);
+        rA.setEnd(tn,m181.index);
+        var rB=document.createRange();
+        rB.setStart(tn,m181.index+m181[0].length);
+        rB.setEnd(step,step.childNodes.length);
+        if(rA.toString().indexOf('=')>=0&&rB.toString().indexOf('=')>=0){
+          var clone181=step.cloneNode(false);
+          clone181.appendChild(rB.extractContents());
+          tn.nodeValue=tn.nodeValue.slice(0,m181.index);
+          step.parentNode.insertBefore(clone181,step.nextSibling);
+          return;
+        }
+      }
+    }
     /* ms-v166: Answer: prose step eq-grid mein
        nahi (Review7 Q1 viii, Q10 f) */
     if(/^\s*Answer\b/.test(step.textContent||'')||
@@ -22890,8 +22996,37 @@ body #solWrap.solwrap{background:var(--ms3-rang-fdfdfc)!important;border-top:3px
       });
     });
   }
+  function fixAnsIneq181(wrap){
+    wrap.querySelectorAll('.ans,.ur-theory').forEach(function(el){
+      if(el.dataset.v181ineq)return;
+      if(!/[\u0600-\u06FF]/.test(el.textContent||''))return;
+      var wk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[],n;
+      while(n=wk.nextNode()){
+        if(n.parentElement.closest('.m,.katex,svg'))continue;
+        if(/[<>]=?\s*\d/.test(n.nodeValue))nodes.push(n);
+      }
+      if(!nodes.length)return;
+      el.dataset.v181ineq='1';
+      nodes.forEach(function(node){
+        var parts=node.nodeValue.split(/([<>]=?\s*\d+(?:\.\d+)?)/g);
+        if(parts.length<2)return;
+        var frag=document.createDocumentFragment();
+        parts.forEach(function(part,idx){
+          if(idx%2===1){
+            var sp=document.createElement('span');
+            sp.className='m';sp.setAttribute('dir','ltr');
+            sp.style.cssText='direction:ltr;unicode-bidi:isolate';
+            sp.textContent=' '+part.trim()+' ';
+            frag.appendChild(sp);
+          }else if(part){frag.appendChild(document.createTextNode(part));}
+        });
+        node.parentNode.replaceChild(frag,node);
+      });
+    });
+  }
   function run(){
     document.querySelectorAll('.solwrap,#solWrap').forEach(function(wrap){
+      fixAnsIneq181(wrap);
       wrap.style.background='#fdfdfc';
       wrap.querySelectorAll('.steps > .tstep,.steps > .step').forEach(splitStep);
       /* v108: align band, column geometry owner v108 hai */
@@ -25064,6 +25199,8 @@ body.urdu .urdu-step{line-height:2.3!important;
   padding-left:var(--ms3-fasla-2)!important}
 
 body #solWrap .steps > .tstep.v87-eq.v180-wide,body #solWrap .steps > .step.v87-eq.v180-wide{overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important;-webkit-overflow-scrolling:touch;scrollbar-width:thin}#solWrap .v87-eq.v180-wide > .v87-lhs,#solWrap .v87-eq.v180-wide > .v87-rhs{white-space:nowrap!important;flex:0 0 auto!important}
+
+body #solWrap .figbox,body .solwrap .figbox{direction:ltr!important}body #solWrap .figbox svg,body .solwrap .figbox svg{direction:ltr!important;unicode-bidi:isolate!important}
 </style>
 <script>
 window.__v124={owner:'graph-labels-full-book',graphs:0,labels:0,points:0};
