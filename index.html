@@ -772,6 +772,15 @@
     fix:['qpart-mathrun','urdu-step-mathrun','ie-space'],
     runs:0,errors:0
   };
+  /* ===== ms-v161 C9 EXERCISE 5.2 + REVIEW 5 (hourly check
+     2026-12-31): chhota Urdu mathrun tukra line wrap par
+     andar se na toote. Nayi tah nahi, data nahi badla,
+     kuch remove nahi. Wapsi: patch v160. */
+  window.__msV161={
+    owner:'c9-ex52-review5-hourly',
+    fix:['qstem-mathrun-nowrap','theory-mathrun-nowrap'],
+    runs:0,errors:0
+  };
   /* PDF prebuild: sawal khulne ke 700ms baad nahi, 3000ms
      baad — tez swipe/next par peeche PDF ka bojh nahi. */
   if(typeof window.__shareSheetDelayMs!=="number")
@@ -20075,6 +20084,8 @@ body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important
         sp.style.setProperty('direction','ltr','important');
         sp.style.setProperty('unicode-bidi','isolate','important');
         sp.style.setProperty('margin-inline','.14em');
+        if(joined.trim().length<=26)
+          sp.style.setProperty('white-space','nowrap','important'); /* ms-v161 chhota math tukra line par na toote (C9 Ex5.2 Q4/Q5 Urdu stem) */
         run.forEach(function(x){
           sp.appendChild(x.node||document.createTextNode(x.text));});
         frag.appendChild(sp);
@@ -20167,6 +20178,8 @@ body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important
           sp.className="mathrun";sp.setAttribute("dir","ltr");
           sp.style.setProperty("direction","ltr","important");
           sp.style.setProperty("unicode-bidi","isolate","important");
+          if(run.map(function(n){return n.textContent||"";}).join("").trim().length<=26)
+            sp.style.setProperty("white-space","nowrap","important"); /* ms-v161 theory math tukra na toote */
           run.forEach(function(n){sp.appendChild(n);});
           frag.appendChild(sp);
         }
