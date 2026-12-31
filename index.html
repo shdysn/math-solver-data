@@ -1182,6 +1182,17 @@
      mein mathunit/mathrun/data-uq, data-uq join mein ms138br
      rok, chain/math wrap mein bracket asal. Nayi tah nahi,
      kuch remove nahi. Wapsi: patch v178. */
+  /* ===== ms-v180 EQUATION AIK LINE (Copilot audit 2026-12-31,
+     owner usool): font barhane par v106 long mode equation ko
+     do rows mein tod deta tha aur cap se bara LHS tang column
+     mein wrap hota tha (C11 Ex2.2 Q2 font 18/20 sabit). Ab
+     chaura LHS natural width, RHS max-content, step scroll.
+     Nayi tah nahi, kuch remove nahi. Wapsi: patch v179. */
+  window.__msV180={
+    owner:'equation-aik-line',
+    fix:['v106-long-scroll','chaura-lhs-natural','v180-wide-scroll'],
+    runs:0,errors:0
+  };
   window.__msV179={
     owner:'urdu-answer-bracket',
     fix:['swap-guard-math','prose-bracket-join-rok','chain-bracket-asal','ms138br-math-na-bane'],
@@ -23457,6 +23468,7 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
       }else{
         s.classList.remove('v87-long','v96-long','v96-fit','v92-fit');
       }
+      s.classList.toggle('v180-wide',!!rec.wide);
       [['--v106col',rec.col+'px',''],['--v96col',rec.col+'px',''],
        ['grid-template-columns',rec.grid,'important'],
        ['padding-left',rec.padL,'important'],
@@ -23748,9 +23760,10 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
         colAll=Math.min(Math.ceil(colAll)+1,cap+1);
         info.forEach(function(x){
           var rec;
-          if(x.lw>x.avail*0.72){
-            rec={mode:'long',col:22,padL:'16px',padR:'12px',
-              grid:'22px minmax(0px, 1fr)'};
+          if(x.lw>x.avail*0.72&&(window.__v114&&window.__v114.fontPx>16)){
+            var colW=Math.ceil(x.lw)+1;
+            rec={mode:'normal',wide:1,col:colW,padL:'16px',padR:'12px',
+              grid:'minmax('+colW+'px,max-content) 22px max-content'};
           }else if(x.lw<=cap&&x.rhs&&
                    colAll+22+(x.rw+1)<=x.avail-8){
             rec={mode:'fit',col:colAll,padL:'16px',padR:'12px',
@@ -23759,10 +23772,17 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
             rec={mode:'normal',col:colAll,padL:'16px',padR:'12px',
               grid:colAll+'px 22px minmax(0px, 1fr)'};
           }else{
-            var colN=Math.max(2,Math.ceil(Math.min(
-              x.lw,x.avail-22-70)));
-            rec={mode:'normal',col:colN,padL:'16px',padR:'12px',
-              grid:colN+'px 22px minmax(0px, 1fr)'};
+            if(window.__v114&&window.__v114.fontPx>16){
+              var colN=Math.ceil(x.lw)+1;
+              rec={mode:'normal',wide:1,
+                col:colN,padL:'16px',padR:'12px',
+                grid:'minmax('+colN+'px,max-content) 22px max-content'};
+            }else{
+              var colN=Math.max(2,Math.ceil(Math.min(
+                x.lw,x.avail-22-70)));
+              rec={mode:'normal',col:colN,padL:'16px',padR:'12px',
+                grid:colN+'px 22px minmax(0px, 1fr)'};
+            }
           }
           recs.set(x.s,rec);
           applyRec(x.s,rec);
@@ -25042,6 +25062,8 @@ body.urdu .urdu-step{line-height:2.3!important;
   font-weight:400!important}
 .step.urdu-step.cont{padding-right:var(--ms3-fasla-12)!important;
   padding-left:var(--ms3-fasla-2)!important}
+
+body #solWrap .steps > .tstep.v87-eq.v180-wide,body #solWrap .steps > .step.v87-eq.v180-wide{overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important;-webkit-overflow-scrolling:touch;scrollbar-width:thin}#solWrap .v87-eq.v180-wide > .v87-lhs,#solWrap .v87-eq.v180-wide > .v87-rhs{white-space:nowrap!important;flex:0 0 auto!important}
 </style>
 <script>
 window.__v124={owner:'graph-labels-full-book',graphs:0,labels:0,points:0};
