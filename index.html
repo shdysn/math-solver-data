@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV203={owner:'central-converter',fix:['dup-colon-step'],runs:0,errors:0};
   window.__msV202={owner:'central-converter',fix:['prose-lhs-wrap'],runs:0,errors:0};
   window.__msV201={owner:'central-theory-words',fix:['theory-at'],runs:0,errors:0};
   window.__msV200={owner:'central-style',fix:['qstem-qpart-sup-frac-raise'],runs:0,errors:0};
@@ -17632,6 +17633,20 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       clone181d.appendChild(rB181d.extractContents());
       tn181d.nodeValue=tn181d.nodeValue.slice(0,m181d.index);
       step.parentNode.insertBefore(clone181d,step.nextSibling);
+    });
+    /* ms-v203: "= 250: 250" wala toota step (C12 Ex1.5
+       Q2/Q4) theek: "= 250:" + agla step "250 = ..." */
+    document.querySelectorAll('.solwrap .steps > .tstep').forEach(function(step){
+      if(step.dataset.kxDone||step.dataset.msV203)return;
+      var m203=(step.textContent||'').match(/^\s*=\s*([0-9][0-9,]*):\s*\1\s*$/);
+      if(!m203)return;
+      var nx203=step.nextElementSibling;
+      if(!nx203||!nx203.classList.contains('tstep'))return;
+      if(!/^\s*=/.test(nx203.textContent||''))return;
+      step.dataset.msV203='1';
+      step.textContent=' = '+m203[1]+':';
+      nx203.insertBefore(document.createTextNode(m203[1]),
+        nx203.firstChild);
     });
     /* ms-v187: lambay given-chain / cosine-law step
        scroll+patti ki jagah wrap (Ex7.3 Q4 EN+Urdu),
