@@ -1271,6 +1271,18 @@
      Cooper verified): delta setAttribute se pehle, m.x/m.y
      dono update. Nayi tah nahi, kuch remove nahi, data nahi
      badla. Wapsi: patch v190. */
+  /* ===== ms-v192 C10 EX11.1Q5-EX12.1Q3 FORMATTING
+     (schedule 2027-01-01): 6-column table lakhon walay
+     number cell se bahir/overlap + narangi patti
+     (Ex11.2 Q10, Review11 Q9); wideTables ab 6 column
+     + lamba adadi cell par bhi lff-wide lagata hai.
+     Nayi tah nahi, kuch remove nahi, data nahi badla.
+     Wapsi: patch v191. */
+  window.__msV192={
+    owner:'c10-ex111rest-wide-table-6col-longnum',
+    fix:['wide-tables-6col-long-number-lff-wide'],
+    runs:0,errors:0
+  };
   window.__msV191={
     owner:'c10-review9rest-svg-label-spread-delta',
     fix:['svg-label-spread-delta-before-setattribute'],
@@ -20093,7 +20105,7 @@ body.lff-fab-right .content{padding-right:48px!important;padding-left:var(--ms3-
 /* ---- chaudi table card ke andar fit, aakhri cell poora nazar ---- */
 table.lff-wide{table-layout:fixed;width:100%}
 table.lff-wide th,table.lff-wide td{padding:var(--ms3-fasla-3) var(--ms3-fasla-1)!important;
-  font-size:var(--ms3-fs-11-5)!important;overflow-wrap:break-word}
+  font-size:var(--ms3-fs-10-5)!important;overflow-wrap:break-word} /* ms-v192 */
 table.lff-wide .frac,table.lff-wide .lf-frac{margin:0 var(--ms3-fasla-1);font-size:92%}
 table.lff-wide .frac .num,table.lff-wide .frac .den,
 table.lff-wide .lf-frac .num,table.lff-wide .lf-frac .den{padding:0 var(--ms3-fasla-2)}
@@ -20505,7 +20517,10 @@ function wideTables(root){
     var cols=0;
     tb.querySelectorAll('tr').forEach(function(tr){
       cols=Math.max(cols,tr.children.length);});
-    if(cols>=7){tb.classList.add('lff-wide');stats.wideTables++;}
+    var longNum=false;
+    if(cols==6){tb.querySelectorAll('td,th').forEach(function(c){
+      if(/^[\d,]{9,}$/.test(c.textContent.replace(/\s+/g,'')))longNum=true;});}
+    if(cols>=7||longNum){tb.classList.add('lff-wide');stats.wideTables++;} /* ms-v192 */
   });
 }
 /* ---- floating gutter + clearance ---- */
