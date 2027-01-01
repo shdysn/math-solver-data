@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV197={owner:'c11-ex62-q14-fracpow-wrap',fix:['qstem-fracpow-nowrap-unit','fracpow-raise-same-line-guard'],runs:0,errors:0};
   window.__msV196={owner:'owner-namoona3-classic-page-c11-ex15rest',fix:['classic-page-white-no-step-lines','classic-header-class-mathematics-exercise'],runs:0,errors:0};
   window.__msV195={owner:'owner-ans-colon-box-c11-ex13rest',fix:['ans-box-vertical-align-middle','ans-after-label-colon-gap'],runs:0,errors:0};
   window.__msV194={owner:'c10-review12rest-c11-ex11-13',fix:['chain-split-and-or-implies-since-guard'],runs:0,errors:0};
@@ -11392,6 +11393,31 @@ function normalize(){
         s.style.setProperty("line-height","1","important");
       s.dataset.msFps="1";
     });
+    /* ms-v197: qstem/qtext mein (frac)^sup aik unit, line
+       toote to poori unit agli line par, sup akela nahi */
+    list.forEach(function(f){
+      if(!f.closest(".qstem,.qtext"))return;
+      if(f.parentElement&&f.parentElement.classList.contains("ms197-unit"))return;
+      var prev=f.previousSibling,next=f.nextSibling;
+      if(!prev||prev.nodeType!==3||!/\(\s*$/.test(prev.textContent))return;
+      if(!next||next.nodeType!==3||!/^\s*\)/.test(next.textContent))return;
+      var sup=next.nextSibling;
+      if(!sup||sup.tagName!=="SUP")return;
+      var unit=document.createElement("span");
+      unit.className="ms197-unit";
+      unit.style.whiteSpace="nowrap";
+      var parent=f.parentNode;
+      parent.insertBefore(unit,f);
+      /* '(' wala hissa text se alag karke unit mein */
+      var open=prev.textContent.match(/\(\s*$/)[0];
+      prev.textContent=prev.textContent.slice(0,prev.textContent.length-open.length);
+      unit.appendChild(document.createTextNode(open));
+      unit.appendChild(f);
+      var close=next.textContent.match(/^\s*\)/)[0];
+      next.textContent=next.textContent.slice(close.length);
+      unit.appendChild(document.createTextNode(close));
+      unit.appendChild(sup);
+    });
     /* bracket/fraction ke foran baad wali power oonchi karo:
        top = peechay wali fraction ka top */
     sups.forEach(function(s){
@@ -11413,6 +11439,14 @@ function normalize(){
       s.style.setProperty("position","relative","important");
       s.style.setProperty("top","0px","important");
       var diff=s.getBoundingClientRect().top-prevFrac.getBoundingClientRect().top;
+      /* ms-v197 same-line guard: sup agli line par ho to
+         raise na karo, warna power pichli line par chali
+         jati hai (C11 Ex6.2 Q14 stem) */
+      if(diff>prevFrac.getBoundingClientRect().height*0.75){
+        s.style.removeProperty("top");
+        delete s.dataset.msFpsRaised;
+        return;
+      }
       if(diff>1){
         s.style.setProperty("top",(-diff)+"px","important");
         s.dataset.msFpsRaised=Math.round(diff);
