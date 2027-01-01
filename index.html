@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV205={owner:'central-converter',fix:['by-product','colon-chipka','wrt-prose'],runs:0,errors:0};
   window.__msV204={owner:'central-converter',fix:['db-unit','wm-rs-fasla','func-lead-fasla'],runs:0,errors:0};
   window.__msV203={owner:'central-converter',fix:['dup-colon-step'],runs:0,errors:0};
   window.__msV202={owner:'central-converter',fix:['prose-lhs-wrap'],runs:0,errors:0};
@@ -16625,6 +16626,13 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
         var trail137=/[.,:;!?\])}]/.test(str.charAt(off+w.length))?'':'\\ '; /* ms-v147 (Proved) band bracket se pehle fasla nahi */
         if(lw==='or'||lw==='and'||lw==='if')
           return '\\ \\text{'+w+'}'+trail137;
+        /* ms-v205: by = b*y product hai jab pehle digit/operator/bracket
+           ho, ya baad operator ho, ya text node operator ke baad by par
+           khatam ho (C12 Ex2.1 Q15); Divide by 2 theory waisa hi */
+        if(lw==='by'&&(/[0-9(+\-=<>]\s*$/.test(str.slice(0,off))||
+           /^\s*[+\-=<>\])]/.test(str.slice(off+w.length))||
+           (/^\s*$/.test(str.slice(off+w.length))&&/[+\-=<>]/.test(str.slice(0,off)))))
+          return w;
         if(window.__v90TheoryWords&&window.__v90TheoryWords[lw]){
           /* ms-v136: source mein lafz se pehle space tha to
              aage bhi fasla (b then, (i) from) */
@@ -16633,6 +16641,8 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
         }
         return w;
       });
+      /* ms-v205: aakhir wala colon chipka (Divide by 2:, C12 Ex2.1 Q15) */
+      out=out.replace(/\s*:(?=\s*$)/,'\\text{:}');
       return out;
     }
     out=out.replace(/(?<![A-Za-z\\])[A-Za-z]+(?:-[A-Za-z]+)*/g,function(w,off,str){
@@ -16646,6 +16656,11 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       if(lw==='anti')return '\\text{Anti} ';
       /* ms-v162: do-harf theory lafz bhi text shakl, chipka italic nahi
          (Area of sector, C9 Ex6.1 Q8 fraction) */
+      /* ms-v205: by product, mixed route bhi (C12 Ex2.1 Q15) */
+      if(lw==='by'&&(/[0-9(+\-=<>]\s*$/.test(str.slice(0,off))||
+         /^\s*[+\-=<>\])]/.test(str.slice(off+w.length))||
+         (/^\s*$/.test(str.slice(off+w.length))&&/[+\-=<>]/.test(str.slice(0,off)))))
+        return w;
       if(lw==='of'||lw==='in'||lw==='to'||lw==='by'||lw==='is'||
          lw==='as'||lw==='at'||lw==='or'||lw==='and'||lw==='if')
         return lead140+'\\text{'+w+'}'+(trail140||'\\ ');
@@ -16661,6 +16676,8 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       }
       return w;
     });
+    /* ms-v205: aakhir wala colon chipka, mixed route bhi */
+    out=out.replace(/\s*:(?=\s*$)/,'\\text{:}');
     return out;
   }
   function kidsTex(el,depth,plain){
@@ -16941,6 +16958,14 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       if('()[]{}|'.indexOf(t)>=0)return 'math';
       return 'punct';
     });
+    /* ms-v205: w.r.t. aik lafz hai, w/r/t alag math harf nahi
+       (C12 Ex2.1 Q15, Ex2.3 Q1/Q2) */
+    for(var wi=0;wi+5<toks.length;wi++){
+      if(/^w$/i.test(toks[wi])&&toks[wi+1]==='.'&&/^r$/i.test(toks[wi+2])&&
+         toks[wi+3]==='.'&&/^t$/i.test(toks[wi+4])&&toks[wi+5]==='.'){
+        for(var wj=0;wj<6;wj++)types[wi+wj]='prose';
+      }
+    }
     for(var i=0;i<toks.length;i++){
       if(types[i]!=='punct')continue;
       var before=null,after=null;
@@ -17377,7 +17402,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
         /* ms-v139: nuqta/colon math se chipka rahe, fasla nahi */
         if(/^\s*[.,:;!?\u06D4\u060C]/.test(s.text))
           sp.style.setProperty('margin-inline-start','0','important');
-        sp.textContent=s.text.replace(/([A-Za-z\u0600-\u06FF])\u00d7([A-Za-z\u0600-\u06FF])/g,'$1 \u00d7 $2'); /* ms-v140 base x height */
+        sp.textContent=s.text.replace(/^\s+([.,:;!?])/,'$1').replace(/([A-Za-z\u0600-\u06FF])\u00d7([A-Za-z\u0600-\u06FF])/g,'$1 \u00d7 $2'); /* ms-v140 base x height; ms-v205 colon se pehle fasla nahi (C12 Ex2.1 Q15/Q16, Ex2.2 Q2) */
         frag.appendChild(sp);
       }else if(s.type==='node'){
         frag.appendChild(s.node);
