@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV202={owner:'central-converter',fix:['prose-lhs-wrap'],runs:0,errors:0};
   window.__msV201={owner:'central-theory-words',fix:['theory-at'],runs:0,errors:0};
   window.__msV200={owner:'central-style',fix:['qstem-qpart-sup-frac-raise'],runs:0,errors:0};
   window.__msV199={owner:'central-style',fix:['qstem-cases-brace'],runs:0,errors:0};
@@ -17647,6 +17648,9 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       if(t187.length>=40&&eq187>=4&&
          (t187.indexOf(' and ')>=0||t187.indexOf('\u0627\u0648\u0631')>=0))
         step.classList.add('detwrap184');
+      if(t187.length>=50&&eq187>=1&&
+         t187.indexOf(' which gives ')>=0)
+        step.classList.add('detwrap184'); /* ms-v202 C12 Ex1.2 Q6 lambi nathr LHS kata */
       step.querySelectorAll('.mathunit').forEach(function(mu187){
         var mt187=mu187.textContent||'';
         if(mt187.length>20&&/[\u0600-\u06FF]/.test(mt187))
@@ -25878,7 +25882,7 @@ body #solWrap .qpart.matlist182,body .solwrap .qpart.matlist182{white-space:norm
 body #solWrap .tstep.mcq182,body .solwrap .tstep.mcq182{display:block!important}
 
 body #solWrap .qpart.mcq184,body .solwrap .qpart.mcq184,body #solWrap .qopts.mcq184,body .solwrap .qopts.mcq184{white-space:normal!important;overflow:visible!important;line-height:1.9!important}
-body #solWrap .tstep.detwrap184,body .solwrap .tstep.detwrap184{display:block!important;white-space:normal!important;overflow:visible!important}
+body #solWrap .tstep.detwrap184,body .solwrap .tstep.detwrap184,body #solWrap .steps > .tstep.detwrap184.v87-eq,body .solwrap .steps > .tstep.detwrap184.v87-eq{display:block!important;white-space:normal!important;overflow:visible!important}
 body #solWrap .qpart.qpart-wrap169 .m,body .solwrap .qpart.qpart-wrap169 .m,body #solWrap .qpart.qpart-wrap169 .mathrun,body .solwrap .qpart.qpart-wrap169 .mathrun,body #solWrap .qpart.qpart-wrap169 .kx,body .solwrap .qpart.qpart-wrap169 .kx,body #solWrap .qpart.qpart-wrap169 .katex,body .solwrap .qpart.qpart-wrap169 .katex,body #solWrap .qpart.qpart-wrap169 .katex .base,body .solwrap .qpart.qpart-wrap169 .katex .base{display:inline!important;white-space:normal!important}
 body #solWrap .tstep.detwrap184 .kx,body .solwrap .tstep.detwrap184 .kx,body #solWrap .tstep.detwrap184 .katex,body .solwrap .tstep.detwrap184 .katex,body #solWrap .tstep.detwrap184 .katex .base,body .solwrap .tstep.detwrap184 .katex .base{display:inline!important;white-space:normal!important}
 
