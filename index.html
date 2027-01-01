@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV194={owner:'c10-review12rest-c11-ex11-13',fix:['chain-split-and-or-implies-since-guard'],runs:0,errors:0};
   window.__msV193={
     owner:'owner-faults-0719-0748-c10-ex121rest',
     fix:['urdu-theory-no-chain-split','matrix-frac-row-spacing',
@@ -15805,6 +15806,7 @@ body.urdu .ans .frac>.den{display:block;padding:0 .25em;line-height:1.25}
  window.__v100=stats;
  function splitCont(step){
   if(step.dataset.v100)return;
+  if(/\b(and|or|since|because)\b/i.test(step.textContent||'')||/[\u21d2\u2235\u2234]/.test(step.textContent||''))return; /* ms-v194 */
   if(step.querySelector('.ans,table,svg,.figbox,.katex,.kx'))return; /* ms-v184 */
   var eqs=[],depth100=0; /* ms-v158 qausain ke andar wala = split nahi (Review3 Q9 idempotent) */
   var walker=document.createTreeWalker(step,NodeFilter.SHOW_TEXT);
@@ -21861,6 +21863,7 @@ body.ms-sheet-c10u1 .solwrap .xycol{display:block!important;width:100%!important
     if(/\bA:\s/.test(_txt)&&/\b[B-D]:\s/.test(_txt))return 0;
     if(/[\u0600-\u06FF]/.test(_txt))return 0; /* ms-v193 Urdu theory jumla split nahi, =I akela nahi */
     if(/^\s*(Since|Hence|Therefore|Thus)\b/.test(_txt))return 0; /* ms-v193 EN theory bhi */
+    if(/\b(and|or|since|because)\b/i.test(_txt)||/[\u21d2\u2235\u2234]/.test(_txt))return 0; /* ms-v194 and/or/=>/since wala step chain nahi, ghalat LHS nahi */
     if(((_txt.match(/[A-Za-z]{3,}/g)||[]).length)>=3)return 0;
     var segments=[[]],seen=0;
     nodes.forEach(function(n){
@@ -23122,11 +23125,12 @@ body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!impo
     function at(pos,kind){var m=map[pos];return m?{node:m.node,idx:m.idx,kind:kind}:null;}
     var ri=flat.indexOf("\u2235");
     if(ri>0)return at(ri,"reason");
+    if(/\b(since|because)\b/i.test(flat))return null; /* ms-v194 since wala jumla split nahi */
     var opt=null,optRe=/\s+([B-D]):\s+/g,optM;
     while((optM=optRe.exec(flat))){if(optM.index>0&&/(^|\s)[A-C]:\s/.test(flat.slice(0,optM.index))){opt=optM;break;}}
     if(opt&&(flat.match(/\b[A-D]:\s/g)||[]).length>=2)return at(opt.index+1,"option");
     var om=flat.match(/\s+(or|\u06CC\u0627)\s+/);
-    if(!om){var am=flat.match(/\s+(?:اور|and)\s+/);if(am&&flat.slice(0,am.index).indexOf("=")>-1&&/^\s*[A-Za-z0-9\u0600-\u06FF][A-Za-z0-9_\'\u0001+\-−.]*\s*=/.test(flat.slice(am.index+am[0].length)))om=am; /* ms-v183 digit/operator LHS (6b+18=3, y+6=4) */} /* ms-v153 and/aur assignment, subscript LHS bhi (C9 Ex2.4 Q6/Q8) */
+    if(!om){var am=flat.match(/\s+(?:اور|and)\s+/);if(am&&flat.slice(0,am.index).indexOf("=")>-1&&/^\s*[A-Za-z0-9\u0600-\u06FF][A-Za-z0-9_\'\u0001+\-−.]*(\([^)]*\))?\s*=/.test(flat.slice(am.index+am[0].length)) /* ms-v194 n(A) LHS */)om=am; /* ms-v183 digit/operator LHS (6b+18=3, y+6=4) */} /* ms-v153 and/aur assignment, subscript LHS bhi (C9 Ex2.4 Q6/Q8) */
     if(om&&om.index>0)return at(om.index+om[0].length,"or");
     var seenEq=0,seenComma=false,depth=0;
     for(var j=0;j<flat.length;j++){
@@ -23146,6 +23150,7 @@ body.ms-sheet-c10u1 .solwrap .tstep.v85-wrapok .mathunit{white-space:normal!impo
              par, "= -1/2" akeli line na bane (Ex3.1 Q2ii) */
           var imp=flat.indexOf("\u21d2",flat.indexOf("=")+1);
           if(imp>0&&imp<j)return at(imp,"chain");
+          if(/\b(and|or)\b/.test(flat.slice(flat.indexOf("=")+1,j)))return null; /* ms-v194 */
           if(seenComma)return null;
           if(/[\u0600-\u06FF]/.test(flat.slice(flat.indexOf("=")+1,j)))return null;
           return at(j,"chain");
