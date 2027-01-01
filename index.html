@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV196={owner:'owner-namoona3-classic-page-c11-ex15rest',fix:['classic-page-white-no-step-lines','classic-header-class-mathematics-exercise'],runs:0,errors:0};
   window.__msV195={owner:'owner-ans-colon-box-c11-ex13rest',fix:['ans-box-vertical-align-middle','ans-after-label-colon-gap'],runs:0,errors:0};
   window.__msV194={owner:'c10-review12rest-c11-ex11-13',fix:['chain-split-and-or-implies-since-guard'],runs:0,errors:0};
   window.__msV193={
@@ -15792,7 +15793,7 @@ body #solWrap .steps > .tstep.cont.lhs-label-step,body .solwrap .steps > .tstep.
 <!-- ms-v100-box-steps-root: boxes Urdu space, cont chain split, root aik lakeer (owner 2026-12-22 17:00/17:02) -->
 <style id="ms-v100-css">
 body.urdu .ans [data-uq="math"],body.urdu .tstep [data-uq="math"]{margin:0 .22em}
-body.urdu .ans{direction:rtl;text-align:right;line-height:2}/* ms-v195 ans box label ke barabar, colon jagah par */body .solwrap .tstep .m:has(> .ans),body .solwrap .tstep .ans{vertical-align:middle!important}body:not(.urdu) .solwrap .tstep .ans.ans-after195{margin-left:.65em!important}
+body.urdu .ans{direction:rtl;text-align:right;line-height:2}/* ms-v195 ans box label ke barabar, colon jagah par */body .solwrap .tstep .m:has(> .ans),body .solwrap .tstep .ans{vertical-align:middle!important}body:not(.urdu) .solwrap .tstep .ans.ans-after195{margin-left:.65em!important}/* ms-v196 Namoona 3 classic page: saada safed safha, steps ke darmiyan lakeerein khatm, jawab box waisa hi */body:not(.dark) .solcard,body:not(.dark) #solWrap.solwrap{background:#fff!important;border:0!important;box-shadow:none!important;border-radius:0!important}body:not(.dark) #solWrap .qbar{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}body #solWrap .steps::before{content:none!important;background:transparent!important}body #solWrap .steps > .tstep,body #solWrap .steps > .step,body #solWrap .tstep,body #solWrap .step{border:0!important;box-shadow:none!important}body:not(.dark) #solWrap .steps > .tstep,body:not(.dark) #solWrap .steps > .step{background:transparent!important}body:not(.dark) #solWrap .tstep.lit,body:not(.dark) #solWrap .step.lit{background:var(--mint)!important}body #solWrap .parthead,body.ms-sheet-c10u1 #solWrap .parthead{border:0!important;box-shadow:none!important}body #solWrap::before,body .solcard #solWrap::before{content:none!important;background:transparent!important}body:not(.dark) #solWrap .parthead{background:transparent!important;color:inherit!important}body #solWrap .qpart{border:0!important}body #solWrap hr{border:0!important;background:transparent!important}.qsp-doc .ms196-head{display:none!important}#solWrap > .ms196-head{text-align:center;font-weight:700;font-size:15px;letter-spacing:.08em;line-height:1.6;font-family:Georgia,'Times New Roman',serif;border-bottom:2.5px solid currentColor;padding:2px 4px 8px;margin:0 0 12px}body.urdu #solWrap > .ms196-head{font-size:17px;letter-spacing:0;line-height:2;font-family:'Mehr Nastaliq Web',serif}@media (max-width:380px){#solWrap > .ms196-head{font-size:13px;letter-spacing:.04em}body.urdu #solWrap > .ms196-head{font-size:16px}}
 body.urdu .ans .frac{display:inline-flex!important;flex-direction:column;text-align:center;vertical-align:middle;margin:0 .18em}
 body.urdu .ans .frac>.num{display:block;border-bottom:1.5px solid currentColor;padding:0 .25em;line-height:1.25}
 body.urdu .ans .frac>.den{display:block;padding:0 .25em;line-height:1.25}
@@ -17489,6 +17490,52 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     else window.__v89Fit(step);
   }
   function fix(){
+    /* ms-v196 Namoona 3 sar-khi: Class | MATHEMATICS |
+       Exercise, har sawal safhay ke oopar. Pehchan
+       window.CLS + strip label se; sig badle tabhi
+       text badalta hai (mutation loop nahi). */
+    try{
+      var wrap196=document.getElementById('solWrap');
+      if(wrap196&&wrap196.querySelector('.steps,.qbar')){
+        var ur196=document.body.classList.contains('urdu');
+        var labEl196=document.querySelector('#qStrip .qstrip-lab');
+        var whereEl196=document.querySelector('.msstrip-thin .where');
+        var lab196=labEl196?labEl196.textContent.replace(/\s+/g,' ').trim():'';
+        var where196=whereEl196?whereEl196.textContent.replace(/\s+/g,' ').trim():'';
+        var cls196=String(window.CLS||'').trim();
+        var ex196='',m196=(lab196+' '+where196).match(/(\d+(?:\.\d+)+)/);
+        var rev196=(lab196+' '+where196).match(/(?:review|\u062C\u0627\u0626\u0632\u06C1)[^0-9]*(\d+)/i);
+        if(rev196){
+          ex196=ur196?('\u0645\u0634\u0642 \u062C\u0627\u0626\u0632\u06C1 '+rev196[1]):('REVIEW EXERCISE '+rev196[1]);
+        }else if(/example|\u0645\u062B\u0627\u0644/i.test(lab196+' '+where196)){
+          var qm196=(where196.match(/(\d+)\s*$/)||[])[1]||'';
+          ex196=(ur196?'\u0645\u062B\u0627\u0644 ':'EXAMPLE ')+qm196;
+          ex196=ex196.trim();
+        }else if(m196){
+          ex196=ur196?('\u0645\u0634\u0642 '+m196[1]):('EXERCISE '+m196[1]);
+        }else if(lab196){
+          ex196=ur196?lab196:lab196.toUpperCase();
+        }
+        var parts196=[];
+        if(cls196)parts196.push(ur196?('\u062C\u0645\u0627\u0639\u062A '+cls196):('CLASS '+cls196));
+        parts196.push(ur196?'\u0631\u06CC\u0627\u0636\u06CC':'MATHEMATICS');
+        if(ex196)parts196.push(ex196);
+        var txt196=parts196.join(' | ');
+        var head196=wrap196.querySelector(':scope > .ms196-head');
+        if(!head196){
+          head196=document.createElement('div');
+          head196.className='ms196-head';
+          head196.setAttribute('aria-hidden','true');
+          wrap196.insertBefore(head196,wrap196.firstChild);
+        }
+        if(head196.dataset.sig196!==txt196){
+          head196.dataset.sig196=txt196;
+          head196.textContent=txt196;
+        }
+        var dir196=ur196?'rtl':'ltr';
+        if(head196.dir!==dir196)head196.dir=dir196;
+      }
+    }catch(e196){}
     if(!window.katex)return;
     /* ms-v167: saada .m mein akela l harf 1 jaisa
        (Ex9.2 Q2e); ell harf, figure wali shakl.
