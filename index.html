@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV206={owner:'central-converter',fix:['on-theory','hence-parens','long-theory-wrap'],runs:0,errors:0};
   window.__msV205={owner:'central-converter',fix:['by-product','colon-chipka','wrt-prose'],runs:0,errors:0};
   window.__msV204={owner:'central-converter',fix:['db-unit','wm-rs-fasla','func-lead-fasla'],runs:0,errors:0};
   window.__msV203={owner:'central-converter',fix:['dup-colon-step'],runs:0,errors:0};
@@ -16139,7 +16140,7 @@ html:not(.ms-kx-ready) .solwrap .steps{visibility:hidden!important}
     integer:1,prime:1,number:1,
     hcf:1,lcm:1,other:1,polynomial:1,polynomials:1,root:1, /* ms-v159 Ex4.3/4.4 */
     product:1,quotient:1,remainder:1,
-    in:1,at:1}; /* ms-v157 in; ms-v201 at (C11 Ex13.1/13.3 At x/t) */
+    in:1,at:1,on:1}; /* ms-v157 in; ms-v201 at; ms-v206 on (C12 Ex2.4 Q3/Q4 x on [0,2pi]) */
   var stats=window.__v90={runs:0,scrollLines:0,cleared:0,errors:0};
   function isTheory(s){
     return s.classList.contains('sheet-theory')||s.classList.contains('en-theory')||
@@ -16519,6 +16520,11 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
   }
   function plainEligible(el){
     if(!el)return false;
+    /* ms-v206: lambi theory jumla+inequality plain aik-line KaTeX
+       mein kat jata tha, mixed route wrap kare ga (C12 Ex2.4 Q4) */
+    var _t206=el.textContent||'';
+    if(_t206.length>=40&&/\b(thus|hence|therefore)\b/i.test(_t206)&&
+       /\bfor\b/i.test(_t206)&&/[<>]/.test(_t206))return false;
     if(el.querySelector('svg,.figbox,.fig,img,iframe,video,'+
        'audio,canvas,input,select,textarea,button'))return false;
     var tbls=el.querySelectorAll('table');
@@ -16662,7 +16668,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
          (/^\s*$/.test(str.slice(off+w.length))&&/[+\-=<>]/.test(str.slice(0,off)))))
         return w;
       if(lw==='of'||lw==='in'||lw==='to'||lw==='by'||lw==='is'||
-         lw==='as'||lw==='at'||lw==='or'||lw==='and'||lw==='if')
+         lw==='as'||lw==='at'||lw==='or'||lw==='and'||lw==='if'||lw==='on') /* ms-v206 on */
         return lead140+'\\text{'+w+'}'+(trail140||'\\ ');
       if(UNITS[lw]||lw==='year'||lw==='years')
         /* ms-v150: source space wala unit chipka na ho */
@@ -20134,7 +20140,7 @@ function domFixes(root){
     if(/Hence proved/i.test(a.textContent)){
       a.childNodes.forEach(function(nd){
         if(nd.nodeType===3&&/Hence proved/i.test(nd.nodeValue)){
-          var txt=nd.nodeValue.replace(/Hence proved\.?/i,'').trim();
+          var txt=nd.nodeValue.replace(/\(\s*Hence proved\.?\s*\)/i,'').replace(/Hence proved\.?/i,'').trim(); /* ms-v206 khaali () nahi */
           nd.nodeValue=txt;
           var d=document.createElement('div');d.className='lf-hence';
           d.textContent='Hence proved.';
