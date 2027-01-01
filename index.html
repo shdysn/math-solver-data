@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV195={owner:'owner-ans-colon-box-c11-ex13rest',fix:['ans-box-vertical-align-middle','ans-after-label-colon-gap'],runs:0,errors:0};
   window.__msV194={owner:'c10-review12rest-c11-ex11-13',fix:['chain-split-and-or-implies-since-guard'],runs:0,errors:0};
   window.__msV193={
     owner:'owner-faults-0719-0748-c10-ex121rest',
@@ -15791,7 +15792,7 @@ body #solWrap .steps > .tstep.cont.lhs-label-step,body .solwrap .steps > .tstep.
 <!-- ms-v100-box-steps-root: boxes Urdu space, cont chain split, root aik lakeer (owner 2026-12-22 17:00/17:02) -->
 <style id="ms-v100-css">
 body.urdu .ans [data-uq="math"],body.urdu .tstep [data-uq="math"]{margin:0 .22em}
-body.urdu .ans{direction:rtl;text-align:right;line-height:2}
+body.urdu .ans{direction:rtl;text-align:right;line-height:2}/* ms-v195 ans box label ke barabar, colon jagah par */body .solwrap .tstep .m:has(> .ans),body .solwrap .tstep .ans{vertical-align:middle!important}body:not(.urdu) .solwrap .tstep .ans.ans-after195{margin-left:.65em!important}
 body.urdu .ans .frac{display:inline-flex!important;flex-direction:column;text-align:center;vertical-align:middle;margin:0 .18em}
 body.urdu .ans .frac>.num{display:block;border-bottom:1.5px solid currentColor;padding:0 .25em;line-height:1.25}
 body.urdu .ans .frac>.den{display:block;padding:0 .25em;line-height:1.25}
@@ -18076,6 +18077,14 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     document.querySelectorAll('.solwrap .ans').forEach(function(a){
       if(!/[\u0600-\u06FF]/.test(a.textContent||''))
         a.classList.add('ans-ltr173');
+      /* ms-v195 label ke baad wala ans (colon fasla) */
+      var host195=a.closest?a.closest('.m'):null;
+      var prev195=host195||a;
+      prev195=prev195.previousSibling;
+      while(prev195){
+        if((prev195.textContent||'').trim()){a.classList.add('ans-after195');break;}
+        prev195=prev195.previousSibling;
+      }
     });
     /* PASS 2 mixed/theory */
     document.querySelectorAll(
