@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV198={owner:'v94-fix',fix:['list-wrap170-lhs-wrap'],runs:0,errors:0};
   window.__msV197={owner:'c11-ex62-q14-fracpow-wrap',fix:['qstem-fracpow-nowrap-unit','fracpow-raise-same-line-guard'],runs:0,errors:0};
   window.__msV196={owner:'owner-namoona3-classic-page-c11-ex15rest',fix:['classic-page-white-no-step-lines','classic-header-class-mathematics-exercise'],runs:0,errors:0};
   window.__msV195={owner:'owner-ans-colon-box-c11-ex13rest',fix:['ans-box-vertical-align-middle','ans-after-label-colon-gap'],runs:0,errors:0};
@@ -22634,6 +22635,8 @@ body.ms-sheet-c10u1 .solwrap .qpart.qpart-wrap169 .mathrun,body.ms-sheet-c10u1 .
 body.ms-sheet-c10u1 .solwrap .list-wrap170 .katex .base{display:inline!important;white-space:normal!important}
 body.ms-sheet-c10u1 .solwrap .list-wrap170 .kx,body.ms-sheet-c10u1 .solwrap .list-wrap170 .katex,body.ms-sheet-c10u1 .solwrap .list-wrap170 .mathrun,body.ms-sheet-c10u1 .solwrap .list-wrap170 .m{display:inline!important;white-space:normal!important}
 body.ms-sheet-c10u1 .solwrap .tstep.list-wrap170 .v87-rhs{overflow:visible!important;white-space:normal!important}
+/* ms-v198: list-wrap LHS bhi wrap ho, katay nahi (C11 Ex6.9 Q12/Q14/Q16) */
+body.ms-sheet-c10u1 #solWrap .steps > .tstep.list-wrap170.v94-mixed .v87-lhs,body.ms-sheet-c10u1 .solwrap .steps > .tstep.list-wrap170.v94-mixed .v87-lhs{white-space:normal!important;text-align:left!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important}
 body.ms-sheet-c10u1 .solwrap .tstep.list-wrap170 .v90-bar{display:none!important}
 body.urdu.ms-sheet-c10u1 .solwrap .parthead{gap:.32em!important}
 body.ms-sheet-c10u1 .solwrap .ans.arrow170{direction:ltr!important;text-align:right!important}
