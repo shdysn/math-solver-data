@@ -1265,6 +1265,17 @@
      sheet-theory-ur + ms-seedh-rtl (bina sheet-theory)
      step block wrap. Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v189. */
+  /* ===== ms-v191 C10 REVIEW9Q6-EX11.1Q4 FORMATTING
+     (schedule 2027-01-01): batch audit saaf (bars/cut 0);
+     queued SVG label-spread delta fix (Copilot v189 point 1,
+     Cooper verified): delta setAttribute se pehle, m.x/m.y
+     dono update. Nayi tah nahi, kuch remove nahi, data nahi
+     badla. Wapsi: patch v190. */
+  window.__msV191={
+    owner:'c10-review9rest-svg-label-spread-delta',
+    fix:['svg-label-spread-delta-before-setattribute'],
+    runs:0,errors:0
+  };
   window.__msV190={
     owner:'c10-review8rest-urdu-seedh-rtl-block-wrap',
     fix:['urdu-seedh-rtl-theory-block-wrap'],
@@ -25511,8 +25522,10 @@ window.__v123={owner:'ashkal-length',labels:0,graphs:0,opts:0,merged:0,spread:0}
        ny=Math.min(ny,vb[1]+vb[3]-2);
        nx=Math.max(vb[0]+4,Math.min(nx,vb[0]+vb[2]-4));
       }
+      var ox0=parseFloat(m.t.getAttribute('x')||'0');
+      var oy0=parseFloat(m.t.getAttribute('y')||'0');
       m.t.setAttribute('x',nx);m.t.setAttribute('y',ny);
-      m.x+=nx-parseFloat(m.t.getAttribute('x')||'0');
+      m.x+=nx-ox0;m.y+=ny-oy0; /* ms-v191 */
       moved++;window.__v123.spread++;
      }
     }
