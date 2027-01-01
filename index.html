@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV204={owner:'central-converter',fix:['db-unit','wm-rs-fasla','func-lead-fasla'],runs:0,errors:0};
   window.__msV203={owner:'central-converter',fix:['dup-colon-step'],runs:0,errors:0};
   window.__msV202={owner:'central-converter',fix:['prose-lhs-wrap'],runs:0,errors:0};
   window.__msV201={owner:'central-theory-words',fix:['theory-at'],runs:0,errors:0};
@@ -16458,7 +16459,7 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
   var FUNCS={sin:1,cos:1,tan:1,sec:1,csc:1,cot:1,log:1,ln:1,lim:1,max:1,
     min:1,det:1,exp:1,arg:1,gcd:1,lcm:1,arcsin:1,arccos:1,arctan:1,
     sinh:1,cosh:1,tanh:1,cosec:1};
-  var UNITS={cm:1,mm:1,km:1,ms:1,kg:1,mg:1,ml:1,rad:1,deg:1,unit:1,units:1, /* ms-v150 ms-1 unit */
+  var UNITS={cm:1,mm:1,km:1,ms:1,kg:1,mg:1,ml:1,rad:1,deg:1,unit:1,units:1,db:1, /* ms-v204 dB unit (C12 Ex1.5 Q5) */ /* ms-v150 ms-1 unit */
     rs:1,hour:1,hours:1,hr:1,hrs:1,min:1,mins:1,sec:1,secs:1,
     glasses:1,litre:1,litres:1,meter:1,metre:1,meters:1,metres:1,
     rupees:1,students:1,anti:1};
@@ -16500,7 +16501,7 @@ html.ms-v91-safe .qbar .qpart:not([data-kx-done]){visibility:visible!important}
     cosec:1, /* ms-v163 cosec30 ans plain chipka tha (C9 Ex6.4 Q1x) */
     max:1,min:1,det:1,exp:1,arg:1,gcd:1,lcm:1,arcsin:1,arccos:1,
     arctan:1,sinh:1,cosh:1,tanh:1};
-  var UNITS89={cm:1,mm:1,km:1,ms:1,kg:1,mg:1,ml:1,rad:1,deg:1,units:1, /* ms-v150 */
+  var UNITS89={cm:1,mm:1,km:1,ms:1,kg:1,mg:1,ml:1,rad:1,deg:1,units:1,db:1, /* ms-v204 */ /* ms-v150 */
     unit:1,rs:1,anti:1}; /* ms-v153 Anti log jawab KaTeX (C9 Ex2.4 Q5/Q8) */
   function pureText89(t){
     if(/[\u0600-\u06FF]/.test(t))return false;
@@ -16583,6 +16584,9 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     /* ms-v162: comma ke baad harf chipka na ho (cm,A C9 Ex6.1 Q6 ans);
        coordinate (2,3) digit wala waisa hi */
     out=out.replace(/,([A-Za-z])/g,', $1');
+    /* ms-v204: W/m unit aur Rs. adad fasla (C12 Ex1.5 Q6/Q9/Q11) */
+    out=out.replace(/\bW\/m(?=[\s^.,:;)\]}]|$)/g,'\\ \\mathrm{W/m}');
+    out=out.replace(/\bRs\.\s*(?=\d)/g,'Rs.\\ ');
     /* ms-v153: akela harf + function chipka na ho (tlog, C9 Ex2.4 Q7) */
     out=out.replace(/(^|[^A-Za-z\\])([A-Za-z])(log|ln|sin|cos|tan)(?=[^A-Za-z]|$)/g,'$1$2 $3');
     /* ms-v140: hazaar wala comma chipka (9,60,000),
@@ -16615,7 +16619,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       out=out.replace(/[A-Za-z]{2,}/g,function(w,off,str){
         if(off>0&&str.charAt(off-1)==='\\')return w; /* ms-v158 \in tex command hai, theory lafz in nahi (Review3 Q1i/Q2/Q8 textin) */
         var lw=w.toLowerCase();
-        if(FUNCS89[lw])return '\\'+lw+' ';
+        if(FUNCS89[lw])return (/[A-Za-z0-9}]/.test(str.charAt(off-1))?'\\ ':'')+'\\'+lw+' '; /* ms-v204 t ln / t sin fasla */
         if(UNITS89[lw]||lw==='year'||lw==='years')return '\\ \\mathrm{'+w+'}'; /* ms-v140 1 year */
         /* ms-v139: lafz ke baad ,.:; ho to fasla nahi (First ,) */
         var trail137=/[.,:;!?\])}]/.test(str.charAt(off+w.length))?'':'\\ '; /* ms-v147 (Proved) band bracket se pehle fasla nahi */
@@ -16638,7 +16642,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       var trail140=(/\s/.test(str.charAt(off+w.length))||str.slice(off+w.length,off+w.length+6)==='\\times'||/[+\-=<>]/.test(str.charAt(off+w.length)))?'\\ ':'';
       var lead140=(str.slice(Math.max(0,off-7),off)==='\\times '||/[0-9)]\s*$/.test(str.slice(0,off))||/[+\-=<>]\s*$/.test(str.slice(0,off)))?'\\ ':''; /* ms-v147 Amount+P1 fasla */
       /* ms-v163: cosec waisa hi, csc nahi (C9 Ex6.3 Q1/Q4/Q9) */
-      if(FUNCS[lw])return '\\'+lw+' ';
+      if(FUNCS[lw])return (/[A-Za-z0-9}]/.test(str.charAt(off-1))?'\\ ':'')+'\\'+lw+' '; /* ms-v204 */
       if(lw==='anti')return '\\text{Anti} ';
       /* ms-v162: do-harf theory lafz bhi text shakl, chipka italic nahi
          (Area of sector, C9 Ex6.1 Q8 fraction) */
