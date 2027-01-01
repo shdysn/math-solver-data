@@ -1244,6 +1244,21 @@
      maujooda converter malik ke andar detwrap184/
      mathwrap se. Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v186. */
+  /* ===== ms-v188 C10 EX74Q9-REVIEW8Q5 FORMATTING
+     (schedule 2027-01-01): stem parts/options qpart
+     chipke (Review7 Q1, Review8 Q1), Urdu MCQ label
+     "(b) 2" par options inline (Review7 Q1 (x) Urdu),
+     sheet-theory-ur scrollDuty theory list se bahir
+     honay par Urdu ans step scroll+patti (Review8 Q5
+     Urdu). Hal maujooda malikon ke andar. Nayi tah
+     nahi, kuch remove nahi, data nahi badla.
+     Wapsi: patch v187. */
+  window.__msV188={
+    owner:'c10-ex74rest-stem-qpart-mcq-label-theory-ur',
+    fix:['stem-qpart-block','urdu-mcq-label-digit',
+         'sheet-theory-ur-scroll-duty'],
+    runs:0,errors:0
+  };
   window.__msV187={
     owner:'c10-review6rest-longstep-wrap-mathunit',
     fix:['given-chain-wrap','cosine-law-wrap',
@@ -17484,6 +17499,22 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
           mu187.classList.add('mathwrap');
       });
     });
+    /* ms-v188: stem ke parts/options qpart chipke
+       thay (Review7 Q1 (iii)(iv) aik line, Review8 Q1
+       (A) radius ke sath (ii)); 4+ label walay qpart
+       hon to sab qpart block, har part alag line */
+    document.querySelectorAll('.solwrap .qbar').forEach(function(qb188){
+      if(qb188.dataset.v188)return;
+      var qps188=[].slice.call(qb188.querySelectorAll(':scope > .qpart'));
+      var lab188=qps188.filter(function(q){
+        return /^\s*(?:\d+\s*)?\((?:i{1,3}|iv|v|vi{1,3}|ix|x|[A-Da-d])\)/
+          .test(q.textContent||'');
+      }).length;
+      if(lab188>=4){
+        qb188.dataset.v188='1';
+        qps188.forEach(function(q){q.classList.add('v81-wide');});
+      }
+    });
     /* ms-v185: do-column pipe step alag steps,
        LCM note step wrap, Urdu note bracket simt */
     document.querySelectorAll('.solwrap .steps > .tstep').forEach(function(step){
@@ -17610,7 +17641,8 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       step.dataset.v183='1';
       /* Urdu theory: label .m span mein */
       step.querySelectorAll('.m').forEach(function(m){
-        if(/^\([bcd]\)$/.test((m.textContent||'').trim())&&
+        if(/^\([bcd]\)(\s*\d+)?$/.test((m.textContent||'').trim())&& /* ms-v188 label+digit */
+
            m.previousSibling)
           m.parentNode.insertBefore(document.createElement('br'),m);
       });
@@ -24124,6 +24156,7 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
         add(step.querySelector(':scope > .v87-rhs'));
       }else if(!step.classList.contains('v94-theory')&&
                !step.classList.contains('sheet-theory')&&
+               !step.classList.contains('sheet-theory-ur')&& /* ms-v188 */
                !step.classList.contains('en-theory')&&
                !step.classList.contains('ur-theory')&&
                !step.classList.contains('tnote')){
@@ -24146,6 +24179,7 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
            purani scroll class bhi hat jaye gi. */
         var proseAns=step.classList.contains('v94-theory')||
           step.classList.contains('sheet-theory')||
+          step.classList.contains('sheet-theory-ur')|| /* ms-v188 */
           step.classList.contains('en-theory')||
           step.classList.contains('ur-theory')||
           ((a.textContent||'').match(
@@ -25625,7 +25659,7 @@ body #solWrap .qpart.qpart-wrap169 .m,body .solwrap .qpart.qpart-wrap169 .m,body
 body #solWrap .tstep.detwrap184 .kx,body .solwrap .tstep.detwrap184 .kx,body #solWrap .tstep.detwrap184 .katex,body .solwrap .tstep.detwrap184 .katex,body #solWrap .tstep.detwrap184 .katex .base,body .solwrap .tstep.detwrap184 .katex .base{display:inline!important;white-space:normal!important}
 
 body #solWrap .qpart.qpart-wrap169,body .solwrap .qpart.qpart-wrap169{display:block!important;white-space:normal!important;overflow:visible!important;max-width:100%!important}
-\nbody #solWrap .steps > .tstep.detwrap184.v87-eq .v87-rhs,body .solwrap .steps > .tstep.detwrap184.v87-eq .v87-rhs,body #solWrap .steps > .tstep.detwrap184.v87-eq .v87-lhs,body .solwrap .steps > .tstep.detwrap184.v87-eq .v87-lhs{white-space:normal!important;overflow:visible!important}body .solwrap .tstep .mathunit.mathwrap,body #solWrap .tstep .mathunit.mathwrap{white-space:normal!important;display:inline!important}\n</style>
+\nbody #solWrap .steps > .tstep.detwrap184.v87-eq .v87-rhs,body .solwrap .steps > .tstep.detwrap184.v87-eq .v87-rhs,body #solWrap .steps > .tstep.detwrap184.v87-eq .v87-lhs,body .solwrap .steps > .tstep.detwrap184.v87-eq .v87-lhs{white-space:normal!important;overflow:visible!important}body .solwrap .tstep .mathunit.mathwrap,body #solWrap .tstep .mathunit.mathwrap{white-space:normal!important;display:inline!important}\n\nbody .solwrap .tstep.sheet-theory-ur .ans,body #solWrap .tstep.sheet-theory-ur .ans{width:max-content!important;max-width:100%!important;white-space:normal!important}\n</style>
 <script>
 window.__v124={owner:'graph-labels-full-book',graphs:0,labels:0,points:0};
 (function(){ /* v124: graph label HTML overlay, poori book */
