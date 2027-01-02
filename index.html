@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV218={owner:'eq-column',fix:['theory-comma-period-space'],runs:0,errors:0};
   window.__msV217={owner:'eq-column',fix:['it-be-theory-lafz'],runs:0,errors:0};
   window.__msV216={owner:'eq-column',fix:['det-table-block','func-case'],runs:0,errors:0};
   window.__msV215={owner:'eq-column',fix:['ordinal-durust-jora','sup-adad-unicode-merge'],runs:0,errors:0};
@@ -16674,6 +16675,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
         }
         return w;
       });
+      out=out.replace(/\\text\{([A-Za-z][A-Za-z-]*)\}([,.])\s+(?=[0-9A-Za-z(])/g,'\\text{$1$2}\\ '); /* ms-v218 */
       /* ms-v205: aakhir wala colon chipka (Divide by 2:, C12 Ex2.1 Q15) */
       out=out.replace(/\s*:(?=\s*$)/,'\\text{:}');
       return out;
@@ -16715,6 +16717,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       }
       return w;
     });
+    out=out.replace(/\\text\{([A-Za-z][A-Za-z-]*)\}([,.])\s+(?=[0-9A-Za-z(])/g,'\\text{$1$2}\\ '); /* ms-v218 */
     /* ms-v205: aakhir wala colon chipka, mixed route bhi */
     out=out.replace(/\s*:(?=\s*$)/,'\\text{:}');
     return out;
