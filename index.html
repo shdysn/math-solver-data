@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV209={owner:'eq-column',fix:['ln-rhs-wrap'],runs:0,errors:0};
   window.__msV208={owner:'eq-column',fix:['chaura-lhs-long-mode'],runs:0,errors:0};
   window.__msV207={owner:'central-converter',fix:['dm-unit','frac-m-unit','condition-paren-fasla'],runs:0,errors:0};
   window.__msV206={owner:'central-converter',fix:['on-theory','hence-parens','long-theory-wrap'],runs:0,errors:0};
@@ -24681,6 +24682,19 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
                   el.classList.add('v90-scroll');
               });
               stats.long++;
+            }
+          }
+          /* ms-v209: mamooli lambi ln wali RHS wrap ho,
+             scroll+patti nahi (C12 Ex3.3 Q13, rhs 390
+             > column 330, aakhri hissa chhupa tha) */
+          if(rec.mode==='normal'&&x.rhs&&
+             x.rw>x.avail-12&&x.rw<=(x.avail-12)*1.35&&
+             x.rhs.textContent.indexOf('ln')>=0&&
+             (x.rhs.textContent.indexOf('+')>=0||
+              x.rhs.textContent.indexOf('\u2212')>=0)){
+            if(!x.s.classList.contains('detwrap184')){
+              x.s.classList.add('detwrap184');
+              stats.v209wrap=(stats.v209wrap||0)+1;
             }
           }
         });
