@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV219={owner:'eq-column',fix:['dangling-lhs','unit-ms'],runs:0,errors:0};
   window.__msV218={owner:'eq-column',fix:['theory-comma-period-space'],runs:0,errors:0};
   window.__msV217={owner:'eq-column',fix:['it-be-theory-lafz'],runs:0,errors:0};
   window.__msV216={owner:'eq-column',fix:['det-table-block','func-case'],runs:0,errors:0};
@@ -16627,6 +16628,16 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
        digit ke baad nahi aata), shart qausain fasla
        (8 (y>0), C12 Ex2.7 Q8) */
     out=out.replace(/(\d)\s*dm(?=[\s\)\]\}.,:;^]|$)/g,'$1\\ \\mathrm{dm}');
+    /* ms-v219: node ke shuru mein akela m/s unit hai
+       (sqrt5 m, 10^-23 s, 10/3 s C12 Ex6.6 Q4/Q7,
+       Ex7 Q5); decimal ke baad chipka s/m (8.33s);
+       m/s unit seedha (1.6m/s Ex7 Q3, 12 m/s Ex7 Q4) */
+    out=out.replace(/^(\s+)([ms])(?=[\s.,:;\\]|$)/,
+      '\\ \\mathrm{$2}');
+    out=out.replace(/(\d+\.\d+)([ms])(?=[\s.,:;]|$)/g,
+      '$1\\ \\mathrm{$2}');
+    out=out.replace(/(\d(?:\.\d+)?)\s*m\/s(?=[\s.,:;^]|$)/g,
+      '$1\\ \\mathrm{m/s}');
     out=out.replace(/(\d)\s+\((?=[A-Za-z]\s*[<>])/g,'$1\\ (');
     out=out.replace(/(\d|\))\s+m(?=[\s\)\]\}.,:;]|$)/g,'$1\\ \\mathrm{m}');
     out=out.replace(/\}\s*m(?=[\s\)\]\}.,:;]|$)/g,'}\\ \\mathrm{m}');
@@ -17931,6 +17942,24 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       if(step.dataset.v184d)return;
       step.dataset.v184d='1';
       var t184=step.textContent||'';
+      /* ms-v219: latka hua akela harf LHS agle cont
+         step ke shuru mein (C12 Ex6.6 Q4 "b = 40. c"
+         + "= sqrt(a2-b2)"; c chipka/ghayab lagta tha) */
+      var nx219=step.nextElementSibling;
+      var m219=t184.trim().match(/\.\s([A-Za-z])$/);
+      if(m219&&nx219&&/^\s*=/.test(nx219.textContent||'')&&
+         !nx219.dataset.v219){
+        nx219.dataset.v219='1';
+        var tw219=document.createTreeWalker(step,NodeFilter.SHOW_TEXT),
+            last219=null,tn219;
+        while(tn219=tw219.nextNode())
+          if(tn219.nodeValue.trim())last219=tn219;
+        if(last219)
+          last219.nodeValue=last219.nodeValue.replace(/\s*[A-Za-z]\s*$/,'');
+        nx219.insertBefore(document.createTextNode(m219[1]+' '),
+          nx219.firstChild);
+        t184=step.textContent||'';
+      }
       /* ms-v216: inline determinant table + text wali
          step flex mein tang column ban jati thi
          (C12 Ex5.1 Q10/Q11); block wrap karo */
