@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV220={owner:'eq-column',fix:['unit-s-frac-ms','trapezium-wrap'],runs:0,errors:0};
   window.__msV219={owner:'eq-column',fix:['dangling-lhs','unit-ms'],runs:0,errors:0};
   window.__msV218={owner:'eq-column',fix:['theory-comma-period-space'],runs:0,errors:0};
   window.__msV217={owner:'eq-column',fix:['it-be-theory-lafz'],runs:0,errors:0};
@@ -16638,6 +16639,16 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       '$1\\ \\mathrm{$2}');
     out=out.replace(/(\d(?:\.\d+)?)\s*m\/s(?=[\s.,:;^]|$)/g,
       '$1\\ \\mathrm{m/s}');
+    /* ms-v220: kasar ke baad m/s chipka (25/3 m/s,
+       5/3 m/s2 C12 Ex7 Q8); adad ke baad akela s
+       unit hai, seedha faslay ke sath (t = 10 s,
+       2.04 s, 4.08 s Ex7 Q6/Q10) */
+    out=out.replace(/\}\s*m\/s(?=[\s.,:;^]|$)/g,
+      '}\\ \\mathrm{m/s}');
+    out=out.replace(/^(\s+)m\/s(?=[\s.,:;^]|$)/,
+      '\\ \\mathrm{m/s}');
+    out=out.replace(/(\d)\s+s(?=[\s.,:;]|$)/g,
+      '$1\\ \\mathrm{s}');
     out=out.replace(/(\d)\s+\((?=[A-Za-z]\s*[<>])/g,'$1\\ (');
     out=out.replace(/(\d|\))\s+m(?=[\s\)\]\}.,:;]|$)/g,'$1\\ \\mathrm{m}');
     out=out.replace(/\}\s*m(?=[\s\)\]\}.,:;]|$)/g,'}\\ \\mathrm{m}');
@@ -24557,6 +24568,25 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
         if(!step.classList.contains('detwrap184')){
           step.classList.add('detwrap184');
           stats.v210wrap=(stats.v210wrap||0)+1;
+        }
+      }
+      /* ms-v220: Trapezium wali lambi integral line
+         wrap ho, scroll+patti nahi (C12 Ex8.3 Q1/Q2
+         EN 360 + Urdu 390/360 par narangi patti thi) */
+      if(!step.classList.contains('v87-eq')&&
+         !step.querySelector('table,.figbox,.ans')&&
+         step.querySelector(':scope > .kx')&&
+         overflowing(step)&&
+         step.scrollWidth<=step.clientWidth*1.4){
+        var t220=step.textContent||'';
+        if(t220.indexOf('\u222b')>=0&&
+           t220.indexOf('\u22ef')>=0&&
+           t220.indexOf('f(x')>=0&&
+           t220.indexOf('+')>=0){
+          if(!step.classList.contains('detwrap184')){
+            step.classList.add('detwrap184');
+            stats.v220wrap=(stats.v220wrap||0)+1;
+          }
         }
       }
       /* ms-v211: mamooli lambi integral chain wali
