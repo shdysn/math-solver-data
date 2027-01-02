@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV208={owner:'eq-column',fix:['chaura-lhs-long-mode'],runs:0,errors:0};
   window.__msV207={owner:'central-converter',fix:['dm-unit','frac-m-unit','condition-paren-fasla'],runs:0,errors:0};
   window.__msV206={owner:'central-converter',fix:['on-theory','hence-parens','long-theory-wrap'],runs:0,errors:0};
   window.__msV205={owner:'central-converter',fix:['by-product','colon-chipka','wrt-prose'],runs:0,errors:0};
@@ -24652,6 +24653,12 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
               rec={mode:'normal',wide:1,
                 col:colN,padL:'16px',padR:'12px',
                 grid:'minmax('+colN+'px,max-content) 22px max-content'};
+            }else if(x.lw>x.avail-22-70){
+              /* ms-v208: LHS eq-grid col se chaura hai to
+                 long mode, warna nowrap LHS kat jata tha
+                 (C12 Ex3.1 Q4 ix, lhs 359 > col 242) */
+              rec={mode:'long',col:colAll,padL:'16px',padR:'12px',
+                grid:'22px minmax(0px, 1fr)'};
             }else{
               var colN=Math.max(2,Math.ceil(Math.min(
                 x.lw,x.avail-22-70)));
@@ -24681,10 +24688,15 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
       scrollDuty();
     }catch(e){stats.errors++;stats.error=String(e&&e.message||e);}
   }
+  var timer2=null;
   function schedule(ms){
     if(timer)return; /* lagatar mutations timer reset na karen,
        warna decide kabhi chalta hi nahi */
-    timer=setTimeout(function(){timer=null;decide();},
+    timer=setTimeout(function(){timer=null;decide();
+      /* ms-v208: conversion ke baad aik recheck, chaura LHS
+         fit/normal mein kata na rahe (C12 Ex3.1 Q4 ix) */
+      if(!timer2)timer2=setTimeout(function(){
+        timer2=null;decide();},900);},
       ms==null?250:ms);
   }
   window.__v106Run=decide;window.__v108Run=decide;
