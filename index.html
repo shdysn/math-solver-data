@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV221={owner:'eq-column',fix:['sentence-period-space','wide-5col-decimal'],runs:0,errors:0};
   window.__msV220={owner:'eq-column',fix:['unit-s-frac-ms','trapezium-wrap'],runs:0,errors:0};
   window.__msV219={owner:'eq-column',fix:['dangling-lhs','unit-ms'],runs:0,errors:0};
   window.__msV218={owner:'eq-column',fix:['theory-comma-period-space'],runs:0,errors:0};
@@ -16612,6 +16613,10 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     /* ms-v162: comma ke baad harf chipka na ho (cm,A C9 Ex6.1 Q6 ans);
        coordinate (2,3) digit wala waisa hi */
     out=out.replace(/,([A-Za-z])/g,', $1');
+    /* ms-v221: adad ke baad jumla nuqta, phir harf:
+       fasla mehfooz, plain route par bhi (0. f'(x)
+       C12 Ex8.4 Q6) */
+    out=out.replace(/([0-9]\.)\s+(?=[A-Za-z])/g,'$1\\ ');
     out=out.replace(/,(?=\u222b)/g,', '); /* ms-v211 Thus,integral chipka */
     /* ms-v204: W/m unit aur Rs. adad fasla (C12 Ex1.5 Q6/Q9/Q11) */
     out=out.replace(/\bW\/m(?=[\s^.,:;)\]}]|$)/g,'\\ \\mathrm{W/m}');
@@ -16707,7 +16712,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       /* ms-v140: lafz ke baad space tha to fasla barqarar
          (Principal Amount, base x height, 1 year) */
       var trail140=(/\s/.test(str.charAt(off+w.length))||str.slice(off+w.length,off+w.length+6)==='\\times'||/[+\-=<>]/.test(str.charAt(off+w.length)))?'\\ ':'';
-      var lead140=(str.slice(Math.max(0,off-7),off)==='\\times '||/[0-9)]\s*$/.test(str.slice(0,off))||/[+\-=<>]\s*$/.test(str.slice(0,off)))?'\\ ':''; /* ms-v147 Amount+P1 fasla */
+      var lead140=(str.slice(Math.max(0,off-7),off)==='\\times '||/[0-9).]\s*$/.test(str.slice(0,off))||/[+\-=<>]\s*$/.test(str.slice(0,off)))?'\\ ':''; /* ms-v147 Amount+P1 fasla; ms-v221 jumla nuqta ke baad fasla (0. f'(x) C12 Ex8.4 Q6) */
       /* ms-v163: cosec waisa hi, csc nahi (C9 Ex6.3 Q1/Q4/Q9) */
       if(FUNCS[lw]&&(w===lw||/^[A-Z][a-z]+$/.test(w)))return (/[A-Za-z0-9}]/.test(str.charAt(off-1))?'\\ ':'')+'\\'+lw+' '; /* ms-v204 */
       if(lw==='anti')return '\\text{Anti} ';
@@ -16737,6 +16742,9 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
         if(p[0].length===1)return p[0]+'\\text{-'+p.slice(1).join('-')+'}';
         return '\\text{'+w+'}';
       }
+      /* ms-v221: akela harf bhi jumla nuqtay ke baad
+         chipka na ho (0.f'(x)) */
+      if(/\.\s+$/.test(str.slice(0,off)))return '\\ '+w;
       return w;
     });
     out=out.replace(/\\text\{([A-Za-z][A-Za-z-]*)\}([,.])\s+(?=[0-9A-Za-z(])/g,'\\text{$1$2}\\ '); /* ms-v218 */
@@ -20854,8 +20862,14 @@ function wideTables(root){
     tb.querySelectorAll('tr').forEach(function(tr){
       cols=Math.max(cols,tr.children.length);});
     var longNum=false;
-    if(cols==6){tb.querySelectorAll('td,th').forEach(function(c){
-      if(/^[\d,]{9,}$/.test(c.textContent.replace(/\s+/g,'')))longNum=true;});}
+    /* ms-v221: 5-column Newton table ke lambay decimal
+       adad 360px par cell se chipkay thay
+       (15.0000008.500000 C12 Ex8.4 Q4/Q6) */
+    if(cols>=5){tb.querySelectorAll('td,th').forEach(function(c){
+      var t221=c.textContent.replace(/\s+/g,'');
+      if(/^[\d,]{9,}$/.test(t221)||
+         /^[\u2212-]?\d[\d,]*\.\d{4,}$/.test(t221)&&t221.length>=9)
+        longNum=true;});}
     if(cols>=7||longNum){tb.classList.add('lff-wide');stats.wideTables++;} /* ms-v192 */
   });
 }
