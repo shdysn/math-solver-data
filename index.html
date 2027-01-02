@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV215={owner:'eq-column',fix:['ordinal-durust-jora','sup-adad-unicode-merge'],runs:0,errors:0};
   window.__msV214={owner:'eq-column',fix:['sup-minus-unicode-sup-merge'],runs:0,errors:0};
   window.__msV213={owner:'eq-column',fix:['theory-math-line-wrap'],runs:0,errors:0};\n  window.__msV212={owner:'eq-column',fix:['bracket-line-wrap'],runs:0,errors:0};\n  window.__msV211={owner:'eq-column',fix:['integral-chain-wrap','comma-integral'],runs:0,errors:0};
   window.__msV210={owner:'eq-column',fix:['ln-kx-wrap'],runs:0,errors:0};
@@ -16585,7 +16586,16 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     /* ms-v137: ordinal aik shakl 1st -> 1^{st}
        (Q6 hissa i sup tha, ii/iii saada italic;
        plain aur mixed dono route) */
-    out=out.replace(/(\d)(st|nd|rd|th)(?=\s|$)/g,'$1^{$2}');
+    /* ms-v215: ordinal sirf durust jora (1st/2nd/3rd/4th,
+       11th-13th); 2st jaisi math (C12 Ex4.2 Q23 -2st)
+       taqat nahi banti */
+    out=out.replace(/(\d+)(st|nd|rd|th)(?=\s|$)/g,
+      function(m215,n215,s215){
+        var v215=parseInt(n215,10),h215=v215%100,o215=v215%10;
+        var ok215=(h215>=11&&h215<=13)?s215==='th':
+          (o215===1?s215==='st':o215===2?s215==='nd':
+           o215===3?s215==='rd':s215==='th');
+        return ok215?n215+'^{'+s215+'}':m215;});
     /* ms-v159: HCF/LCM seedhay harf, italic H C F nahi
        (C9 Ex4.3 Q4/Q5/Q6, LCM pehle se seedha tha) */
     out=out.replace(/\bi\.e\.\s*/g,'\\text{i.e. }') /* ms-v160 i.e.x chipka (Ex5.1 Q2) */
@@ -16742,18 +16752,20 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
          alag alag do superscript ban kar minus gir
          jata tha, e^{-y} ki jagah e^{y} dikhta tha */
       if(cn.nodeType===1&&cn.tagName==='SUP'&&
-         /^[−-]$/.test((cn.textContent||'').trim())&&
+         /^[−-]?\d*$/.test((cn.textContent||'').trim())&&
+         (cn.textContent||'').trim()&&
          i+1<el.childNodes.length){
         var nx214=el.childNodes[i+1];
         var m214=nx214&&nx214.nodeType===3&&
-          /^([ʸˣᵗⁿ])/.exec(nx214.nodeValue||'');
+          /^([ʸˣᵗⁿᵏ])/.exec(nx214.nodeValue||'');
         if(m214){
           var L214={'ʸ':'y','ˣ':'x',
-            'ᵗ':'t','ⁿ':'n'}[m214[1]];
-          out+='^{\\mathchoice{\\raisebox{0.15em}{$\\scriptstyle -'+L214+'$}}'+
-            '{\\raisebox{0.15em}{$\\scriptstyle -'+L214+'$}}'+
-            '{\\raisebox{0.15em}{$\\scriptstyle -'+L214+'$}}'+
-            '{\\raisebox{0.15em}{$\\scriptscriptstyle -'+L214+'$}}}';
+            'ᵗ':'t','ⁿ':'n','ᵏ':'k'}[m214[1]];
+          var P215=(cn.textContent||'').trim().replace('−','-')+L214;
+          out+='^{\\mathchoice{\\raisebox{0.15em}{$\\scriptstyle '+P215+'$}}'+
+            '{\\raisebox{0.15em}{$\\scriptstyle '+P215+'$}}'+
+            '{\\raisebox{0.15em}{$\\scriptstyle '+P215+'$}}'+
+            '{\\raisebox{0.15em}{$\\scriptscriptstyle '+P215+'$}}}';
           var rest214=(nx214.nodeValue||'').slice(1);
           if(rest214){
             var t214=textTex(rest214,plain);
@@ -17071,18 +17083,26 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       /* ms-v214: sup-minus seg ke baad unicode sup harf
          seg aaye to aik hi taqat -y (C12 Ex4.2 Q4);
          alag do superscript par minus gir jata tha */
-      var m214b=/^([ʸˣᵗⁿ])/.exec(tex.trim());
+      /* ms-v215: seg route par bhi sup adad + unicode
+         sup harf aik taqat (e<sup>5</sup>k, C12 Ex4.3 Q2) */
+      var m214b=/^([ʸˣᵗⁿᵏ])/.exec(tex.trim());
       if(m214b&&segs.length&&
          segs[segs.length-1].type==='math'&&
-         /\^\{-\}$/.test(segs[segs.length-1].tex)){
+         (/\^\{-\}$/.test(segs[segs.length-1].tex)||
+          /\\scriptstyle [−-]?\d+\$/.test(segs[segs.length-1].tex)&&segs[segs.length-1].tex.slice(-4)==='$}}}')){
         var L214b={'ʸ':'y','ˣ':'x',
-          'ᵗ':'t','ⁿ':'n'}[m214b[1]];
-        segs[segs.length-1].tex=
-          segs[segs.length-1].tex.replace(/\^\{-\}$/,
-          '^{\\mathchoice{\\raisebox{0.15em}{$\\scriptstyle -'+L214b+'$}}'+
-          '{\\raisebox{0.15em}{$\\scriptstyle -'+L214b+'$}}'+
-          '{\\raisebox{0.15em}{$\\scriptstyle -'+L214b+'$}}'+
-          '{\\raisebox{0.15em}{$\\scriptscriptstyle -'+L214b+'$}}}')+
+          'ᵗ':'t','ⁿ':'n','ᵏ':'k'}[m214b[1]];
+        var prev215=segs[segs.length-1].tex;
+        var mm215=null,mt215,re215=/\\scriptstyle ([−-]?\d+)\$/g;while((mt215=re215.exec(prev215))!==null)mm215=mt215;
+        var P215b=(mm215?mm215[1].replace('−','-'):'-')+L214b;
+        var cut215=/\^\{-\}$/.test(prev215)?prev215.length-4:
+          prev215.lastIndexOf('^{\\mathchoice');
+        segs[segs.length-1].tex=prev215.slice(0,cut215)+
+          (
+          '^{\\mathchoice{\\raisebox{0.15em}{$\\scriptstyle '+P215b+'$}}'+
+          '{\\raisebox{0.15em}{$\\scriptstyle '+P215b+'$}}'+
+          '{\\raisebox{0.15em}{$\\scriptstyle '+P215b+'$}}'+
+          '{\\raisebox{0.15em}{$\\scriptscriptstyle '+P215b+'$}}}')+
           tex.trim().slice(1);
         return true;
       }
