@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV214={owner:'eq-column',fix:['sup-minus-unicode-sup-merge'],runs:0,errors:0};
   window.__msV213={owner:'eq-column',fix:['theory-math-line-wrap'],runs:0,errors:0};\n  window.__msV212={owner:'eq-column',fix:['bracket-line-wrap'],runs:0,errors:0};\n  window.__msV211={owner:'eq-column',fix:['integral-chain-wrap','comma-integral'],runs:0,errors:0};
   window.__msV210={owner:'eq-column',fix:['ln-kx-wrap'],runs:0,errors:0};
   window.__msV209={owner:'eq-column',fix:['ln-rhs-wrap'],runs:0,errors:0};
@@ -16736,6 +16737,32 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
           out+='\\sqrt{'+rt.trim()+'}';i=k;continue;
         }
       }
+      /* ms-v214: sup-minus + unicode sup harf aik hi
+         taqat hai (e<sup>-</sup>ʸ, C12 Ex4.2 Q4);
+         alag alag do superscript ban kar minus gir
+         jata tha, e^{-y} ki jagah e^{y} dikhta tha */
+      if(cn.nodeType===1&&cn.tagName==='SUP'&&
+         /^[−-]$/.test((cn.textContent||'').trim())&&
+         i+1<el.childNodes.length){
+        var nx214=el.childNodes[i+1];
+        var m214=nx214&&nx214.nodeType===3&&
+          /^([ʸˣᵗⁿ])/.exec(nx214.nodeValue||'');
+        if(m214){
+          var L214={'ʸ':'y','ˣ':'x',
+            'ᵗ':'t','ⁿ':'n'}[m214[1]];
+          out+='^{\\mathchoice{\\raisebox{0.15em}{$\\scriptstyle -'+L214+'$}}'+
+            '{\\raisebox{0.15em}{$\\scriptstyle -'+L214+'$}}'+
+            '{\\raisebox{0.15em}{$\\scriptstyle -'+L214+'$}}'+
+            '{\\raisebox{0.15em}{$\\scriptscriptstyle -'+L214+'$}}}';
+          var rest214=(nx214.nodeValue||'').slice(1);
+          if(rest214){
+            var t214=textTex(rest214,plain);
+            if(t214===null)return null;
+            out+=t214;
+          }
+          i++;continue;
+        }
+      }
       /* ms-v153: log/ln ke baad sup-index + root = root ka
          index, function ki power nahi (C9 Ex2.4 Q3v ln cube-root) */
       if(cn.nodeType===1&&cn.tagName==='SUP'&&/^[0-9]+$/.test((cn.textContent||'').trim())&&
@@ -17039,6 +17066,24 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
          /\}\s*$/.test(segs[segs.length-1].tex)&&
          /^m([.,:;]?)$/.test(tex.trim())){
         segs[segs.length-1].tex+='\\ \\mathrm{m}'+tex.trim().slice(1);
+        return true;
+      }
+      /* ms-v214: sup-minus seg ke baad unicode sup harf
+         seg aaye to aik hi taqat -y (C12 Ex4.2 Q4);
+         alag do superscript par minus gir jata tha */
+      var m214b=/^([ʸˣᵗⁿ])/.exec(tex.trim());
+      if(m214b&&segs.length&&
+         segs[segs.length-1].type==='math'&&
+         /\^\{-\}$/.test(segs[segs.length-1].tex)){
+        var L214b={'ʸ':'y','ˣ':'x',
+          'ᵗ':'t','ⁿ':'n'}[m214b[1]];
+        segs[segs.length-1].tex=
+          segs[segs.length-1].tex.replace(/\^\{-\}$/,
+          '^{\\mathchoice{\\raisebox{0.15em}{$\\scriptstyle -'+L214b+'$}}'+
+          '{\\raisebox{0.15em}{$\\scriptstyle -'+L214b+'$}}'+
+          '{\\raisebox{0.15em}{$\\scriptstyle -'+L214b+'$}}'+
+          '{\\raisebox{0.15em}{$\\scriptscriptstyle -'+L214b+'$}}}')+
+          tex.trim().slice(1);
         return true;
       }
       if(segs.length&&segs[segs.length-1].type==='math')
