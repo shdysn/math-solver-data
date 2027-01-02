@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV217={owner:'eq-column',fix:['it-be-theory-lafz'],runs:0,errors:0};
   window.__msV216={owner:'eq-column',fix:['det-table-block','func-case'],runs:0,errors:0};
   window.__msV215={owner:'eq-column',fix:['ordinal-durust-jora','sup-adad-unicode-merge'],runs:0,errors:0};
   window.__msV214={owner:'eq-column',fix:['sup-minus-unicode-sup-merge'],runs:0,errors:0};
@@ -16144,7 +16145,7 @@ html:not(.ms-kx-ready) .solwrap .steps{visibility:hidden!important}
     square:1,squaring:1,factorise:1,factorize:1,factorising:1,
     factorizing:1,find:1,solve:1,evaluate:1,note:1,observe:1,
     similarly:1,also:1,so:1,as:1,by:1,to:1,of:1,the:0,
-    multiple:1,divisor:1,is:1,
+    multiple:1,divisor:1,is:1,it:1,be:1, /* ms-v217 */
     integer:1,prime:1,number:1,
     hcf:1,lcm:1,other:1,polynomial:1,polynomials:1,root:1, /* ms-v159 Ex4.3/4.4 */
     product:1,quotient:1,remainder:1,
@@ -16694,7 +16695,8 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
          (/^\s*$/.test(str.slice(off+w.length))&&/[+\-=<>]/.test(str.slice(0,off)))))
         return w;
       if(lw==='of'||lw==='in'||lw==='to'||lw==='by'||lw==='is'||
-         lw==='as'||lw==='at'||lw==='or'||lw==='and'||lw==='if'||lw==='on') /* ms-v206 on */
+         lw==='as'||lw==='at'||lw==='or'||lw==='and'||lw==='if'||lw==='on'||
+         lw==='it'||lw==='be') /* ms-v206 on; ms-v217 it/be (C12 Ex6.1 Q4 Let it be) */
         return lead140+'\\text{'+w+'}'+(trail140||'\\ ');
       if(UNITS[lw]||lw==='year'||lw==='years')
         /* ms-v150: source space wala unit chipka na ho */
