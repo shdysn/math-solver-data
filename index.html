@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV207={owner:'central-converter',fix:['dm-unit','frac-m-unit','condition-paren-fasla'],runs:0,errors:0};
   window.__msV206={owner:'central-converter',fix:['on-theory','hence-parens','long-theory-wrap'],runs:0,errors:0};
   window.__msV205={owner:'central-converter',fix:['by-product','colon-chipka','wrt-prose'],runs:0,errors:0};
   window.__msV204={owner:'central-converter',fix:['db-unit','wm-rs-fasla','func-lead-fasla'],runs:0,errors:0};
@@ -16601,8 +16602,15 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     for(var ci=0;ci<3;ci++)
       out=out.replace(/(\d),(\d{2,3})(?=[,\s\(\)\]\}+\-\u2212=<>\u00d7]|$)/g,'$1{,}$2'); /* ms-v153 bracket se pehle bhi chipka (100,000(1.05)) */
     /* ms-v140: digit/) ke baad akela m unit hai,
-       variable nahi (sqrt18 m, (2+sqrt18) m) */
+       variable nahi (sqrt18 m, (2+sqrt18) m);
+       ms-v207: } ke baad bhi (20/(pi+4) m, C12 Ex2.7 Q4),
+       digit ke baad dm unit (3 dm, C12 Ex2.7 Q3; mass dm
+       digit ke baad nahi aata), shart qausain fasla
+       (8 (y>0), C12 Ex2.7 Q8) */
+    out=out.replace(/(\d)\s*dm(?=[\s\)\]\}.,:;^]|$)/g,'$1\\ \\mathrm{dm}');
+    out=out.replace(/(\d)\s+\((?=[A-Za-z]\s*[<>])/g,'$1\\ (');
     out=out.replace(/(\d|\))\s+m(?=[\s\)\]\}.,:;]|$)/g,'$1\\ \\mathrm{m}');
+    out=out.replace(/\}\s*m(?=[\s\)\]\}.,:;]|$)/g,'}\\ \\mathrm{m}');
     if(/^\s+m\s*$/.test(out))out='\\ \\mathrm{m}';
     /* ms-v165: .m ke aakhir mein akela ' (' agle .m ke
        because se chipak jata tha, fasla mehfooz */
@@ -16673,6 +16681,11 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       if(UNITS[lw]||lw==='year'||lw==='years')
         /* ms-v150: source space wala unit chipka na ho */
         return (lead140||(off>0&&/\s/.test(str.charAt(off-1))?'\ ':''))+'\\text{'+w+'}'+trail140;
+      /* ms-v207: fraction ke baad akela m unit, mixed route
+         (So a = 20/(pi+4) m, C12 Ex2.7 Q4) */
+      if(lw==='m'&&/\}\s*$/.test(str.slice(0,off))&&
+         /[\s\)\]\}.,:;]|$/.test(str.charAt(off+1)))
+        return '\\ \\mathrm{m}';
       if(w.length>=3&&!/^[A-Z]+$/.test(w))
         return lead140+'\\text{'+w+'}'+trail140;
       if(w.indexOf('-')>0){
@@ -16734,6 +16747,11 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       }
       var t=nodeTex(cn,depth,plain);
       if(t===null)return null;
+      /* ms-v207: fraction ke baad akela m unit text node
+         (So a = 20/(pi+4) m, C12 Ex2.7 Q4); baghair space
+         wala m variable hai, nahi chherna */
+      var mm207=cn.nodeType===3&&/^\s+m([.,:;]?)\s*$/.exec(cn.nodeValue||'');
+      if(mm207&&/\}\s*$/.test(out))t='\\ \\mathrm{m}'+mm207[1];
       out+=t;
     }
     return out;
@@ -17010,6 +17028,14 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     function pushMathTex(tex){
       if(tex===null)return false;
       if(!tex.trim())return true;
+      /* ms-v207: fraction ke baad akela m unit chipka na ho
+         (So a = 20/(pi+4) m, C12 Ex2.7 Q4) */
+      if(segs.length&&segs[segs.length-1].type==='math'&&
+         /\}\s*$/.test(segs[segs.length-1].tex)&&
+         /^m([.,:;]?)$/.test(tex.trim())){
+        segs[segs.length-1].tex+='\\ \\mathrm{m}'+tex.trim().slice(1);
+        return true;
+      }
       if(segs.length&&segs[segs.length-1].type==='math')
         segs[segs.length-1].tex+=' '+tex.trim();
       else segs.push({type:'math',tex:tex.trim()});
