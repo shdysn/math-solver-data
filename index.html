@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV222={owner:'eq-column',fix:['qstem-fracpow-sup-guard','comma-space','long-since-hence-wrap'],runs:0,errors:0};
   window.__msV221={owner:'eq-column',fix:['sentence-period-space','wide-5col-decimal'],runs:0,errors:0};
   window.__msV220={owner:'eq-column',fix:['unit-s-frac-ms','trapezium-wrap'],runs:0,errors:0};
   window.__msV219={owner:'eq-column',fix:['dangling-lhs','unit-ms'],runs:0,errors:0};
@@ -11422,7 +11423,7 @@ function normalize(){
       if(f.parentElement&&f.parentElement.classList.contains("ms197-unit"))return;
       var prev=f.previousSibling,next=f.nextSibling;
       if(!prev||prev.nodeType!==3||!/\(\s*$/.test(prev.textContent))return;
-      if(!next||next.nodeType!==3||!/^\s*\)/.test(next.textContent))return;
+      if(!next||next.nodeType!==3||!/^\s*\)\s*$/.test(next.textContent))return; /* ms-v222: sup sirf foran baad wala, ') + sin' ke baad wala sup agli function ka hai (C12 Ex9.2 stem) */
       var sup=next.nextSibling;
       if(!sup||sup.tagName!=="SUP")return;
       var unit=document.createElement("span");
@@ -16702,7 +16703,8 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
         }
         return w;
       });
-      out=out.replace(/\\text\{([A-Za-z][A-Za-z-]*)\}([,.])\s+(?=[0-9A-Za-z(])/g,'\\text{$1$2}\\ '); /* ms-v218 */
+      out=out.replace(/\\text\{([A-Za-z][A-Za-z-]*)\}([,.])\s*(?=[0-9A-Za-z(\\])/g,'\\text{$1$2}\\ '); /* ms-v218; ms-v222 Hence,sec/Hence,cos kama ke baad function par bhi fasla (C12 Ex9.1 Q3, Ex9.2 Q10/Q11) */
+      out=out.replace(/(\]|\}|>0),\s*(?=[A-Za-z\\])/g,'$1,\\ '); /* ms-v222: ],A-B / >0,A+B / frac,sin kama chipka (C12 Ex9.2 Q1/Q4/Q6, Ex9.1 Q3) */
       /* ms-v205: aakhir wala colon chipka (Divide by 2:, C12 Ex2.1 Q15) */
       out=out.replace(/\s*:(?=\s*$)/,'\\text{:}');
       return out;
@@ -16747,7 +16749,8 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       if(/\.\s+$/.test(str.slice(0,off)))return '\\ '+w;
       return w;
     });
-    out=out.replace(/\\text\{([A-Za-z][A-Za-z-]*)\}([,.])\s+(?=[0-9A-Za-z(])/g,'\\text{$1$2}\\ '); /* ms-v218 */
+    out=out.replace(/\\text\{([A-Za-z][A-Za-z-]*)\}([,.])\s*(?=[0-9A-Za-z(\\])/g,'\\text{$1$2}\\ '); /* ms-v218; ms-v222 Hence,sec/Hence,cos kama ke baad function par bhi fasla (C12 Ex9.1 Q3, Ex9.2 Q10/Q11) */
+      out=out.replace(/(\]|\}|>0),\s*(?=[A-Za-z\\])/g,'$1,\\ '); /* ms-v222: ],A-B / >0,A+B / frac,sin kama chipka (C12 Ex9.2 Q1/Q4/Q6, Ex9.1 Q3) */
     /* ms-v205: aakhir wala colon chipka, mixed route bhi */
     out=out.replace(/\s*:(?=\s*$)/,'\\text{:}');
     return out;
@@ -24668,6 +24671,51 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
             step.classList.add('detwrap184');
             stats.v213wrap=(stats.v213wrap||0)+1;
           }
+        }
+      }
+      /* ms-v222: lambi Since theory+math eq line wrap
+         ho, scroll+patti nahi (C12 Ex9.2 Q1 Since
+         A+B in (0,pi) and cos(A+B)>0, A+B=cos^-1
+         EN+Urdu 390/360 par patti, A+B kata) */
+      if(step.classList.contains('v87-eq')&&
+         !step.querySelector('table,.figbox,.ans')){
+        var t222=step.textContent||'';
+        var side222=[step.querySelector(':scope > .v87-lhs'),
+                     step.querySelector(':scope > .v87-rhs')];
+        var ov222=side222.some(function(el){
+          return el&&overflowing(el)&&
+            el.scrollWidth<=el.clientWidth*1.35;});
+        if(ov222&&/^\s*Since\b/.test(t222)&&
+           t222.indexOf('\u2208')>=0&&
+           t222.indexOf('>')>=0&&
+           (t222.match(/\(/g)||[]).length>=3&&
+           t222.indexOf('+')>=0){
+          if(!step.classList.contains('detwrap184')){
+            step.classList.add('detwrap184');
+            stats.v222wrap=(stats.v222wrap||0)+1;
+          }
+        }
+      }
+      /* ms-v222: lamba Hence jawab (trig inverse/power
+         wala) wrap ho, scroll+patti nahi, = wala hissa
+         kata na ho (C12 Ex9.2 Q10 ans 390/360,
+         Q11 ans 360) */
+      if(!step.classList.contains('v87-eq')&&
+         step.querySelector('.ans')){
+        var a222=step.querySelector('.ans');
+        var t222a=step.textContent||'';
+        if(/^\s*Hence\b/.test(t222a)&&
+           (t222a.indexOf('\u22121')>=0||
+            t222a.indexOf('-1')>=0)&&
+           t222a.indexOf('+')>=0&&
+           t222a.indexOf('=')>=0&&
+           (overflowing(a222)||overflowing(step))&&
+           a222.scrollWidth<=a222.clientWidth*1.3){
+          if(!step.classList.contains('detwrap184')){
+            step.classList.add('detwrap184');
+            stats.v222wrap=(stats.v222wrap||0)+1;
+          }
+          a222.classList.add('detwrap184');
         }
       }
       var cands=[];
