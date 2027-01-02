@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV228={owner:'farq-kuninda-urdu-label',fix:['urdu-label-relation-order'],runs:0,errors:0};
   window.__msV227={owner:'c12-ex113-q10',fix:['now-sincos-approx-line-wrap'],runs:0,errors:0};
   window.__msV226={owner:'c12-ex111-ex113',fix:['english-qpart-ltr','dotproduct-eq-wrap','hence-fraction-ans-wrap','ans-sqrt-nowrap'],runs:0,errors:0};
   window.__msV225={owner:'c12-ex102-ex111',fix:['urdu-accent-katex-font','wide170-table-fullwidth'],runs:0,errors:0};
@@ -25069,6 +25070,90 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
   function decide(){
     stats.runs++;stats.restored=0;
     try{
+      /* ms-v228: farq kuninda wali Urdu label tartib.
+         Urdu prose ke baad math isolate relation se
+         shuru ho to relation door wali taraf chala
+         jata tha (= b2-4ac farq kuninda). Relation
+         nikaal kar prose aur math ke darmiyan rakho. */
+      if(document.body.classList.contains('urdu')){
+        var UR228=/[\u060C\u061B\u061F\u0627-\u064A\u066E-\u06D3]/;
+        var REL228=/^[\s\u00a0]*([=<>\u2264\u2265\u2260\u2248\u221D\u2261\u21D2\u27F9])/;
+        document.querySelectorAll(
+          '.solwrap .mathrun,.solwrap .mathunit,'+
+          '.solwrap .m,.solwrap .v117-ineq-math,.solwrap .kx,'+
+          '#solWrap .mathrun,#solWrap .mathunit,'+
+          '#solWrap .m,#solWrap .v117-ineq-math,#solWrap .kx'
+        ).forEach(function(el){
+          if(el.dataset.ms228)return;
+          if(el.closest('table,svg'))return;
+          var outer=el.parentElement&&
+            el.parentElement.closest('.mathrun,.mathunit,.m');
+          if(outer&&outer!==el)return;
+          var t=(el.textContent||'').replace(/\u200b/g,'');
+          var m=t.match(REL228);
+          if(!m)return;
+          if(t.replace(REL228,'').trim()==='')return;
+          var p=el.previousSibling,prevText='';
+          while(p){
+            if(p.textContent&&p.textContent.trim()){
+              prevText=p.textContent;break;}
+            p=p.previousSibling;
+          }
+          if(!UR228.test(prevText))return;
+          var rel=m[1],done=false;
+          var kx=el.querySelector(
+            ':scope > .kx .katex-html > .base,'+
+            ':scope > .katex .katex-html > .base');
+          if(kx){
+            var kids=Array.prototype.slice.call(kx.childNodes);
+            for(var i=0;i<kids.length;i++){
+              var n=kids[i];
+              if(n.nodeType===1&&n.classList.contains('mrel')&&
+                 n.textContent.trim()===rel){
+                for(var j=i-1;j>=0;j--){
+                  var b=kids[j];
+                  if(b.nodeType===1&&
+                     b.classList.contains('mspace'))b.remove();
+                  else if(b.nodeType===1&&
+                     b.classList.contains('strut'))continue;
+                  else break;
+                }
+                n.remove();done=true;break;
+              }
+              if(n.nodeType===1&&
+                 (n.classList.contains('mspace')||
+                  n.classList.contains('strut')))continue;
+              break;
+            }
+            if(done&&kx.textContent.trim()==='')kx.remove();
+          }
+          if(!done){
+            var walker=document.createTreeWalker(
+              el,NodeFilter.SHOW_TEXT);
+            var tn;
+            while((tn=walker.nextNode())){
+              if(!tn.nodeValue.trim())continue;
+              var mm=tn.nodeValue.match(REL228);
+              if(mm&&mm[1]===rel){
+                tn.nodeValue=tn.nodeValue.replace(REL228,'');
+                done=true;
+              }
+              break;
+            }
+          }
+          if(!done)return;
+          el.dataset.ms228='1';
+          var sp=document.createElement('span');
+          sp.className='ms228-rel';
+          sp.textContent=rel;
+          sp.style.setProperty('margin-inline','.18em');
+          sp.style.setProperty('font-family','Georgia,serif');
+          sp.style.setProperty('direction','ltr');
+          sp.style.setProperty('unicode-bidi','isolate');
+          el.parentNode.insertBefore(sp,el);
+          stats.v228rel=(stats.v228rel||0)+1;
+        });
+      }
       /* ms-v193 heading agli line se jor do */
       document.querySelectorAll('.solwrap .steps > .tstep').forEach(function(h){
         if(h.dataset.headjoin193)return;
