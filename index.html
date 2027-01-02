@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV227={owner:'c12-ex113-q10',fix:['now-sincos-approx-line-wrap'],runs:0,errors:0};
   window.__msV226={owner:'c12-ex111-ex113',fix:['english-qpart-ltr','dotproduct-eq-wrap','hence-fraction-ans-wrap','ans-sqrt-nowrap'],runs:0,errors:0};
   window.__msV225={owner:'c12-ex102-ex111',fix:['urdu-accent-katex-font','wide170-table-fullwidth'],runs:0,errors:0};
   window.__msV224={owner:'eq-column',fix:['ans-set-nowrap'],runs:0,errors:0};
@@ -24824,6 +24825,23 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
         rs.parentNode.insertBefore(grp,rs);
         grp.appendChild(rs);grp.appendChild(ov);
       });
+      /* ms-v227: lambi plain Now sin/cos approx wali
+         line wrap ho, scroll/kata nahi (C12 Ex11.3
+         Q10 EN 360 + Urdu 360 kata hua tha) */
+      if(!step.querySelector('table,.figbox,.ans')){
+        var t227=(step.textContent||'').replace(/\u00a0/g,' ');
+        if(/^\s*Now\b/.test(t227)&&
+           t227.indexOf('sin')>=0&&t227.indexOf('cos')>=0&&
+           (t227.match(/\u2248/g)||[]).length>=2&&
+           t227.indexOf(' and ')>=0&&
+           overflowing(step)&&
+           step.scrollWidth<=step.clientWidth*1.3){
+          if(!step.classList.contains('detwrap184')){
+            step.classList.add('detwrap184');
+            stats.v227wrap=(stats.v227wrap||0)+1;
+          }
+        }
+      }
       /* ms-v224: ans box mein set {...} darmiyan se
          toot kar wrap hota tha (C12 Ex10.1 Q7-Q21,
          aksar sawal; aakhir mein n in Z akela reh
