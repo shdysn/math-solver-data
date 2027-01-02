@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV211={owner:'eq-column',fix:['integral-chain-wrap','comma-integral'],runs:0,errors:0};
   window.__msV210={owner:'eq-column',fix:['ln-kx-wrap'],runs:0,errors:0};
   window.__msV209={owner:'eq-column',fix:['ln-rhs-wrap'],runs:0,errors:0};
   window.__msV208={owner:'eq-column',fix:['chaura-lhs-long-mode'],runs:0,errors:0};
@@ -16595,6 +16596,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     /* ms-v162: comma ke baad harf chipka na ho (cm,A C9 Ex6.1 Q6 ans);
        coordinate (2,3) digit wala waisa hi */
     out=out.replace(/,([A-Za-z])/g,', $1');
+    out=out.replace(/,(?=\u222b)/g,', '); /* ms-v211 Thus,integral chipka */
     /* ms-v204: W/m unit aur Rs. adad fasla (C12 Ex1.5 Q6/Q9/Q11) */
     out=out.replace(/\bW\/m(?=[\s^.,:;)\]}]|$)/g,'\\ \\mathrm{W/m}');
     out=out.replace(/\bRs\.\s*(?=\d)/g,'Rs.\\ ');
@@ -24444,6 +24446,28 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
         if(!step.classList.contains('detwrap184')){
           step.classList.add('detwrap184');
           stats.v210wrap=(stats.v210wrap||0)+1;
+        }
+      }
+      /* ms-v211: mamooli lambi integral chain wali
+         v87-eq line wrap ho, scroll+patti nahi
+         (C12 Ex3.5 Q4 steps 2,7 rhs 390>346,
+         step 25 lhs 411>346) */
+      if(step.classList.contains('v87-eq')&&
+         !step.querySelector('table,.figbox,.ans')){
+        var t211=step.textContent||'';
+        var n211=(t211.match(/\u222b/g)||[]).length;
+        var side211=[step.querySelector(':scope > .v87-lhs'),
+                     step.querySelector(':scope > .v87-rhs')];
+        var ov211=side211.some(function(el){
+          return el&&overflowing(el)&&
+            el.scrollWidth<=el.clientWidth*1.3;});
+        if(n211>=3&&ov211&&
+           (t211.indexOf('+')>=0||
+            t211.indexOf('\u2212')>=0)){
+          if(!step.classList.contains('detwrap184')){
+            step.classList.add('detwrap184');
+            stats.v211wrap=(stats.v211wrap||0)+1;
+          }
         }
       }
       var cands=[];
