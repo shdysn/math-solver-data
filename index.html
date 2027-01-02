@@ -1285,7 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
-  window.__msV212={owner:'eq-column',fix:['bracket-line-wrap'],runs:0,errors:0};\n  window.__msV211={owner:'eq-column',fix:['integral-chain-wrap','comma-integral'],runs:0,errors:0};
+  window.__msV213={owner:'eq-column',fix:['theory-math-line-wrap'],runs:0,errors:0};\n  window.__msV212={owner:'eq-column',fix:['bracket-line-wrap'],runs:0,errors:0};\n  window.__msV211={owner:'eq-column',fix:['integral-chain-wrap','comma-integral'],runs:0,errors:0};
   window.__msV210={owner:'eq-column',fix:['ln-kx-wrap'],runs:0,errors:0};
   window.__msV209={owner:'eq-column',fix:['ln-rhs-wrap'],runs:0,errors:0};
   window.__msV208={owner:'eq-column',fix:['chaura-lhs-long-mode'],runs:0,errors:0};
@@ -24488,6 +24488,30 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
           if(!step.classList.contains('detwrap184')){
             step.classList.add('detwrap184');
             stats.v212wrap=(stats.v212wrap||0)+1;
+          }
+        }
+      }
+      /* ms-v213: mamooli lambi theory+math akeli kx
+         line wrap ho, scroll+patti nahi (C12 Ex3.7
+         Q3 step21 335>326 at 360) */
+      if(!step.classList.contains('v87-eq')&&
+         !step.classList.contains('v94-theory')&&
+         !step.classList.contains('sheet-theory')&&
+         !step.classList.contains('sheet-theory-ur')&&
+         !step.classList.contains('en-theory')&&
+         !step.classList.contains('ur-theory')&&
+         !step.classList.contains('tnote')&&
+         !step.querySelector('table,.figbox,.ans')&&
+         step.querySelector(':scope > .kx')&&
+         overflowing(step)&&
+         step.scrollWidth<=step.clientWidth*1.15){
+        var t213=step.textContent||'';
+        if(/\b(in|on|and|or)\b/.test(t213)&&
+           (t213.indexOf('<')>=0||t213.indexOf('>')>=0||
+            t213.indexOf('[')>=0)){
+          if(!step.classList.contains('detwrap184')){
+            step.classList.add('detwrap184');
+            stats.v213wrap=(stats.v213wrap||0)+1;
           }
         }
       }
