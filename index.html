@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV223={owner:'eq-column',fix:['enstem-ltr','if-interval-sin-expansion-wrap'],runs:0,errors:0};
   window.__msV222={owner:'eq-column',fix:['qstem-fracpow-sup-guard','comma-space','long-since-hence-wrap'],runs:0,errors:0};
   window.__msV221={owner:'eq-column',fix:['sentence-period-space','wide-5col-decimal'],runs:0,errors:0};
   window.__msV220={owner:'eq-column',fix:['unit-s-frac-ms','trapezium-wrap'],runs:0,errors:0};
@@ -24718,6 +24719,51 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
           a222.classList.add('detwrap184');
         }
       }
+      /* ms-v223: English-only qstem LTR, Urdu mode
+         mein RTL ho kar ulta parha jata tha (C12
+         Ex9.2 Q15 sqrt, Q17/Q18/Q20/Q21 stem,
+         Ex10.1 Q1 stem). Urdu wala qstem nahi
+         chhera jata. */
+      var wrap223=step.closest?step.closest('.solwrap'):null;
+      if(wrap223)wrap223.querySelectorAll('.qstem').forEach(function(el){
+        if(el.dataset.enstem223)return;
+        el.dataset.enstem223='1';
+        if(!/[؀-ۿ]/.test(el.textContent||''))
+          el.classList.add('enstem223');
+      });
+      /* ms-v223: lambi If-interval eq line wrap ho,
+         scroll+patti nahi (C12 Ex9.2 Q16 360px
+         If -1<x<0 then A in (-pi/4,0) and B in
+         (pi/4,pi/2) kata hua tha) */
+      if(!step.querySelector('table,.figbox,.ans')){
+        var t223=step.textContent||'';
+        var side223=[step.querySelector(':scope > .v87-lhs'),
+                     step.querySelector(':scope > .v87-rhs')];
+        var ov223=!step.classList.contains('v87-eq')&&step.querySelector(':scope > .kx')&&overflowing(step)&&step.scrollWidth<=step.clientWidth*1.35;
+        if(ov223&&/^\s*If\b/.test(t223)&&
+           t223.indexOf('\u2208')>=0&&
+           (t223.match(/\(/g)||[]).length>=2&&
+           t223.indexOf('<')>=0){
+          if(!step.classList.contains('detwrap184')){
+            step.classList.add('detwrap184');
+            stats.v223wrap=(stats.v223wrap||0)+1;
+          }
+        }
+        /* ms-v223: lambi sin(A+B+C) expansion eq line
+           wrap ho, scroll+patti nahi (C12 Ex9.2 Q19
+           EN+Urdu 390/360, RHS kata hua tha) */
+        var ov223b=side223.some(function(el){
+          return el&&overflowing(el)&&
+            el.scrollWidth<=el.clientWidth*2.2;});
+        if(step.classList.contains('v87-eq')&&ov223b&&/^\s*sin\(A\+B\+C\)/.test(t223)&&
+           (t223.match(/sin|cos/g)||[]).length>=8&&
+           (t223.match(/\+/g)||[]).length>=4){
+          if(!step.classList.contains('detwrap184')){
+            step.classList.add('detwrap184');
+            stats.v223wrap=(stats.v223wrap||0)+1;
+          }
+        }
+      }
       var cands=[];
       function add(el){if(el&&cands.indexOf(el)<0)cands.push(el);}
       if(step.classList.contains('v87-eq')){
@@ -26281,6 +26327,7 @@ body #solWrap .tstep.mcq182,body .solwrap .tstep.mcq182{display:block!important}
 body #solWrap .qpart.mcq184,body .solwrap .qpart.mcq184,body #solWrap .qopts.mcq184,body .solwrap .qopts.mcq184{white-space:normal!important;overflow:visible!important;line-height:1.9!important}
 body #solWrap .tstep.detwrap184,body .solwrap .tstep.detwrap184,body #solWrap .steps > .tstep.detwrap184.v87-eq,body .solwrap .steps > .tstep.detwrap184.v87-eq{display:block!important;white-space:normal!important;overflow:visible!important}
 body #solWrap .qpart.qpart-wrap169 .m,body .solwrap .qpart.qpart-wrap169 .m,body #solWrap .qpart.qpart-wrap169 .mathrun,body .solwrap .qpart.qpart-wrap169 .mathrun,body #solWrap .qpart.qpart-wrap169 .kx,body .solwrap .qpart.qpart-wrap169 .kx,body #solWrap .qpart.qpart-wrap169 .katex,body .solwrap .qpart.qpart-wrap169 .katex,body #solWrap .qpart.qpart-wrap169 .katex .base,body .solwrap .qpart.qpart-wrap169 .katex .base{display:inline!important;white-space:normal!important}
+body.urdu .qstem.enstem223{direction:ltr!important;text-align:left!important}/* ms-v223 */
 body #solWrap .tstep.detwrap184 .kx,body .solwrap .tstep.detwrap184 .kx,body #solWrap .tstep.detwrap184 .katex,body .solwrap .tstep.detwrap184 .katex,body #solWrap .tstep.detwrap184 .katex .base,body .solwrap .tstep.detwrap184 .katex .base{display:inline!important;white-space:normal!important}
 
 body #solWrap .qpart.qpart-wrap169,body .solwrap .qpart.qpart-wrap169{display:block!important;white-space:normal!important;overflow:visible!important;max-width:100%!important}
