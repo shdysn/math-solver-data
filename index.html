@@ -1285,7 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
-  window.__msV211={owner:'eq-column',fix:['integral-chain-wrap','comma-integral'],runs:0,errors:0};
+  window.__msV212={owner:'eq-column',fix:['bracket-line-wrap'],runs:0,errors:0};\n  window.__msV211={owner:'eq-column',fix:['integral-chain-wrap','comma-integral'],runs:0,errors:0};
   window.__msV210={owner:'eq-column',fix:['ln-kx-wrap'],runs:0,errors:0};
   window.__msV209={owner:'eq-column',fix:['ln-rhs-wrap'],runs:0,errors:0};
   window.__msV208={owner:'eq-column',fix:['chaura-lhs-long-mode'],runs:0,errors:0};
@@ -24467,6 +24467,27 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
           if(!step.classList.contains('detwrap184')){
             step.classList.add('detwrap184');
             stats.v211wrap=(stats.v211wrap||0)+1;
+          }
+        }
+      }
+      /* ms-v212: mamooli lambi bracket wali v87-eq
+         line wrap ho, scroll+patti nahi (C12 Ex3.6
+         Q14 step19 rhs 338>316 at 360) */
+      if(step.classList.contains('v87-eq')&&
+         !step.querySelector('table,.figbox,.ans')){
+        var t212=step.textContent||'';
+        var side212=[step.querySelector(':scope > .v87-lhs'),
+                     step.querySelector(':scope > .v87-rhs')];
+        var ov212=side212.some(function(el){
+          return el&&overflowing(el)&&
+            el.scrollWidth<=el.clientWidth*1.1;});
+        if(ov212&&t212.indexOf('[')>=0&&
+           (t212.match(/\(/g)||[]).length>=4&&
+           (t212.indexOf('+')>=0||
+            t212.indexOf('\u2212')>=0)){
+          if(!step.classList.contains('detwrap184')){
+            step.classList.add('detwrap184');
+            stats.v212wrap=(stats.v212wrap||0)+1;
           }
         }
       }
