@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV224={owner:'eq-column',fix:['ans-set-nowrap'],runs:0,errors:0};
   window.__msV223={owner:'eq-column',fix:['enstem-ltr','if-interval-sin-expansion-wrap'],runs:0,errors:0};
   window.__msV222={owner:'eq-column',fix:['qstem-fracpow-sup-guard','comma-space','long-since-hence-wrap'],runs:0,errors:0};
   window.__msV221={owner:'eq-column',fix:['sentence-period-space','wide-5col-decimal'],runs:0,errors:0};
@@ -24764,6 +24765,65 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
           }
         }
       }
+      /* ms-v224: ans box mein set {...} darmiyan se
+         toot kar wrap hota tha (C12 Ex10.1 Q7-Q21,
+         aksar sawal; aakhir mein n in Z akela reh
+         jata tha). Har {...} hissa aik nowrap tukra,
+         wrap sirf union par; jo tukra poori chaudai
+         se bara ho woh wrap hi rahe, kate nahi. */
+      var wrap224=step.closest?step.closest('.solwrap'):null;
+      if(wrap224)wrap224.querySelectorAll('.ans').forEach(function(ans){
+        if(ans.dataset.setwrap224)return;
+        ans.dataset.setwrap224='1';
+        if((ans.textContent||'').indexOf('{')<0)return;
+        var items=[];
+        Array.prototype.slice.call(ans.childNodes).forEach(function(n){
+          if(n.nodeType===3){
+            var parts=n.textContent.split(/([{}])/);
+            parts.forEach(function(p){if(p)items.push(p);});
+          }else items.push(n);
+        });
+        var out=[],grp=null;
+        items.forEach(function(it){
+          if(it==='{'&&!grp){
+            grp=document.createElement('span');
+            grp.className='setwrap224';
+            grp.appendChild(document.createTextNode('{'));
+            out.push(grp);
+          }else if(it==='}'&&grp){
+            grp.appendChild(document.createTextNode('}'));
+            grp=null;
+          }else if(grp){
+            grp.appendChild(typeof it==='string'?document.createTextNode(it):it);
+          }else out.push(it);
+        });
+        if(grp)return; /* adhoora set, nahi chherna */
+        /* aakhri set ke sath ", n in Z" bhi jor do */
+        var lastGrp=null,lastIdx=-1;
+        out.forEach(function(o,i){if(o&&o.className==='setwrap224'){lastGrp=o;lastIdx=i;}});
+        if(lastGrp&&lastIdx===out.length-2&&typeof out[out.length-1]==='string'
+           &&/^,\s*n\s*\u2208\s*\u2124\.?$/.test(out[out.length-1])){
+          var tail=document.createElement('span');
+          tail.className='tail224';
+          tail.textContent=out.pop();
+          lastGrp.appendChild(tail);
+        }
+        ans.textContent='';
+        out.forEach(function(o){
+          ans.appendChild(typeof o==='string'?document.createTextNode(o):o);
+        });
+        var limit=(step.clientWidth||360)*0.94;
+        ans.querySelectorAll('.setwrap224').forEach(function(g){
+          if(g.scrollWidth>limit){
+            var t=g.querySelector('.tail224');
+            if(t&&g.scrollWidth-t.scrollWidth<=limit){
+              ans.appendChild(t.firstChild);
+              t.remove();
+            }else g.classList.remove('setwrap224');
+          }
+        });
+        stats.v224set=(stats.v224set||0)+1;
+      });
       var cands=[];
       function add(el){if(el&&cands.indexOf(el)<0)cands.push(el);}
       if(step.classList.contains('v87-eq')){
@@ -26328,6 +26388,7 @@ body #solWrap .qpart.mcq184,body .solwrap .qpart.mcq184,body #solWrap .qopts.mcq
 body #solWrap .tstep.detwrap184,body .solwrap .tstep.detwrap184,body #solWrap .steps > .tstep.detwrap184.v87-eq,body .solwrap .steps > .tstep.detwrap184.v87-eq{display:block!important;white-space:normal!important;overflow:visible!important}
 body #solWrap .qpart.qpart-wrap169 .m,body .solwrap .qpart.qpart-wrap169 .m,body #solWrap .qpart.qpart-wrap169 .mathrun,body .solwrap .qpart.qpart-wrap169 .mathrun,body #solWrap .qpart.qpart-wrap169 .kx,body .solwrap .qpart.qpart-wrap169 .kx,body #solWrap .qpart.qpart-wrap169 .katex,body .solwrap .qpart.qpart-wrap169 .katex,body #solWrap .qpart.qpart-wrap169 .katex .base,body .solwrap .qpart.qpart-wrap169 .katex .base{display:inline!important;white-space:normal!important}
 body.urdu .qstem.enstem223{direction:ltr!important;text-align:left!important}/* ms-v223 */
+.ans .setwrap224{white-space:nowrap}/* ms-v224 */
 body #solWrap .tstep.detwrap184 .kx,body .solwrap .tstep.detwrap184 .kx,body #solWrap .tstep.detwrap184 .katex,body .solwrap .tstep.detwrap184 .katex,body #solWrap .tstep.detwrap184 .katex .base,body .solwrap .tstep.detwrap184 .katex .base{display:inline!important;white-space:normal!important}
 
 body #solWrap .qpart.qpart-wrap169,body .solwrap .qpart.qpart-wrap169{display:block!important;white-space:normal!important;overflow:visible!important;max-width:100%!important}
