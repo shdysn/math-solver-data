@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV225={owner:'c12-ex102-ex111',fix:['urdu-accent-katex-font','wide170-table-fullwidth'],runs:0,errors:0};
   window.__msV224={owner:'eq-column',fix:['ans-set-nowrap'],runs:0,errors:0};
   window.__msV223={owner:'eq-column',fix:['enstem-ltr','if-interval-sin-expansion-wrap'],runs:0,errors:0};
   window.__msV222={owner:'eq-column',fix:['qstem-fracpow-sup-guard','comma-space','long-since-hence-wrap'],runs:0,errors:0};
@@ -26389,6 +26390,10 @@ body #solWrap .tstep.detwrap184,body .solwrap .tstep.detwrap184,body #solWrap .s
 body #solWrap .qpart.qpart-wrap169 .m,body .solwrap .qpart.qpart-wrap169 .m,body #solWrap .qpart.qpart-wrap169 .mathrun,body .solwrap .qpart.qpart-wrap169 .mathrun,body #solWrap .qpart.qpart-wrap169 .kx,body .solwrap .qpart.qpart-wrap169 .kx,body #solWrap .qpart.qpart-wrap169 .katex,body .solwrap .qpart.qpart-wrap169 .katex,body #solWrap .qpart.qpart-wrap169 .katex .base,body .solwrap .qpart.qpart-wrap169 .katex .base{display:inline!important;white-space:normal!important}
 body.urdu .qstem.enstem223{direction:ltr!important;text-align:left!important}/* ms-v223 */
 .ans .setwrap224{white-space:nowrap}/* ms-v224 */
+/* ms-v225: (1) Urdu mode mein KaTeX accent ke andar imath/jmath private glyph Mehr Nastaliq mein nahi, i/j ghayab sirf ^ reh jata tha (C12 Ex11.1 Q2/Q3 Urdu). Accent harf KaTeX font mein hi rahen. (2) 6+ column wali wide170 table poori chaudai nahi leti thi, Undefined wala cell column se bahar nikal kar scroll/narangi patti deta tha (C12 Ex10.2 Q3, 390+360). Table poori chaudai, td font th jaisa 12px. */
+body.urdu #solWrap .katex .accent,body.urdu .solwrap .katex .accent,body.urdu #solWrap .katex .accent *,body.urdu .solwrap .katex .accent *{font-family:KaTeX_Math,KaTeX_Main,"Times New Roman",serif!important}
+body #solWrap table.tbl.wide170,body .solwrap table.tbl.wide170{width:100%!important}
+body #solWrap table.tbl.wide170 td,body .solwrap table.tbl.wide170 td,body #solWrap table.tbl.wide170 th,body .solwrap table.tbl.wide170 th{font-size:12px!important;padding-inline:2px!important}
 body #solWrap .tstep.detwrap184 .kx,body .solwrap .tstep.detwrap184 .kx,body #solWrap .tstep.detwrap184 .katex,body .solwrap .tstep.detwrap184 .katex,body #solWrap .tstep.detwrap184 .katex .base,body .solwrap .tstep.detwrap184 .katex .base{display:inline!important;white-space:normal!important}
 
 body #solWrap .qpart.qpart-wrap169,body .solwrap .qpart.qpart-wrap169{display:block!important;white-space:normal!important;overflow:visible!important;max-width:100%!important}
