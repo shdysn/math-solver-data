@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV216={owner:'eq-column',fix:['det-table-block','func-case'],runs:0,errors:0};
   window.__msV215={owner:'eq-column',fix:['ordinal-durust-jora','sup-adad-unicode-merge'],runs:0,errors:0};
   window.__msV214={owner:'eq-column',fix:['sup-minus-unicode-sup-merge'],runs:0,errors:0};
   window.__msV213={owner:'eq-column',fix:['theory-math-line-wrap'],runs:0,errors:0};\n  window.__msV212={owner:'eq-column',fix:['bracket-line-wrap'],runs:0,errors:0};\n  window.__msV211={owner:'eq-column',fix:['integral-chain-wrap','comma-integral'],runs:0,errors:0};
@@ -16650,7 +16651,8 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       out=out.replace(/[A-Za-z]{2,}/g,function(w,off,str){
         if(off>0&&str.charAt(off-1)==='\\')return w; /* ms-v158 \in tex command hai, theory lafz in nahi (Review3 Q1i/Q2/Q8 textin) */
         var lw=w.toLowerCase();
-        if(FUNCS89[lw])return (/[A-Za-z0-9}]/.test(str.charAt(off-1))?'\\ ':'')+'\\'+lw+' '; /* ms-v204 t ln / t sin fasla */
+        /* ms-v216: LN/LOG baray harf naam function nahi */
+        if(FUNCS89[lw]&&(w===lw||/^[A-Z][a-z]+$/.test(w)))return (/[A-Za-z0-9}]/.test(str.charAt(off-1))?'\\ ':'')+'\\'+lw+' '; /* ms-v204 t ln / t sin fasla */
         if(UNITS89[lw]||lw==='year'||lw==='years')return '\\ \\mathrm{'+w+'}'; /* ms-v140 1 year */
         /* ms-v139: lafz ke baad ,.:; ho to fasla nahi (First ,) */
         var trail137=/[.,:;!?\])}]/.test(str.charAt(off+w.length))?'':'\\ '; /* ms-v147 (Proved) band bracket se pehle fasla nahi */
@@ -16682,7 +16684,7 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
       var trail140=(/\s/.test(str.charAt(off+w.length))||str.slice(off+w.length,off+w.length+6)==='\\times'||/[+\-=<>]/.test(str.charAt(off+w.length)))?'\\ ':'';
       var lead140=(str.slice(Math.max(0,off-7),off)==='\\times '||/[0-9)]\s*$/.test(str.slice(0,off))||/[+\-=<>]\s*$/.test(str.slice(0,off)))?'\\ ':''; /* ms-v147 Amount+P1 fasla */
       /* ms-v163: cosec waisa hi, csc nahi (C9 Ex6.3 Q1/Q4/Q9) */
-      if(FUNCS[lw])return (/[A-Za-z0-9}]/.test(str.charAt(off-1))?'\\ ':'')+'\\'+lw+' '; /* ms-v204 */
+      if(FUNCS[lw]&&(w===lw||/^[A-Z][a-z]+$/.test(w)))return (/[A-Za-z0-9}]/.test(str.charAt(off-1))?'\\ ':'')+'\\'+lw+' '; /* ms-v204 */
       if(lw==='anti')return '\\text{Anti} ';
       /* ms-v162: do-harf theory lafz bhi text shakl, chipka italic nahi
          (Area of sector, C9 Ex6.1 Q8 fraction) */
@@ -17923,8 +17925,18 @@ s=s.replace(/([A-Za-z])̂/g,'\\hat{$1}').replace(/([A-Za-z])̄/g,'\\bar{$1}');
     document.querySelectorAll('.solwrap .steps > .tstep,.solwrap .steps > .step').forEach(function(step){
       if(step.dataset.v184d)return;
       step.dataset.v184d='1';
-      if(!step.querySelector('.detmat'))return;
       var t184=step.textContent||'';
+      /* ms-v216: inline determinant table + text wali
+         step flex mein tang column ban jati thi
+         (C12 Ex5.1 Q10/Q11); block wrap karo */
+      if(step.querySelector('table')&&
+         !step.querySelector('table.tbl')&&
+         t184.indexOf('=')>=0){
+        step.classList.add('detwrap184');
+        step.style.setProperty('display','block','important');
+        return;
+      }
+      if(!step.querySelector('.detmat'))return;
       if(t184.length>34&&(t184.match(/=/g)||[]).length>=3)
         step.classList.add('detwrap184');
     });
