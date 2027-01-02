@@ -1285,6 +1285,7 @@
      agli line se jor, A-/A+ font poori screen, KaTeX probe
      cache (bara sawal tez). Nayi tah nahi, kuch remove nahi,
      data nahi badla. Wapsi: patch v192. */
+  window.__msV226={owner:'c12-ex111-ex113',fix:['english-qpart-ltr','dotproduct-eq-wrap','hence-fraction-ans-wrap','ans-sqrt-nowrap'],runs:0,errors:0};
   window.__msV225={owner:'c12-ex102-ex111',fix:['urdu-accent-katex-font','wide170-table-fullwidth'],runs:0,errors:0};
   window.__msV224={owner:'eq-column',fix:['ans-set-nowrap'],runs:0,errors:0};
   window.__msV223={owner:'eq-column',fix:['enstem-ltr','if-interval-sin-expansion-wrap'],runs:0,errors:0};
@@ -24727,10 +24728,12 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
          Ex10.1 Q1 stem). Urdu wala qstem nahi
          chhera jata. */
       var wrap223=step.closest?step.closest('.solwrap'):null;
-      if(wrap223)wrap223.querySelectorAll('.qstem').forEach(function(el){
+      if(wrap223)wrap223.querySelectorAll('.qstem,.qpart').forEach(function(el){
         if(el.dataset.enstem223)return;
         el.dataset.enstem223='1';
-        if(!/[؀-ۿ]/.test(el.textContent||''))
+        if(!/[؀-ۿ]/.test(el.textContent||'')&&
+           (el.classList.contains('qstem')||
+            /[A-Za-z]{3,}/.test(el.textContent||'')))
           el.classList.add('enstem223');
       });
       /* ms-v223: lambi If-interval eq line wrap ho,
@@ -24766,6 +24769,61 @@ body #solWrap .steps > .tstep.v94-mixed.v94-mixed:not(.v87-eq):not(.tnote):not(.
           }
         }
       }
+      /* ms-v226: lambi dot-product eq line wrap ho,
+         scroll+patti nahi (C12 Ex11.3 Q9 r.v wali
+         line EN 390/360 + Urdu 360 kata hua tha) */
+      if(!step.querySelector('table,.figbox,.ans')){
+        var t226=step.textContent||'';
+        var side226=[step.querySelector(':scope > .v87-lhs'),
+                     step.querySelector(':scope > .v87-rhs')];
+        var ov226=side226.some(function(el){
+          return el&&overflowing(el)&&
+            el.scrollWidth<=el.clientWidth*2.2;});
+        if(step.classList.contains('v87-eq')&&ov226&&
+           (t226.indexOf('\u22c5')>=0||t226.indexOf('\u00b7')>=0)&&
+           (t226.match(/sin|cos/g)||[]).length>=4&&
+           (t226.match(/\(/g)||[]).length>=4&&
+           t226.indexOf('+')>=0){
+          if(!step.classList.contains('detwrap184')){
+            step.classList.add('detwrap184');
+            stats.v226wrap=(stats.v226wrap||0)+1;
+          }
+        }
+      }
+      /* ms-v226: lamba Hence fraction wala jawab wrap
+         ho, scroll+patti nahi (C12 Ex11.2 Q1 aakhri
+         jawab EN 360, k-hat kata hua tha) */
+      if(!step.classList.contains('v87-eq')&&
+         step.querySelector('.ans')){
+        var a226=step.querySelector('.ans');
+        var t226a=step.textContent||'';
+        if(/^\s*Hence\b/.test(t226a)&&
+           t226a.indexOf('=')>=0&&
+           t226a.indexOf('\u2212')>=0&&
+           a226.querySelector('.katex')&&
+           (overflowing(a226)||overflowing(step))&&
+           a226.scrollWidth<=a226.clientWidth*1.3){
+          if(!step.classList.contains('detwrap184')){
+            step.classList.add('detwrap184');
+            stats.v226wrap=(stats.v226wrap||0)+1;
+          }
+          a226.classList.add('detwrap184');
+        }
+      }
+      /* ms-v226: ans mein sqrt sign aur over wali
+         raqam aik nowrap tukra, wrap darmiyan se na
+         toote (C12 Ex11.3 Q4 Urdu 360 sqrt161) */
+      var wrap226=step.closest?step.closest('.solwrap'):null;
+      if(wrap226)wrap226.querySelectorAll('.ans .root-sign').forEach(function(rs){
+        if(rs.dataset.rootwrap226)return;
+        rs.dataset.rootwrap226='1';
+        var ov=rs.nextElementSibling;
+        if(!ov||!ov.classList.contains('over'))return;
+        var grp=document.createElement('span');
+        grp.className='rootwrap226';
+        rs.parentNode.insertBefore(grp,rs);
+        grp.appendChild(rs);grp.appendChild(ov);
+      });
       /* ms-v224: ans box mein set {...} darmiyan se
          toot kar wrap hota tha (C12 Ex10.1 Q7-Q21,
          aksar sawal; aakhir mein n in Z akela reh
@@ -26388,12 +26446,14 @@ body #solWrap .tstep.mcq182,body .solwrap .tstep.mcq182{display:block!important}
 body #solWrap .qpart.mcq184,body .solwrap .qpart.mcq184,body #solWrap .qopts.mcq184,body .solwrap .qopts.mcq184{white-space:normal!important;overflow:visible!important;line-height:1.9!important}
 body #solWrap .tstep.detwrap184,body .solwrap .tstep.detwrap184,body #solWrap .steps > .tstep.detwrap184.v87-eq,body .solwrap .steps > .tstep.detwrap184.v87-eq{display:block!important;white-space:normal!important;overflow:visible!important}
 body #solWrap .qpart.qpart-wrap169 .m,body .solwrap .qpart.qpart-wrap169 .m,body #solWrap .qpart.qpart-wrap169 .mathrun,body .solwrap .qpart.qpart-wrap169 .mathrun,body #solWrap .qpart.qpart-wrap169 .kx,body .solwrap .qpart.qpart-wrap169 .kx,body #solWrap .qpart.qpart-wrap169 .katex,body .solwrap .qpart.qpart-wrap169 .katex,body #solWrap .qpart.qpart-wrap169 .katex .base,body .solwrap .qpart.qpart-wrap169 .katex .base{display:inline!important;white-space:normal!important}
-body.urdu .qstem.enstem223{direction:ltr!important;text-align:left!important}/* ms-v223 */
+body.urdu .qstem.enstem223,body.urdu .qpart.enstem223{direction:ltr!important;text-align:left!important}/* ms-v223 */
 .ans .setwrap224{white-space:nowrap}/* ms-v224 */
 /* ms-v225: (1) Urdu mode mein KaTeX accent ke andar imath/jmath private glyph Mehr Nastaliq mein nahi, i/j ghayab sirf ^ reh jata tha (C12 Ex11.1 Q2/Q3 Urdu). Accent harf KaTeX font mein hi rahen. (2) 6+ column wali wide170 table poori chaudai nahi leti thi, Undefined wala cell column se bahar nikal kar scroll/narangi patti deta tha (C12 Ex10.2 Q3, 390+360). Table poori chaudai, td font th jaisa 12px. */
 body.urdu #solWrap .katex .accent,body.urdu .solwrap .katex .accent,body.urdu #solWrap .katex .accent *,body.urdu .solwrap .katex .accent *{font-family:KaTeX_Math,KaTeX_Main,"Times New Roman",serif!important}
 body #solWrap table.tbl.wide170,body .solwrap table.tbl.wide170{width:100%!important}
 body #solWrap table.tbl.wide170 td,body .solwrap table.tbl.wide170 td,body #solWrap table.tbl.wide170 th,body .solwrap table.tbl.wide170 th{font-size:12px!important;padding-inline:2px!important}
+/* ms-v226: ans sqrt tukra nowrap */
+.ans .rootwrap226{white-space:nowrap}
 body #solWrap .tstep.detwrap184 .kx,body .solwrap .tstep.detwrap184 .kx,body #solWrap .tstep.detwrap184 .katex,body .solwrap .tstep.detwrap184 .katex,body #solWrap .tstep.detwrap184 .katex .base,body .solwrap .tstep.detwrap184 .katex .base{display:inline!important;white-space:normal!important}
 
 body #solWrap .qpart.qpart-wrap169,body .solwrap .qpart.qpart-wrap169{display:block!important;white-space:normal!important;overflow:visible!important;max-width:100%!important}
